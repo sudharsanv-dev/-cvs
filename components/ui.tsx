@@ -53,25 +53,3 @@ export function BadgeLabel({ children, className = "" }: { children: ReactNode; 
   );
 }
 
-/** Standard section heading block. */
-export function SectionHeading({
-  eyebrow,
-  title,
-  intro,
-  id,
-}: {
-  eyebrow?: string;
-  title: string;
-  intro?: string;
-  id?: string;
-}) {
-  return (
-    <div className="mb-10 md:mb-14">
-      {eyebrow && <Eyebrow className="mb-3">{eyebrow}</Eyebrow>}
-      <h2 id={id} className="type-section">
-        {title}
-      </h2>
-      {intro && <p className="text-measure mt-4 text-lg">{intro}</p>}
-    </div>
-  );
-}

@@ -15,7 +15,7 @@ export function LeaderGrid({
 }: {
   className?: string;
   leaders: readonly Leader[];
-  labels: { readMore: string; readMoreAbout: string; closeProfile: string };
+  labels: { readMore: string; readMoreAbout: string; closeProfile: string; linkedin: string };
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const triggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -212,7 +212,7 @@ export function LeaderGrid({
                     href={selectedLeader.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`View ${selectedLeader.name} on LinkedIn`}
+                    aria-label={labels.linkedin.replace("{name}", selectedLeader.name)}
                     className="inline-flex size-8 sm:size-9 items-center justify-center rounded-full bg-chrome text-ink-2 hover:bg-action hover:text-white border border-hairline transition-all duration-200 text-xs sm:text-sm font-bold shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                   >
                     in

@@ -705,7 +705,6 @@ export const collections = {
   },
 } satisfies Record<string, Collection>;
 
-export type CollectionKey = keyof typeof collections;
 
 export const collectionLabels = {
   outputLabel: "Output",
@@ -1012,24 +1011,9 @@ export const ui = {
     unavailable: "Not today",
     close: "Close",
   },
-  commitmentLabel: "Our commitment",
-  /** Home "on this page" section navigator. Keys match the section ids on Home. */
-  sectionNav: {
-    label: "On this page",
-    items: {
-      top: "Overview",
-      journey: "Employee lifecycle",
-      expertise: "Expertise",
-      why: "Why Cloud Vantage",
-      insights: "Insights",
-      industries: "Industries",
-      leadership: "Leadership",
-      contact: "Contact",
-    },
-  },
   backToTop: "Back to top",
   /** readMoreAbout: accessible name, {name} = leader name; starts with the visible "Read more". */
-  leaders: { readMore: "Read more", readMoreAbout: "Read more about {name}", closeProfile: "Close profile" },
+  leaders: { readMore: "Read more", readMoreAbout: "Read more about {name}", closeProfile: "Close profile", linkedin: "View {name} on LinkedIn" },
   assistant: {
     launcher: "Ask Cloud Vantage",
     /** Accessible names start with the visible text (WCAG 2.5.3 label in name). */

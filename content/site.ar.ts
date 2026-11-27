@@ -834,22 +834,8 @@ export const ar: Translation<SiteContent> = {
       unavailable: "لا يحدث اليوم",
       close: "إغلاق",
     },
-    commitmentLabel: "التزامنا",
-    sectionNav: {
-      label: "في هذه الصفحة",
-      items: {
-        top: "نظرة عامة",
-        journey: "دورة حياة الموظف",
-        expertise: "الخبرات",
-        why: "لماذا Cloud Vantage",
-        insights: "الرؤى",
-        industries: "القطاعات",
-        leadership: "القيادة",
-        contact: "تواصل معنا",
-      },
-    },
     backToTop: "العودة إلى الأعلى",
-    leaders: { readMore: "اقرأ المزيد", readMoreAbout: "اقرأ المزيد عن {name}", closeProfile: "إغلاق الملف التعريفي" },
+    leaders: { readMore: "اقرأ المزيد", readMoreAbout: "اقرأ المزيد عن {name}", closeProfile: "إغلاق الملف التعريفي", linkedin: "عرض ملف {name} على LinkedIn" },
     assistant: {
       launcher: "اسأل Cloud Vantage",
       launcherOpenLabel: "اسأل Cloud Vantage - المساعد الذكي",

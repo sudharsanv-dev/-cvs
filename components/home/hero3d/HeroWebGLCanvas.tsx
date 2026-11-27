@@ -77,6 +77,7 @@ export function HeroWebGLCanvas({
         testCanvas.getContext("webgl2", { failIfMajorPerformanceCaveat: false }) ||
         testCanvas.getContext("webgl", { failIfMajorPerformanceCaveat: false });
       if (!gl) setWebglSupported(false);
+      else gl.getExtension("WEBGL_lose_context")?.loseContext();
     } catch {
       setWebglSupported(false);
     }
@@ -91,7 +92,7 @@ export function HeroWebGLCanvas({
       <div aria-hidden="true" className="relative size-full">
         <Canvas
           dpr={[1, dprMax]}
-          frameloop={isInView ? "always" : "never"}
+          frameloop={!isInView ? "never" : reduced ? "demand" : "always"}
           camera={{ position: [0, 0.25, 6.2], fov: 42 }}
           gl={{
             alpha: true,

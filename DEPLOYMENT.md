@@ -146,7 +146,7 @@ docker run -d \
   -p 8080:8080 \
   -p 8081:8081 \
   --name cvs-api \
-  -e DB_URL="jdbc:mysql://rds-endpoint:3306/cvs_inquiry?characterEncoding=utf8&useSSL=true" \
+  -e DB_URL="jdbc:mysql://rds-endpoint:3306/cvs_inquiry?characterEncoding=utf8&useSSL=true&connectionTimeZone=UTC" \
   -e DB_USERNAME="cvs_app" \
   -e DB_PASSWORD="<injected-from-secret-store>" \
   -e SITE_ORIGINS="https://www.cloudvantagesolutions.com" \

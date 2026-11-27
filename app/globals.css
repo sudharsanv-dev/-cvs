@@ -592,62 +592,10 @@
 :root[data-motion-paused="true"]::view-transition-new(*) { animation-duration: 0s !important; animation-delay: 0s !important; }
 
 /* ------------------------------------------------------------------------------------------
-   Section navigation (Home "on this page" rail, components/section-nav.tsx). Wide screens only;
-   phones and tablets scroll naturally. Logical properties, so it sits on the reading-end side
-   in both LTR and RTL.
+   Anchor targets: offset in-page jumps for the fixed header.
    ------------------------------------------------------------------------------------------ */
 main [id] { scroll-margin-top: 6rem; }
 main [id]:focus { outline: none; }
-
-.section-nav { display: none; }
-@media (min-width: 80rem) {
-  .section-nav {
-    display: block;
-    position: fixed;
-    inset-inline-end: 1.25rem;
-    top: 50%;
-    translate: 0 -50%;
-    z-index: 30;
-  }
-  .section-nav ol { display: grid; gap: 0.25rem; }
-  .section-nav a {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 0.75rem;
-    min-height: 2rem;
-    padding-inline: 0.5rem;
-    border-radius: 999px;
-    color: var(--color-ink-3);
-    font-size: 0.8125rem;
-    font-weight: 500;
-  }
-  .section-nav-dot {
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 999px;
-    background: color-mix(in oklch, var(--color-ink-3) 55%, transparent);
-    transition: scale var(--dur-quick) var(--ease-out), background-color var(--dur-quick) var(--ease-out);
-  }
-  .section-nav-label {
-    opacity: 0;
-    translate: 0.5rem 0;
-    padding: 0.2rem 0.6rem;
-    border-radius: 999px;
-    background: var(--color-chrome);
-    border: 1px solid var(--color-hairline);
-    color: var(--color-ink);
-    white-space: nowrap;
-    pointer-events: none;
-    transition: opacity var(--dur-quick) var(--ease-out), translate var(--dur-quick) var(--ease-out);
-  }
-  [dir="rtl"] .section-nav-label { translate: -0.5rem 0; }
-  .section-nav a:hover .section-nav-label,
-  .section-nav a:focus-visible .section-nav-label { opacity: 1; translate: 0 0; }
-  .section-nav a[aria-current] .section-nav-dot { background: var(--color-accent-line); scale: 1.6; }
-  .section-nav a:hover .section-nav-dot { background: var(--color-ink); }
-  .section-nav a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
-}
 
 /* ------------------------------------------------------------------------------------------
    Arabic (Qatar): IBM Plex Sans Arabic, no letter-spacing (it breaks cursive joining) and

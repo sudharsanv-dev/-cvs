@@ -298,7 +298,7 @@ export function InquiryForm({
     );
   }
 
-  const errorKeys = Object.keys(errors) as (keyof FormValues)[];
+  const errorKeys = (Object.keys(errors) as (keyof FormValues)[]).filter((k) => errors[k]);
   const hasErrors = errorKeys.length > 0;
 
   return (

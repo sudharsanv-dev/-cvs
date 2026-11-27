@@ -63,8 +63,10 @@ public class StaffInboxService {
         String q = query == null ? "" : query.trim().toLowerCase(Locale.ROOT).replace("-", "");
         if (!q.isEmpty()) {
             if (!q.matches("[0-9a-f]{8,32}")) throw new ApiFailure(HttpStatus.BAD_REQUEST, "Search by receipt reference (at least 8 characters).");
-            where = "WHERE LOWER(HEX(i.public_id)) LIKE ?";
-            args.add(q + "%");
+            // Binary range on the unique public_id index (sargable) == hex-prefix match.
+            where = "WHERE i.public_id BETWEEN UNHEX(RPAD(?, 32, '0')) AND UNHEX(RPAD(?, 32, 'f'))";
+            args.add(q);
+            args.add(q);
         } else {
             where = switch (view) {
                 case UNASSIGNED -> "WHERE i.owner_subject IS NULL";
@@ -74,7 +76,7 @@ public class StaffInboxService {
             if (view == View.MINE) args.add(me.subject());
         }
         args.add(PAGE_SIZE);
-        args.add(Math.max(0, page) * PAGE_SIZE);
+        args.add((long) Math.max(0, page) * PAGE_SIZE);
         return jdbc.query(SUMMARY + where + " ORDER BY i.created_at DESC, i.id DESC LIMIT ? OFFSET ?", this::row, args.toArray());
     }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import type { MotionValue } from "framer-motion";
 import * as THREE from "three";
 import { HERO_MODULE_NODES } from "./hero-modules";
@@ -339,6 +339,12 @@ export function OracleCloudCube3D({
     };
   }, [faceMaterials]);
 
+  // In reduced-motion mode the canvas renders on demand: request a frame when the pose inputs change.
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    invalidate();
+  }, [hoveredId, reduced, invalidate]);
+
   useFrame((state, delta) => {
     const g = groupRef.current;
     if (!g) return;
@@ -381,8 +387,8 @@ export function OracleCloudCube3D({
 
     if (coreLightRef.current) {
       const targetIntensity = hoveredNode ? 4.8 : 2.9;
-      coreLightRef.current.intensity +=
-        (targetIntensity - coreLightRef.current.intensity) * 0.1;
+      if (reduced) coreLightRef.current.intensity = targetIntensity;
+      else coreLightRef.current.intensity += (targetIntensity - coreLightRef.current.intensity) * 0.1;
     }
   });
 

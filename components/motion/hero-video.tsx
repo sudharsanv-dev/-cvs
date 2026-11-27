@@ -272,8 +272,8 @@ export function HeroVideo({
                 pointer={pointer}
                 hoveredId={hoveredId}
                 onHover={setHoveredId}
-                reduced={reduced}
-                isInView={isInView && !paused}
+                reduced={reduced || paused}
+                isInView={isInView}
                 isMobile={isMobile}
                 cubeElevationMV={cubeElevationMV}
               />

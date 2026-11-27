@@ -55,7 +55,7 @@ export async function EntryDetail({
           href={`/${basePath}`}
           className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-link transition-colors hover:text-ink"
         >
-          &larr; {allLabel}
+          <span aria-hidden="true" className="inline-block rtl:-scale-x-100">&larr;</span> {allLabel}
         </Link>
       </PageIntro>
 
@@ -155,7 +155,7 @@ export async function EntryDetail({
                       href={`/${basePath}`}
                       className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-link transition-colors hover:text-ink"
                     >
-                      {allLabel} &rarr;
+                      {allLabel} <span aria-hidden="true" className="inline-block rtl:-scale-x-100">&rarr;</span>
                     </Link>
                   </div>
                 </div>

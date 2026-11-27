@@ -24,7 +24,6 @@ blob-report
 playwright/.cache
 
 # Archives, tools, and temporary scripts
-_archive
 tools
 scratch
 

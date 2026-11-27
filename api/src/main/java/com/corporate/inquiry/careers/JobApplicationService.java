@@ -3,7 +3,6 @@ package com.corporate.inquiry.careers;
 import com.corporate.inquiry.careers.CareersController.ApplicationForm;
 import com.corporate.inquiry.common.ApiFailure;
 import com.corporate.inquiry.outbox.OutboxRepository;
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -11,7 +10,6 @@ import java.security.NoSuchAlgorithmException;
 import java.text.Normalizer;
 import java.util.Locale;
 import java.util.UUID;
-import java.util.zip.ZipInputStream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.env.Environment;
@@ -140,19 +138,37 @@ public class JobApplicationService {
             return true;
         }
 
-        /** A .docx is a ZIP containing word/document.xml (only entry names are read, bounded). */
+        /**
+         * A .docx is a ZIP containing word/document.xml. Only the central directory (entry names) is read;
+         * nothing is inflated, so a zip bomb costs no CPU.
+         */
         private static boolean isDocx(byte[] bytes) {
-            if (!startsWith(bytes, "PK\u0003\u0004")) return false;
-            try (var zip = new ZipInputStream(new ByteArrayInputStream(bytes))) {
-                for (int i = 0; i < 200; i++) {
-                    var entry = zip.getNextEntry();
-                    if (entry == null) return false;
-                    if ("word/document.xml".equals(entry.getName())) return true;
-                }
-            } catch (IOException | IllegalArgumentException corrupt) {
-                return false;
+            if (!startsWith(bytes, "PK\u0003\u0004") || bytes.length < 22) return false;
+            int eocd = -1;
+            for (int i = bytes.length - 22, stop = Math.max(0, bytes.length - 22 - 65535); i >= stop; i--) {
+                if (u32(bytes, i) == 0x06054b50L) { eocd = i; break; }
+            }
+            if (eocd < 0) return false;
+            int entries = Math.min(u16(bytes, eocd + 10), 200);
+            long pos = u32(bytes, eocd + 16);
+            byte[] target = "word/document.xml".getBytes(StandardCharsets.US_ASCII);
+            for (int n = 0; n < entries; n++) {
+                if (pos < 0 || pos + 46 > bytes.length || u32(bytes, (int) pos) != 0x02014b50L) return false;
+                int p = (int) pos;
+                int nameLen = u16(bytes, p + 28), extraLen = u16(bytes, p + 30), commentLen = u16(bytes, p + 32);
+                if (p + 46 + nameLen > bytes.length) return false;
+                if (java.util.Arrays.equals(bytes, p + 46, p + 46 + nameLen, target, 0, target.length)) return true;
+                pos = (long) p + 46 + nameLen + extraLen + commentLen;
             }
             return false;
+        }
+
+        private static int u16(byte[] b, int i) {
+            return (b[i] & 0xff) | (b[i + 1] & 0xff) << 8;
+        }
+
+        private static long u32(byte[] b, int i) {
+            return ((long) u16(b, i)) | ((long) u16(b, i + 2)) << 16;
         }
 
         /** Base name only, safe characters, bounded length (used as the email attachment name). */

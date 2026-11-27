@@ -14,6 +14,28 @@ const ERRORS = {
   ar: { invalid: "طلب غير صالح.", empty: "يُرجى كتابة سؤالك.", tooLong: "يُرجى ألا يتجاوز سؤالك 500 حرف." },
 } as const;
 
+/** 500 characters of any script, JSON-escaped, fit well inside 8 KB; anything larger is rejected unread. */
+const MAX_BODY_BYTES = 8 * 1024;
+
+async function readBoundedText(req: Request): Promise<string | null> {
+  if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) return null;
+  const reader = req.body?.getReader();
+  if (!reader) return "";
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_BODY_BYTES) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  return new TextDecoder().decode(Buffer.concat(chunks));
+}
+
 export async function POST(req: Request) {
   const cookieLocale = (req.headers.get("cookie") ?? "")
     .split(";")
@@ -23,7 +45,12 @@ export async function POST(req: Request) {
 
   let body: { message?: unknown; locale?: unknown };
   try {
-    body = await req.json();
+    const text = await readBoundedText(req);
+    if (text === null) {
+      return NextResponse.json({ error: "PAYLOAD_TOO_LARGE", reply: ERRORS[locale].tooLong, actionCards: [] }, { status: 413 });
+    }
+    body = JSON.parse(text);
+    if (!body || typeof body !== "object") throw new Error("not an object");
   } catch {
     return NextResponse.json({ error: "INVALID_JSON", reply: ERRORS[locale].invalid, actionCards: [] }, { status: 400 });
   }

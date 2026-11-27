@@ -94,6 +94,7 @@ public class OutboxRepository {
                 COALESCE(SUM(CASE WHEN status = 'FAILED' THEN 1 ELSE 0 END), 0),
                 COALESCE(MAX(attempts), 0)
             FROM outbox_event
+            WHERE status IN ('PENDING', 'FAILED')
             """, (rs, i) -> new OutboxStats(rs.getLong(1), rs.getLong(2), rs.getLong(3), rs.getInt(4)));
     }
 

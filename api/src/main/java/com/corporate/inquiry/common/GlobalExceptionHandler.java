@@ -13,10 +13,13 @@ import org.springframework.web.bind.annotation.*;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     ResponseEntity<org.springframework.http.ProblemDetail> invalid(MethodArgumentNotValidException failure, HttpServletRequest request) {
         var errors = failure.getBindingResult().getFieldErrors().stream()
-            .map(error -> new ProblemDetail.FieldError(error.getField(), error.getDefaultMessage() != null ? error.getDefaultMessage() : "Invalid value."))
+            .map(error -> new ProblemDetail.FieldError(error.getField(),
+                !error.isBindingFailure() && error.getDefaultMessage() != null ? error.getDefaultMessage() : "Invalid value."))
             .distinct().toList();
         return response(HttpStatus.BAD_REQUEST, "Check the indicated fields.", request, errors);
     }
@@ -49,7 +52,15 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(Exception.class)
-    ResponseEntity<org.springframework.http.ProblemDetail> unexpected(HttpServletRequest request) {
+    ResponseEntity<org.springframework.http.ProblemDetail> unexpected(Exception failure, HttpServletRequest request) {
+        // Framework 4xx errors (405, 406, 415, missing params, ...) keep their status instead of becoming 500s.
+        if (failure instanceof org.springframework.web.ErrorResponse framework && framework.getStatusCode().is4xxClientError()) {
+            return response(HttpStatus.valueOf(framework.getStatusCode().value()), "Invalid request.", request, List.of());
+        }
+        if (failure instanceof org.springframework.beans.TypeMismatchException) {
+            return response(HttpStatus.BAD_REQUEST, "Invalid request parameter.", request, List.of());
+        }
+        log.error("Unhandled exception on {}", request.getRequestURI(), failure);
         return response(HttpStatus.INTERNAL_SERVER_ERROR, "Could not process request.", request, List.of());
     }
 

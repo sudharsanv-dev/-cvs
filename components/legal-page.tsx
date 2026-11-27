@@ -31,9 +31,9 @@ export async function LegalPage({ page }: { page: LegalPageContent }) {
 
       <div className="site-container py-14 md:py-20">
         <div className="text-measure space-y-12">
-          {page.sections.map((section) => (
-            <section key={section.title} aria-labelledby={slugId(section.title)}>
-              <h2 id={slugId(section.title)} className="text-2xl font-bold md:text-3xl">
+          {page.sections.map((section, i) => (
+            <section key={section.title} aria-labelledby={`sec-${i}`}>
+              <h2 id={`sec-${i}`} className="text-2xl font-bold md:text-3xl">
                 {section.title}
               </h2>
               <div className="mt-4 space-y-4 text-lg">
@@ -53,8 +53,4 @@ export async function LegalPage({ page }: { page: LegalPageContent }) {
       </div>
     </>
   );
-}
-
-function slugId(text: string): string {
-  return "sec-" + text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 }

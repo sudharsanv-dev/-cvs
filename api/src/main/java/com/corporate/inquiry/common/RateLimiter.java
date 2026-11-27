@@ -51,6 +51,7 @@ public class RateLimiter {
         if (clientIp == null || clientIp.isBlank()) {
             clientIp = "unknown";
         }
+        clientIp = bucketKey(clientIp);
 
         // Cap map size: if at capacity and clientIp is new, evict idle/oldest entry
         if (!ipRequests.containsKey(clientIp) && ipRequests.size() >= maxTrackedIps) {
@@ -148,5 +149,19 @@ public class RateLimiter {
 
     public synchronized boolean isIpTracked(String ip) {
         return ipRequests.containsKey(ip);
+    }
+
+    /** IPv6 clients are bucketed by their /64 prefix so rotating addresses inside one allocation cannot reset the limit. */
+    static String bucketKey(String clientIp) {
+        // Literal-only guard: getByName never does a DNS lookup for an IPv6 literal.
+        if (clientIp.indexOf(':') < 0 || !clientIp.matches("[0-9A-Fa-f:.]+")) return clientIp;
+        try {
+            byte[] a = java.net.InetAddress.getByName(clientIp).getAddress();
+            if (a.length != 16) return clientIp;
+            Arrays.fill(a, 8, 16, (byte) 0);
+            return java.net.InetAddress.getByAddress(a).getHostAddress() + "/64";
+        } catch (IllegalArgumentException | java.net.UnknownHostException notALiteral) {
+            return clientIp;
+        }
     }
 }

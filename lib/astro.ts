@@ -90,8 +90,3 @@ export function astroDay(zone: AstroZone, now: number): AstroDay {
   return { sunrise: sun.rise, sunset: sun.set, moonrise: moon.rise, moonset: moon.set };
 }
 
-/** Fraction of the local day (0..1) at `ms` in the zone. */
-export function dayFraction(zone: AstroZone, ms: number) {
-  const local = ms + ZONES[zone].offsetMin * 60_000;
-  return (((local % DAY_MS) + DAY_MS) % DAY_MS) / DAY_MS;
-}
