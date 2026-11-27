@@ -1,0 +1,370 @@
+# Deployment Guide — Cloud Vantage Solutions
+
+Production deployment specifications per Master Build Plan §5, §10, §11, and §14.
+
+---
+
+## 1. Architecture Overview
+
+```
+[ Visitor Browser ]
+         │ (HTTPS :443)
+         ▼
+[ AWS CloudFront CDN ]
+    ├── Cache static assets (/_next/static/*, /images/*)
+    └── Pass-through dynamic HTML and /api/*
+         │
+         ▼
+[ Application Load Balancer (ALB) ]
+    │
+    ├── (Default Ingress: Rewritten via Next.js Standalone)
+    │   └── /* ──► [ Next.js Web Tasks (Port 3050) ]
+    │                   │ (Internal rewrite proxy: /api/v1/* -> inquiryApiOrigin)
+    │                   ▼
+    │              [ Spring Boot API Tasks (Port 8080) ] ──► [ Amazon RDS MySQL 8.4 ]
+    │
+    └── (Alternative: Direct ALB Path Routing)
+        └── /api/v1/* ──► [ Spring Boot API Tasks (Port 8080) ]
+```
+
+---
+
+## 2. CloudFront Caching Rules (CRITICAL)
+
+> [!IMPORTANT]
+> **DO NOT cache HTML responses.**
+> The web application enforces a per-request nonce-based Content Security Policy (Build Plan §4.4.3 / Entry 17). Every page request generates a fresh cryptographic nonce and emits `Cache-Control: private, no-cache, no-store`. Caching HTML in CloudFront would serve stale nonces to visitors, breaking script execution.
+
+### Cache Behaviors Configuration
+
+| Path Pattern | Cache Policy | Origin Request Policy | Viewer Protocol Policy | Allowed HTTP Methods | Description |
+|---|---|---|---|---|---|
+| `/_next/static/*` | `Managed-CachingOptimized` (TTL 1 yr) | `Managed-CORS-S3Origin` | Redirect HTTP to HTTPS | GET, HEAD | Content-addressed, immutable static JavaScript, CSS, and chunks |
+| `/images/*` | `Managed-CachingOptimized` (TTL 30 days) | `Managed-CORS-S3Origin` | Redirect HTTP to HTTPS | GET, HEAD | Static branding images, icons, and hero photography |
+| `/favicon.ico` | `Managed-CachingOptimized` | None | Redirect HTTP to HTTPS | GET, HEAD | Favicon asset |
+| `/robots.txt` | Custom (TTL 1 day) | None | Redirect HTTP to HTTPS | GET, HEAD | Static SEO crawler directives |
+| `/sitemap.xml` | Custom (TTL 1 day) | None | Redirect HTTP to HTTPS | GET, HEAD | Static XML sitemap |
+| `/api/*` | `Managed-CachingDisabled` | `Managed-AllViewerExceptHostHeader` | HTTPS Only | GET, HEAD, OPTIONS, PUT, POST, PATCH, DELETE | Backend API calls (bypasses cache; passes through headers) |
+| Default (`*`) | **`Managed-CachingDisabled`** | `Managed-AllViewerExceptHostHeader` | Redirect HTTP to HTTPS | GET, HEAD, OPTIONS | Dynamic HTML pages rendered per-request with fresh CSP nonces |
+
+---
+
+## 3. Build-Time vs Runtime Configuration (Next.js 16)
+
+Because Next.js 16 uses dynamic per-request rendering for nonce CSP while compiling static manifests during build, understanding which variables apply at **build time** vs **runtime** is essential:
+
+| Variable | Scope | Lifecycle Details |
+|---|:---:|---|
+| `INQUIRY_API_URL` | **BUILD-TIME** | **Fixed at build time.** Next.js compiles `next.config.ts` rewrites directly into `.next/routes-manifest.json` during `next build`. The standalone server reads this manifest at runtime. To route to an internal API host (e.g. `http://api.internal:8080`), you **must** supply `--build-arg INQUIRY_API_URL=...` during `docker build`. |
+| `SITE_URL` | **BUILD & RUNTIME** | **Must match in both.** At build time, it generates static `sitemap.xml` and `robots.txt`. At runtime, dynamic SSR reads `process.env.SITE_URL` for `metadataBase`, canonical links, and JSON-LD. If missing at runtime in production, dynamic rendering throws `TypeError: Invalid URL` (HTTP 500). A container startup guard validates that `SITE_URL` is set before starting. |
+| `SITE_INDEXABLE` | **BUILD & RUNTIME** | Controls search engine indexation (`robots.txt` and `<meta name="robots">`). Supply `true` for production launch; `false` for staging/preview. |
+| `NODE_ENV` | **RUNTIME** | Set to `production` in container runner stage. |
+| `PORT` | **RUNTIME** | Standalone server listening port (default `3050`). |
+| `HOSTNAME` | **RUNTIME** | Standalone server host bind address (must be `0.0.0.0`). |
+
+> [!NOTE]
+> **Standalone Runner Note:** Running `npm run start` with `output: "standalone"` prints a harmless warning:
+> `⚠ "next start" does not work with "output: standalone" configuration. Use "node .next/standalone/server.js" instead.`
+> Next.js still starts and serves requests normally for local testing and the Playwright test suite. In containerized production, the container directly executes `node server.js`.
+
+---
+
+## 4. Environment Variables Registry
+
+All sensitive values must be injected securely via AWS Secrets Manager or AWS Systems Manager Parameter Store. **Never hardcode secrets into Dockerfiles or code repositories.**
+
+### Web Application (`cvs-web`)
+
+| Variable Name | Required | Phase | Description |
+|---|:---:|:---:|---|
+| `SITE_URL` | Yes | Build & Runtime | Canonical site origin (e.g. `https://www.cloudvantagesolutions.com`). Must be an absolute URL starting with `https://` or `http://` without whitespace; validated at startup by container entrypoint guard. |
+| `SITE_INDEXABLE` | Yes | Build & Runtime | Search engine indexation toggle: `true` for production; `false` for staging/preview. |
+| `INQUIRY_API_URL` | Yes | Build | Upstream API destination for rewrites (e.g. `http://api.internal:8080`). Compiled into routes manifest. |
+| `PORT` | Yes | Runtime | HTTP listening port for standalone server (default `3050`). |
+| `HOSTNAME` | Yes | Runtime | Listening bind address (must be `0.0.0.0` inside containers). |
+| `EMPLOYEE_PORTAL_URL` | No | Runtime | HTTPS destination for Employee Corner → Internal Login. Defaults to https://example.com/ until the company supplies the URL. |
+
+### Backend API (`cvs-api`)
+
+| Variable Name | Required | Phase | Description |
+|---|:---:|:---:|---|
+| `SERVER_PORT` | Yes | Runtime | Spring Boot application HTTP port (default `8080`). |
+| `MANAGEMENT_SERVER_PORT` | Yes | Runtime | Actuator management port (default `8081`). |
+| `SPRING_PROFILES_ACTIVE` | Yes | Runtime | Active Spring profile (`production`). |
+| `DB_URL` | Yes | Runtime | JDBC connection string to managed Amazon RDS MySQL 8.4 database. |
+| `DB_USERNAME` | Yes | Runtime | Application database user with privileges restricted to the inquiry database only. |
+| `DB_PASSWORD` | Yes | Runtime | Database password (injected via secret store). |
+| `SITE_ORIGINS` | Yes | Runtime | Comma-separated list of permitted web origins for CORS and intake origin validation. |
+| `INQUIRY_TRUSTED_PROXIES_HOPS` | Yes | Runtime | Number of trusted proxies appending `X-Forwarded-For` (derived from staging evidence, see §7.A). |
+| `INQUIRY_TRUSTED_PROXY_CIDRS` | Yes | Runtime | Private subnet CIDR block of immediate upstream peers reaching Spring Boot (Next.js task or ALB target group subnet, e.g. `10.0.2.0/24`). Never trust entire VPC or public ranges. |
+| `INQUIRY_MAIL_ENABLED` | Yes | Runtime | Set to `true` in production to dispatch real email notifications for inbound leads. |
+| `INQUIRY_MAIL_FROM` | Yes | Runtime | Verified sender address (e.g. `inquiries@cloudvantagesolutions.com`). |
+| `INQUIRY_MAIL_TO` | Yes | Runtime | Recipient address for lead notifications (e.g. `leads@cloudvantagesolutions.com`). |
+| `SPRING_MAIL_HOST` | Yes | Runtime | SMTP host (e.g. `email-smtp.us-east-1.amazonaws.com` for Amazon SES). |
+| `SPRING_MAIL_PORT` | Yes | Runtime | SMTP port (`587`). |
+| `SPRING_MAIL_USERNAME` | Yes | Runtime | SMTP username (injected via secret store). |
+| `SPRING_MAIL_PASSWORD` | Yes | Runtime | SMTP password (injected via secret store). |
+| `CAPTCHA_SECRET` | No | Runtime | Optional secret key for turnstile/captcha verification in production. |
+
+---
+
+## 5. Container Build & Run Reference
+
+### Web Container (`cvs-web`)
+
+```bash
+# Production Release Build (enforces RELEASE_IMAGE=true and rejects localhost destination)
+docker build \
+  --file Dockerfile \
+  --tag cvs-web:latest \
+  --build-arg RELEASE_IMAGE=true \
+  --build-arg SITE_URL=https://www.cloudvantagesolutions.com \
+  --build-arg SITE_INDEXABLE=true \
+  --build-arg INQUIRY_API_URL=http://api.internal:8080 \
+  .
+
+# Run (requires runtime SITE_URL)
+docker run -d \
+  -p 3050:3050 \
+  --name cvs-web \
+  -e SITE_URL=https://www.cloudvantagesolutions.com \
+  -e SITE_INDEXABLE=true \
+  cvs-web:latest
+```
+
+### API Container (`cvs-api`)
+
+```bash
+# Build
+docker build \
+  --file api/Dockerfile \
+  --tag cvs-api:latest \
+  api
+
+# Run (requires database and transactional mail credentials in production)
+docker run -d \
+  -p 8080:8080 \
+  -p 8081:8081 \
+  --name cvs-api \
+  -e DB_URL="jdbc:mysql://rds-endpoint:3306/cvs_inquiry?characterEncoding=utf8&useSSL=true" \
+  -e DB_USERNAME="cvs_app" \
+  -e DB_PASSWORD="<injected-from-secret-store>" \
+  -e SITE_ORIGINS="https://www.cloudvantagesolutions.com" \
+  -e INQUIRY_TRUSTED_PROXIES_HOPS="1" \
+  -e INQUIRY_TRUSTED_PROXY_CIDRS="10.0.0.0/16" \
+  -e INQUIRY_MAIL_ENABLED="true" \
+  -e INQUIRY_MAIL_FROM="inquiries@cloudvantagesolutions.com" \
+  -e INQUIRY_MAIL_TO="leads@cloudvantagesolutions.com" \
+  -e SPRING_MAIL_HOST="email-smtp.us-east-1.amazonaws.com" \
+  -e SPRING_MAIL_PORT="587" \
+  -e SPRING_MAIL_USERNAME="<injected-from-secret-store>" \
+  -e SPRING_MAIL_PASSWORD="<injected-from-secret-store>" \
+  cvs-api:latest
+```
+
+---
+
+## 6. Health Checks & Monitoring
+
+- **API Health:** `GET http://localhost:8080/api/v1/public/health` (returns `{"status":"UP"}`).
+- **Actuator Health:** `GET http://localhost:8081/actuator/health` (internal management endpoint).
+- **Web Health:** `GET http://localhost:3050/` or `GET http://localhost:3050/robots.txt`.
+- **Outbox Metric Queries (Implemented):**
+  - Database level: `OutboxRepository.stats()` computes `pendingCount`, `oldestPendingAgeSeconds`, `failedCount`, and `maxAttempts`.
+  - Application level: `OutboxMonitor` polls every 60s and emits formatted log messages:
+    - Aging pending events: `OUTBOX_ALERT: <count> pending event(s), oldest is <age>s old (threshold: 600s)...`
+    - Terminal failures: `OUTBOX_ALERT: <count> permanently failed event(s) in outbox. Manual replay required.`
+- **Deployed Alarm Configuration (Required in CloudWatch):**
+  To ensure alerts reach on-call operators, deploy a CloudWatch Metric Filter and Alarm:
+  ```bash
+  # 1. Create Metric Filter on ECS CloudWatch Log Group
+  aws logs put-metric-filter \
+    --log-group-name "/ecs/cvs-api" \
+    --filter-name "OutboxAlertFilter" \
+    --filter-pattern '{ ($.message = "*OUTBOX_ALERT*") || ($ =~ /OUTBOX_ALERT/) }' \
+    --metric-transformations \
+        metricName=OutboxAlertCount,metricNamespace=CVS/Inquiry,metricValue=1
+
+  # 2. Create Alarm to notify SNS topic
+  aws cloudwatch put-metric-alarm \
+    --alarm-name "CVS-Outbox-Stuck-Or-Failed-Alert" \
+    --metric-name OutboxAlertCount \
+    --namespace CVS/Inquiry \
+    --statistic Sum \
+    --period 60 \
+    --threshold 1 \
+    --comparison-operator GreaterThanOrEqualToThreshold \
+    --evaluation-periods 1 \
+    --alarm-actions "arn:aws:sns:us-east-1:<account-id>:cvs-ops-alerts" \
+    --alarm-description "Triggers when outbox queue has aging events (>10m) or terminal FAILED events."
+  ```
+
+### Manual Recovery for FAILED Outbox Events
+If an external SMTP outage causes an event to exhaust its 24-hour retry window, it transitions to `status = 'FAILED'`. After resolving the SMTP incident, operators replay failed events:
+```sql
+-- 1. Identify permanently failed events
+SELECT id, aggregate_id, attempts, created_at, last_error FROM cvs_inquiry.outbox_event WHERE status = 'FAILED';
+
+-- 2. Safely replay a specific event (resets attempts, clears error, and grants a fresh 24h retry window)
+UPDATE cvs_inquiry.outbox_event
+SET status = 'PENDING', next_attempt_at = UTC_TIMESTAMP(3), attempts = 0, last_error = NULL, created_at = UTC_TIMESTAMP(3)
+WHERE id = <event_id> AND status = 'FAILED';
+```
+
+---
+
+## 7. Staging Verification & Operational Notes
+
+### A. Ingress Attribution, Trusted CIDRs, and Hop Count Verification in Staging
+
+#### Understanding the Ingress Chain & Immediate Socket Peer
+Spring Boot receives incoming HTTP requests from its **immediate socket peer** (`req.getRemoteAddr()`).
+Depending on your deployment routing topology:
+1. **Next.js Standalone Rewrite Topology (Default):**
+   `[Visitor] -> [CloudFront] -> [ALB] -> [Next.js Standalone Task] -> [Spring Boot API Task]`
+   - Immediate socket peer seen by Spring Boot: The Next.js container task private IP.
+   - `INQUIRY_TRUSTED_PROXY_CIDRS` must match the specific private subnet CIDR of the Next.js container tasks (e.g. `10.0.2.0/24`), NOT the entire VPC indiscriminately, and NEVER public CIDRs.
+2. **Direct ALB Path Routing Topology:**
+   `[Visitor] -> [CloudFront] -> [ALB] -> [Spring Boot API Task]`
+   - Immediate socket peer seen by Spring Boot: The ALB internal network interface IP.
+   - `INQUIRY_TRUSTED_PROXY_CIDRS` must match the specific private subnet CIDR of the ALB target group interfaces.
+
+#### Deriving the Exact Hop Count (`INQUIRY_TRUSTED_PROXIES_HOPS`)
+Do NOT hardcode 1 or 2 hops without evidence. Each intermediary behaves differently:
+- **CloudFront CDN:** Appends or sets the real viewer IP in `X-Forwarded-For`.
+- **AWS ALB:** By default (`routing.http.xff_header_processing.mode=append`), appends the connecting client IP (CloudFront edge IP) to `X-Forwarded-For`. If set to `preserve`, it preserves existing headers without appending. If set to `remove`, it strips incoming headers.
+- **Next.js Standalone Proxy:** When rewriting `/api/v1/*`, Next.js acts as an internal reverse proxy, preserving or appending upstream forwarding headers.
+
+Therefore:
+- Count the exact number of trusted proxy hops that append to `X-Forwarded-For` after the visitor:
+  - If CloudFront appends viewer IP and ALB appends CloudFront IP before Spring: $N = 2$.
+  - If ALB is configured with `mode=preserve`: $N = 1$.
+  - If Next.js rewrite adds another hop: $N = 2$ or $3$ depending on proxy header configuration.
+- Set `INQUIRY_TRUSTED_PROXIES_HOPS=N`.
+- If `proxyHops` is too small: Spring Boot extracts an internal proxy IP, grouping all visitors into one rate-limit bucket.
+- If `proxyHops` is too large or CIDR is untrusted: Spring Boot falls back safely to `remoteAddr`.
+
+#### Mandatory Staging Acceptance Check (Using Real POST Intake)
+> [!IMPORTANT]
+> The backend intake security filter (`IntakeFilter`) strictly inspects `POST /api/v1/inquiries` (GET requests bypass the intake filter).
+> Always verify IP attribution using the real inquiry POST path with controlled test data.
+
+1. **Test Setup:**
+   - Coordinate testing from **two known, distinct client IP addresses** (e.g. Client A on office broadband, Client B on cellular network).
+   - Use test inquiry data containing the honeypot field (`"website": "staging-acceptance-test"`). The backend `InquiryFacade` will silently absorb the inquiry in memory, returning an HTTP 201 synthetic receipt without writing to the database or dispatching notification emails.
+
+2. **Step 1: Test Spoofing Resistance (Client A):**
+   Submit an inquiry with a spoofed leftmost `X-Forwarded-For` header:
+   ```bash
+   curl -i -X POST https://staging.cloudvantagesolutions.com/api/v1/inquiries \
+     -H "Content-Type: application/json" \
+     -H "Origin: https://staging.cloudvantagesolutions.com" \
+     -H "Idempotency-Key: $(uuidgen 2>/dev/null || node -e 'console.log(crypto.randomUUID())')" \
+     -H "X-Forwarded-For: 198.51.100.254" \
+     -d '{
+       "inquiryType": "Oracle Fusion HCM consulting",
+       "fullName": "Staging Acceptance Tester",
+       "email": "staging-acceptance@cloudvantagesolutions.com",
+       "message": "Testing ingress hop count and anti-spoofing.",
+       "privacyAccepted": true,
+       "privacyNoticeVersion": "2026-11",
+       "website": "staging-acceptance-test"
+     }'
+   ```
+   - Verify HTTP 201 Created is returned.
+   - Verify that the rate limiter does NOT attribute `198.51.100.254` (the spoofed header).
+
+3. **Step 2: Verify Multi-Client Rate Limit Independence (Client A vs Client B):**
+   - Submit 5 test inquiries from Client A in rapid succession to trigger Client A's per-minute quota limit.
+   - On the 6th submission, verify Client A receives `HTTP 429 Too Many Requests` with a `Retry-After` header.
+   - Immediately submit a single test inquiry from Client B.
+   - **Verification:** Client B must receive `HTTP 201 Created` successfully. If Client B receives HTTP 429, the hop count is misconfigured (attributing all traffic to CloudFront or ALB).
+
+4. **Operational Privacy Guard:**
+   - **Never log raw visitor IP addresses in routine production application logs.**
+   - In staging, verify IP attribution via temporary DEBUG-level logging in `IntakeFilter` or by observing rate limiter `Retry-After` behavior across the two test clients, then restore `logging.level.com.corporate.inquiry=INFO` before production cutover.
+
+### B. Rate Limiting Scope & Rolling Restarts
+- **Per-JVM Scope:** The `RateLimiter` runs in-memory per Spring Boot container instance (sliding window: 5 req/min, 20 req/hr per IP).
+- **Fleet Impact:** With $N$ active container tasks behind ALB, an IP can submit up to $N \times \text{limit}$ if requests are round-robined across all instances.
+- **Restart Impact:** Rolling container deployments reset the in-memory window. This is an intentional lightweight architecture to avoid a shared external Redis single-point-of-failure.
+
+### C. Outbox Delivery Semantics & Crash Window
+- The transactional outbox provides **at-least-once** delivery guarantee.
+- **Crash Window:** If a container abruptly dies between `mail.send()` and `outbox.sent()`, the database record remains `PENDING`. After the 5-minute lease expires (`next_attempt_at <= UTC_TIMESTAMP(3)`), another dispatcher worker will claim and deliver the event again.
+- **Operator Handling of Duplicate Emails:** Each notification email contains the immutable inquiry `Reference ID` (UUID from `inquiry.public_id`) in its subject line and body. If a sales rep receives two emails with the exact same `Reference ID`, it indicates an automatic crash recovery redelivery. No customer data or database state is duplicated. The duplicate notification can be safely ignored.
+
+---
+
+## 8. Staff inbox (/admin) — company SSO (OpenID Connect)
+
+The private staff inbox is served by the website at `/admin`; sign-in, sessions, CSRF and every
+permission check live in the Spring Boot API (`api/.../staff`). The API acts as an OIDC client of the
+company identity provider. **MFA is enforced at the IdP.** No CRM or staff-identity integration existed
+in the repository, so this is the integration (build plan D10 / §349).
+
+### What the owner must supply (API runtime env, from the IdP app registration)
+
+| Variable | Example | Notes |
+|---|---|---|
+| `STAFF_OIDC_ISSUER_URI` | Entra ID: `https://login.microsoftonline.com/<tenant-id>/v2.0` · Okta: `https://<org>.okta.com` · Google: `https://accounts.google.com` | Discovery (`/.well-known/openid-configuration`) runs at the first sign-in, not at startup. |
+| `STAFF_OIDC_CLIENT_ID` | `00000000-…` | Leave empty to disable staff sign-in (admin API then denies everything). |
+| `STAFF_OIDC_CLIENT_SECRET` | (secret) | Store in AWS Secrets Manager. Confidential client, `client_secret_basic`. |
+| `STAFF_OIDC_REDIRECT_URI` | `https://www.cloudvantagesolutions.com/api/v1/auth/login/oauth2/code/staff` | **Must be the public site URL** and registered at the IdP as the redirect/reply URL. |
+| `STAFF_OIDC_ROLES_CLAIM` | Entra: `roles` (app roles) or `groups` · Okta: `groups` | Claim that carries staff/manager membership (add it to the ID token at the IdP). |
+| `STAFF_OIDC_STAFF_VALUES` | `cvs-staff` | Comma-separated claim values that grant staff access. |
+| `STAFF_OIDC_MANAGER_VALUES` | `cvs-managers` | Values that grant manager access (reassigning). Managers are also staff. |
+| `STAFF_OIDC_ALLOWED_EMAIL_DOMAINS` | `cloudvantagesolutions.com` | Optional extra gate on the `email` claim. |
+| `STAFF_OIDC_SCOPES` | `openid,profile,email` | Default is fine. |
+| `STAFF_COOKIE_SECURE` | `true` | Keep `true` in every HTTPS environment (default). `false` only for local http testing. |
+| `STAFF_SESSION_TIMEOUT` | `8h` | Idle timeout of the staff session. |
+
+**IdP app registration:** web application, authorization code flow, redirect URI as above, ID token
+includes `email`, `name` and the roles/groups claim. Create the two groups or app roles (`cvs-staff`,
+`cvs-managers`) and assign people. Users outside both are refused at sign-in.
+
+**Routing:** nothing new to route. Sign-in uses `/api/v1/auth/*` and the inbox API `/api/v1/admin/*`,
+both under the existing `/api/v1` rewrite to the API. CloudFront must **not cache** `/admin*` or
+`/api/*`, and must forward cookies and the `X-XSRF-TOKEN` header for `/api/v1/*`.
+
+### Security model
+- Staff session: `CVS_STAFF_SESSION` cookie, HttpOnly, SameSite=Lax, Secure; separate filter chain from
+  the stateless public API, so `POST /api/v1/inquiries` is unchanged (no session, no CSRF token needed).
+- CSRF: every staff write needs the `XSRF-TOKEN` cookie value echoed in `X-XSRF-TOKEN`.
+- Roles: every `/api/v1/admin/**` read/write requires staff; reassign and the staff list require manager;
+  only the owner (or a manager) changes status; claims are atomic (one winner).
+- Audit: owner and status changes are recorded in `inquiry_activity` (who, what, from, to, when).
+- Email delivery (`outbox_event.status`) and customer follow-up (`inquiry.follow_up_status`) are separate.
+
+### Local testing (test identity provider — never deploy it)
+`node tools/test-idp/server.mjs` starts a local OIDC provider on `http://localhost:9400`
+(client `cvs-staff-inbox` / `local-test-secret`; identities Alice & Bob = staff, Maya = manager,
+Eve = no access). Run the API with:
+
+```
+STAFF_OIDC_ISSUER_URI=http://localhost:9400 STAFF_OIDC_CLIENT_ID=cvs-staff-inbox \
+STAFF_OIDC_CLIENT_SECRET=local-test-secret STAFF_COOKIE_SECURE=false \
+STAFF_OIDC_REDIRECT_URI=http://localhost:3050/api/v1/auth/login/oauth2/code/staff ./gradlew bootRun
+```
+
+Full journey test on real services (test IdP + API on `cvs_inquiry_test` + production web build):
+`npx playwright test -c playwright.staff.config.ts`.
+
+### Database
+Migration `V2__service_interest_and_staff_inbox.sql` adds nullable/defaulted columns only
+(`service_interest`, `origin_path`, `follow_up_status` default `NEW`, `owner_subject`, …) plus
+`staff_member` and `inquiry_activity`. Existing inquiries stay readable and appear as New / Unassigned.
+`INQUIRY_SERVICES` (optional) overrides the allowed service slugs; it must match the website's
+`/services/[slug]` pages (checked by `tests/e2e/service-interest.spec.ts`).
+
+---
+
+## 9. Online job applications & site navigator (2026-11-27)
+
+- **Applications:** `/careers` → "Apply now" opens an on-site form → `POST /api/v1/careers/apply` (multipart, CV PDF/DOCX ≤ 5 MB, content-checked) → `job_application` table (migration V3) → recruiting email with the CV attached via the outbox (`JOB_APPLICATION_NOTIFY`).
+  - `CAREERS_MAIL_TO` (API, optional): recruiting inbox; empty = `INQUIRY_MAIL_TO`. Uses the same SMTP settings.
+  - Open positions: `careers.jobs.<slug>=<title>` in `api/src/main/resources/application.properties`; must match `content/site.ts` `careers.openings` (checked by `tests/e2e/careers.spec.ts`).
+  - Apply opens the site's intake form. Managers access the recruiting queue at /admin via Employee Corner → Admin Login, and can review CVs and update statuses.
+  - CloudFront/ALB must allow request bodies up to 6 MB on `POST /api/v1/careers/apply`.
+  - CVs are personal data stored in the database: agree a retention period and add it to the privacy notice.
+- **Site navigator ("Ask Cloud Vantage"):** answers come from `lib/assistant/site-navigator.ts` over the site's own content. No Gemini, no API key, no voice. `GEMINI_*` and `ASSISTANT_ENABLED` are no longer used; CSP `connect-src` is `'self'` and `Permissions-Policy` has `microphone=()`.

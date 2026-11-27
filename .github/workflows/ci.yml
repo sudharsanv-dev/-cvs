@@ -1,0 +1,418 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ----------------------------------------------------------------------------
+  # Job 1: Web Frontend — Lint, Typecheck, Build & Playwright E2E with Axe
+  # ----------------------------------------------------------------------------
+  web-quality:
+    name: Web Quality & E2E Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Verify Next.js Release Guard
+        run: node tools/test-release-guard.mjs
+
+      - name: Install Playwright Edge browser and OS dependencies
+        run: npx playwright install --with-deps msedge
+
+      - name: Run Playwright E2E & Accessibility Suite (Port 3100)
+        run: npm run test:e2e
+
+      - name: Upload Playwright test results on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
+  # ----------------------------------------------------------------------------
+  # Job 2: Spring Boot API — Gradle Tests with MySQL 8.4 Service Container
+  # ----------------------------------------------------------------------------
+  api-test:
+    name: API Integration Tests
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci_root_password
+          MYSQL_DATABASE: cvs_inquiry_test
+          MYSQL_USER: cvs_app
+          MYSQL_PASSWORD: ci_app_password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -u root -pci_root_password"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run API Tests against MySQL 8.4 test database
+        working-directory: api
+        env:
+          DB_URL: jdbc:mysql://127.0.0.1:3306/cvs_inquiry_test?characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true
+          DB_USERNAME: cvs_app
+          DB_PASSWORD: ci_app_password
+          SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3306/cvs_inquiry_test?characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true
+          SPRING_DATASOURCE_USERNAME: cvs_app
+          SPRING_DATASOURCE_PASSWORD: ci_app_password
+        run: |
+          chmod +x gradlew
+          ./gradlew test
+
+      - name: Set up Node for the staff inbox journey
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install staff browser test dependencies
+        run: |
+          npm ci
+          npx playwright install --with-deps msedge
+
+      - name: Test staff sign-in and inquiry follow-up
+        env:
+          DB_USERNAME: cvs_app
+          DB_PASSWORD: ci_app_password
+        run: npx playwright test --config=playwright.staff.config.ts
+
+      - name: Upload Gradle test report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gradle-test-reports
+          path: api/build/reports/tests/test/
+          retention-days: 7
+
+  # ----------------------------------------------------------------------------
+  # Job 3: Docker Images Build & Smoke Tests (No Push)
+  # ----------------------------------------------------------------------------
+  docker-build:
+    name: Docker Build & Smoke Tests
+    needs: [web-quality, api-test]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Web Docker image (Release mode)
+        run: |
+          docker build \
+            --file Dockerfile \
+            --tag cvs-web:latest \
+            --build-arg RELEASE_IMAGE=true \
+            --build-arg SITE_URL=https://www.cloudvantagesolutions.com \
+            --build-arg SITE_INDEXABLE=false \
+            --build-arg INQUIRY_API_URL=http://api-smoke:8080 \
+            .
+
+      - name: Inspect standalone routes manifest inside release image
+        run: |
+          manifest=$(docker run --rm --entrypoint cat cvs-web:latest .next/routes-manifest.json)
+          echo "Routes manifest rewrites:"
+          echo "$manifest" | grep -A 10 "rewrites" || echo "$manifest"
+
+          # Verify rewrite destination points to exact intended origin
+          echo "$manifest" | grep -q '"destination":"http://api-smoke:8080/api/v1/:path\*"' || {
+            echo "FAILED: routes-manifest.json does not rewrite /api/v1/:path* to http://api-smoke:8080/api/v1/:path*"
+            exit 1
+          }
+
+          # Verify the /api/v1 prefix appears exactly once in the destination (no /api/v1/api/v1)
+          if echo "$manifest" | grep -q 'api/v1/api/v1'; then
+            echo "FAILED: routes-manifest.json has duplicated /api/v1 prefix!"
+            exit 1
+          fi
+
+          echo "OK: Release image verified: rewrites map to http://api-smoke:8080 with prefix appearing once."
+
+      - name: Negative Smoke Test — Release build rejects loopback origin
+        run: |
+          set +e
+          output=$(docker build \
+            --file Dockerfile \
+            --build-arg RELEASE_IMAGE=true \
+            --build-arg INQUIRY_API_URL=http://localhost:8080 \
+            . 2>&1)
+          exit_code=$?
+          set -e
+          echo "Negative build exit code: $exit_code"
+          if [ $exit_code -eq 0 ]; then
+            echo "FAILED: Release build was expected to fail when INQUIRY_API_URL is localhost!"
+            exit 1
+          fi
+          echo "$output" | grep -q "FATAL: Release image cannot bake" || {
+            echo "FAILED: Expected release guard rejection message not found!"
+            echo "Output was: $output"
+            exit 1
+          }
+          echo "OK: Release build rejected loopback origin as expected."
+
+      - name: Build API Docker image
+        run: |
+          docker build \
+            --file api/Dockerfile \
+            --tag cvs-api:latest \
+            api
+
+      - name: Smoke Test — Web container startup guard (Missing SITE_URL must exit with error)
+        run: |
+          set +e
+          output=$(docker run --rm cvs-web:latest 2>&1)
+          exit_code=$?
+          set -e
+          echo "Container output: $output"
+          if [ $exit_code -eq 0 ]; then
+            echo "FAILED: Container was expected to exit with error when SITE_URL is missing!"
+            exit 1
+          fi
+          echo "$output" | grep -q "FATAL: SITE_URL environment variable is required in production" || {
+            echo "FAILED: Expected guard message not found in container output!"
+            exit 1
+          }
+          echo "OK: Startup guard exited with error message as expected."
+
+      - name: Smoke Test — Web container startup guard (Missing scheme in SITE_URL must exit with error)
+        run: |
+          set +e
+          output=$(docker run --rm -e SITE_URL=www.example.com cvs-web:latest 2>&1)
+          exit_code=$?
+          set -e
+          echo "Container output: $output"
+          if [ $exit_code -eq 0 ]; then
+            echo "FAILED: Container was expected to exit with error when SITE_URL has no scheme!"
+            exit 1
+          fi
+          echo "$output" | grep -q "FATAL: SITE_URL environment variable is required in production" || {
+            echo "FAILED: Expected guard message not found in container output!"
+            exit 1
+          }
+          echo "OK: Startup guard rejected scheme-less SITE_URL as expected."
+
+      - name: Smoke Test — Web container live render & CSP nonce
+        run: |
+          docker run -d --name web-smoke -p 3050:3050 \
+            -e SITE_URL=https://www.example.com \
+            -e SITE_INDEXABLE=false \
+            cvs-web:latest
+
+          timeout 30 sh -c 'until curl -s http://localhost:3050/about > /dev/null; do sleep 1; done'
+
+          response=$(curl -si http://localhost:3050/about)
+          echo "$response" | head -n 25
+
+          # Verify HTTP 200
+          echo "$response" | grep -q "HTTP/1.1 200 OK\|HTTP/2 200" || {
+            echo "FAILED: Expected HTTP 200 OK from /about"
+            docker logs web-smoke
+            exit 1
+          }
+
+          # Verify CSP nonce present
+          echo "$response" | grep -qi "content-security-policy:.*nonce-" || {
+            echo "FAILED: Expected CSP header containing nonce- on /about"
+            docker logs web-smoke
+            exit 1
+          }
+
+          echo "OK: Web container returned HTTP 200 and verified nonce CSP."
+          docker stop web-smoke
+          docker rm web-smoke
+
+      - name: Smoke Test — Production API Startup Guard (Missing mail config must fail fast)
+        run: |
+          set +e
+          output=$(docker run --rm \
+            -e DB_URL="jdbc:mysql://127.0.0.1:3306/cvs_inquiry_test" \
+            -e DB_USERNAME="cvs_app" \
+            -e DB_PASSWORD="smoke_app_pw" \
+            cvs-api:latest 2>&1)
+          exit_code=$?
+          set -e
+          echo "Negative test exit code: $exit_code"
+          if [ $exit_code -eq 0 ]; then
+            echo "FAILED: API container was expected to exit with error when mail config is missing in production!"
+            exit 1
+          fi
+          echo "$output" | grep -q "Production startup failed" || {
+            echo "FAILED: Expected 'Production startup failed' message not found in container output!"
+            echo "Output was: $output"
+            exit 1
+          }
+          echo "OK: API container refused to start without mail configuration in production as expected."
+
+      - name: Smoke Test — End-to-End Production Profile Journey (Web -> API -> MySQL -> SMTP Sink)
+        run: |
+          docker network create cvs-smoke-net
+
+          # 1. Start MySQL 8.4
+          docker run -d --name mysql-smoke --network cvs-smoke-net \
+            -e MYSQL_ROOT_PASSWORD=smoke_root_pw \
+            -e MYSQL_DATABASE=cvs_inquiry_test \
+            -e MYSQL_USER=cvs_app \
+            -e MYSQL_PASSWORD=smoke_app_pw \
+            mysql:8.4
+
+          timeout 60 sh -c 'until docker exec mysql-smoke mysqladmin ping -h 127.0.0.1 -u root -psmoke_root_pw --silent; do sleep 2; done'
+
+          # 2. Start Mock SMTP Sink
+          docker run -d --name smtp-sink --network cvs-smoke-net -p 1025:1025 -p 1026:1026 \
+            node:22-alpine node -e "$(< tools/smtp-sink.mjs)"
+
+          timeout 30 sh -c 'until curl -s http://localhost:1026/health | grep -q "UP"; do sleep 1; done'
+          echo "OK: SMTP Sink is UP on port 1025."
+
+          # 3. Start Spring Boot API in Production Profile with throwaway mail config
+          docker run -d --name api-smoke --network cvs-smoke-net -p 8080:8080 \
+            -e DB_URL="jdbc:mysql://mysql-smoke:3306/cvs_inquiry_test?characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true" \
+            -e DB_USERNAME="cvs_app" \
+            -e DB_PASSWORD="smoke_app_pw" \
+            -e SPRING_MAIL_HOST="smtp-sink" \
+            -e SPRING_MAIL_PORT="1025" \
+            -e INQUIRY_MAIL_ENABLED="true" \
+            -e INQUIRY_MAIL_FROM="inquiries@cloudvantagesolutions.com" \
+            -e INQUIRY_MAIL_TO="leads@cloudvantagesolutions.com" \
+            -e INQUIRY_OUTBOX_DELAY_MS="1000" \
+            -e SITE_ORIGINS="http://localhost:3050,http://web-smoke:3050" \
+            -e INQUIRY_TRUSTED_PROXIES_HOPS="0" \
+            cvs-api:latest
+
+          timeout 60 sh -c 'until curl -s http://localhost:8080/api/v1/public/health | grep -q "UP"; do sleep 2; done'
+
+          api_health=$(curl -s http://localhost:8080/api/v1/public/health)
+          echo "API health response: $api_health"
+          echo "$api_health" | grep -q '"status":"UP"' || {
+            echo "FAILED: API health check failed"
+            docker logs api-smoke
+            exit 1
+          }
+          echo "OK: API container started and returned UP from health check."
+
+          # 4. Start Web container attached to smoke network
+          docker run -d --name web-smoke --network cvs-smoke-net -p 3050:3050 \
+            -e SITE_URL=http://localhost:3050 \
+            -e SITE_INDEXABLE=false \
+            cvs-web:latest
+
+          timeout 30 sh -c 'until curl -s http://localhost:3050/about > /dev/null; do sleep 1; done'
+
+          # 5. Submit Inquiry via Web Standalone rewrite -> API -> DB
+          IDEMPOTENCY_KEY=$(cat /proc/sys/kernel/random/uuid)
+          PAYLOAD='{"inquiryType":"Implementation","serviceInterest":"payroll","originPath":"/services/payroll","fullName":"CI Smoke Tester","email":"ci-smoke@example.com","message":"Testing CI end-to-end production smoke flow.","privacyAccepted":true,"privacyNoticeVersion":"2026-11"}'
+
+          echo "Submitting first inquiry..."
+          RESP1=$(curl -si -X POST http://localhost:3050/api/v1/inquiries \
+            -H "Content-Type: application/json" \
+            -H "Origin: http://localhost:3050" \
+            -H "Idempotency-Key: $IDEMPOTENCY_KEY" \
+            -d "$PAYLOAD")
+
+          echo "$RESP1" | head -n 15
+          echo "$RESP1" | grep -q "HTTP/1.1 201\|HTTP/2 201" || {
+            echo "FAILED: First inquiry submission did not return HTTP 201"
+            docker logs web-smoke
+            docker logs api-smoke
+            exit 1
+          }
+
+          REF_ID1=$(echo "$RESP1" | grep -o '"referenceId":"[^"]*"' | cut -d':' -f2 | tr -d '"')
+          echo "First Receipt Reference ID: $REF_ID1"
+
+          # 6. Replay Identical Request (Idempotency verification)
+          echo "Replaying identical inquiry..."
+          RESP2=$(curl -si -X POST http://localhost:3050/api/v1/inquiries \
+            -H "Content-Type: application/json" \
+            -H "Origin: http://localhost:3050" \
+            -H "Idempotency-Key: $IDEMPOTENCY_KEY" \
+            -d "$PAYLOAD")
+
+          echo "$RESP2" | grep -q "HTTP/1.1 201\|HTTP/2 201" || {
+            echo "FAILED: Replay inquiry submission did not return HTTP 201"
+            exit 1
+          }
+
+          REF_ID2=$(echo "$RESP2" | grep -o '"referenceId":"[^"]*"' | cut -d':' -f2 | tr -d '"')
+          echo "Second Receipt Reference ID: $REF_ID2"
+
+          if [ "$REF_ID1" != "$REF_ID2" ]; then
+            echo "FAILED: Replay returned different reference ID! ($REF_ID1 != $REF_ID2)"
+            exit 1
+          fi
+          echo "OK: Idempotency replay returned matching receipt reference ID."
+
+          # 7. Wait for Outbox Dispatcher
+          for attempt in {1..30}; do
+            SENT=$(docker exec mysql-smoke mysql -u cvs_app -psmoke_app_pw -s -N -e "SELECT COUNT(*) FROM cvs_inquiry_test.outbox_event WHERE status = 'SENT';")
+            if [ "$SENT" -eq 1 ]; then break; fi
+            sleep 1
+          done
+
+          # 8. Verify MySQL counts
+          INQUIRY_COUNT=$(docker exec mysql-smoke mysql -u cvs_app -psmoke_app_pw -s -N -e "SELECT COUNT(*) FROM cvs_inquiry_test.inquiry;")
+          OUTBOX_SENT=$(docker exec mysql-smoke mysql -u cvs_app -psmoke_app_pw -s -N -e "SELECT COUNT(*) FROM cvs_inquiry_test.outbox_event WHERE status = 'SENT';")
+
+          echo "Database inquiry count: $INQUIRY_COUNT (expected 1)"
+          echo "Database outbox SENT count: $OUTBOX_SENT (expected 1)"
+
+          if [ "$INQUIRY_COUNT" -ne 1 ] || [ "$OUTBOX_SENT" -ne 1 ]; then
+            echo "FAILED: Unexpected database row counts!"
+            exit 1
+          fi
+
+          # 9. Verify SMTP Sink received exactly 1 message
+          curl --fail --silent http://localhost:1026/messages | jq -e --arg receipt "$REF_ID1" '
+            .count == 1 and ($receipt | length) > 0 and
+            (.messages[0].data | contains($receipt) and contains("Interested in: payroll") and contains("Came from: /services/payroll"))
+          ' >/dev/null || {
+            echo "FAILED: Expected one notification matching the submitted inquiry."
+            exit 1
+          }
+          echo "OK: SMTP sink received exactly 1 message."
+
+          # Clean up
+          docker stop web-smoke api-smoke mysql-smoke smtp-sink || true
+          docker rm web-smoke api-smoke mysql-smoke smtp-sink || true
+          docker network rm cvs-smoke-net || true

@@ -1,0 +1,1080 @@
+/**
+ * Cloud Vantage Solutions: single source of site content.
+ * Real company details were taken from the existing staging repo
+ * (C:\website\cloud-vantage-solutions\web\content). Do not invent clients,
+ * metrics or certifications. Mark anything unapproved with [CONTENT_PENDING].
+ */
+
+export const brand = {
+  name: "Cloud Vantage Solutions",
+  shortName: "Cloud Vantage",
+  partnerLabel: "Oracle Partner",
+  positioning:
+    "Global Oracle Fusion HCM consulting, implementation and cloud delivery for enterprise HR teams.",
+  commitment:
+    "We are committed to providing our customers with exceptional service while offering our employees the best training.",
+  email: "info@cloudvantagesolutions.com",
+  phone: "+91 99400 98685",
+  phoneHref: "tel:+919940098685",
+  logo: { src: "/images/brand/cvs-logo.webp", width: 235, height: 199 },
+  ogImage: "/images/brand/og.png",
+  copyrightYear: 2026,
+  socials: [
+    { name: "LinkedIn", href: "https://www.linkedin.com/company/cloud-vantage-solutions/" },
+    { name: "X", href: "https://twitter.com/cloud_vantage_s" },
+    { name: "Facebook", href: "https://www.facebook.com/cloudvantage/" },
+    { name: "Instagram", href: "https://www.instagram.com/cloudvantages/" },
+    { name: "YouTube", href: "https://www.youtube.com/@CloudVantageSolutions/" },
+  ],
+} as const;
+
+export const offices = [
+  {
+    label: "Registered Office & Offshore Development Centre",
+    city: "Madurai",
+    address: "Madurai - 625 402, Tamil Nadu, India",
+    // Structured fields for JSON-LD (lib/seo.ts)
+    locality: "Madurai",
+    postalCode: "625402",
+    region: "Tamil Nadu",
+  },
+  {
+    label: "Delivery Center",
+    city: "Chennai",
+    address: "Pallikaranai, Chennai - 600117, Tamil Nadu, India",
+    streetAddress: "Pallikaranai",
+    locality: "Chennai",
+    postalCode: "600117",
+    region: "Tamil Nadu",
+  },
+] as const;
+
+export type NavItem = { label: string; href: string };
+
+export const primaryNav: NavItem[] = [
+  { label: "Home", href: "/" },
+  { label: "Services", href: "/services" },
+  { label: "Industries", href: "/industries" },
+  { label: "Case studies", href: "/case-studies" },
+  { label: "Insights", href: "/insights" },
+  { label: "About", href: "/about" },
+  { label: "Careers", href: "/careers" },
+];
+
+export const contactCta: NavItem = { label: "Contact", href: "/contact" };
+
+export const legalNav: NavItem[] = [
+  { label: "Privacy", href: "/privacy" },
+  { label: "Terms", href: "/terms" },
+  { label: "Accessibility", href: "/accessibility" },
+];
+
+export interface Leader {
+  id: string;
+  name: string;
+  role: string;
+  image: string;
+  bio: string;
+  linkedin?: string;
+}
+
+export const leaders: readonly Leader[] = [
+  {
+    id: "jeevanantham",
+    name: "Jeevanantham R.",
+    role: "Founder & Director",
+    image: "/images/leadership/jeevanantham.png",
+    bio: "Jeevanantham R, the founder and director of Cloud Vantage Solutions is a lead Oracle HCM Cloud Solution Architect who brings over 20+ years of extensive experience and expertise to the table. With a strong commitment to delivering innovative solutions, he plays a pivotal role in spearheading the growth and success of our company. In his capacity, he oversees Service Delivery and Global operations. Prior to founding Cloud Vantage he held key positions at renowned companies, including Bahwan Cybertek, Hexaware Transsys and others.",
+    linkedin: "https://www.linkedin.com/company/cloud-vantage-solutions/",
+  },
+  {
+    id: "mahendran",
+    name: "Mahendran P",
+    role: "Delivery Head",
+    image: "/images/leadership/mahendran.png",
+    bio: "With more than 18 years of overall IT experience in Oracle and related Technologies involving a spectrum of responsibilities, Mahendran P has hands-on project implementation experience in Agile methodology. At Cloud Vantage Solutions, he leads the Oracle Fusion HCM Core Architecture, Fast Formulas, and Fusion Integration (OIC/ICS/SOA) competence tracks.",
+    linkedin: "https://www.linkedin.com/company/cloud-vantage-solutions/",
+  },
+  {
+    id: "ilampooranan",
+    name: "Ilampooranan C.S",
+    role: "Technical Head",
+    image: "/images/leadership/ilampooranan.png",
+    bio: "C. S. ILAMPOORANAN, who serves as technical lead forms an integral part of the Cloud Vantage Solutions team. With over two decades of experience in Oracle Developer Suite and Oracle EBS experience, he takes charge of implementing customised solutions for our clients. His deep understanding of Oracle HCM Cloud Suite, coupled with passion for technology, enables him to provide guidance and expertise in delivering highly effective solutions.",
+    linkedin: "https://www.linkedin.com/company/cloud-vantage-solutions/",
+  },
+  {
+    id: "srinivas",
+    name: "Srinivas A",
+    role: "Sales and Marketing Specialist",
+    image: "/images/leadership/srinivas.png",
+    bio: "Srinivas A, our dedicated Sales and Marketing Specialist is driven by a profound passion for identifying and delivering solutions that precisely align with our clients needs and expectations. In his role, he assumes responsibility for crafting and executing our sales strategy, fostering growth and undertaking business development initiatives that drive the success of Cloud Vantage Solutions.",
+    linkedin: "https://www.linkedin.com/company/cloud-vantage-solutions/",
+  },
+] as const;
+
+/**
+ * Home page copy.
+ *
+ * Since the v3 redesign (2026-11-20) the Home sections below `hero` … `leadership`
+ * use the owner's content from https://cloudvan-ui.onrender.com/ (owner instruction:
+ * "take content only from this website"). Wording is kept; section headings and
+ * button labels were set in sentence case (plan §8.1); module and pillar names keep
+ * the source capitalisation. The stats are the owner's published claims.
+ * [CONTENT_PENDING: owner to confirm the stat values and "20+ years" before launch.]
+ *
+ * `delivery`, `transfer` and the case-study teaser are no longer rendered on Home
+ * (not on the onrender site) but are kept for the planned motion work. `contact`
+ * reuses the approved Contact page description and is still the closing CTA.
+ */
+export const home = {
+  hero: {
+    eyebrow: "Oracle Fusion HCM Cloud",
+    title: "Transforming Global Enterprises.",
+    lead: "Unleash the full power of Oracle Fusion HCM Cloud with tailored implementations and continuous innovation.",
+    primaryCta: { label: "Discover our services", href: "/services" },
+    secondaryCta: { label: "Contact us", href: "/contact" },
+  },
+  stats: [
+    { value: "20+", label: "Years in operation" },
+    { value: "30+", label: "Successful implementations" },
+    { value: "10+", label: "Countries served" },
+    { value: "5+", label: "Cloud offerings" },
+  ],
+  expertise: {
+      previewLabel: "Illustrative dashboard",
+    title: "Our Oracle Cloud expertise",
+    intro: "Comprehensive fusion solutions tailored to elevate your enterprise architecture.",
+    cta: "Learn more",
+    areas: [
+      {
+        id: "core-hr",
+        title: "Core HR & Global Workforce",
+        text: "Establish enterprise workforce structures, person models, and automated employee journeys from hire to retire.",
+        items: ["Workforce Structures", "Position & Job Management", "Journeys & Onboarding", "Health & Safety"],
+      },
+      {
+        id: "payroll",
+        title: "Payroll & Compensation",
+        text: "Automate localized multi-country payroll calculations, retroactive pay runs, Fast Formulas, and total rewards.",
+        items: ["Global Payroll Processing", "Fast Formulas Architecture", "Salary Basis & Cycles", "Total Compensation Statements"],
+      },
+      {
+        id: "time-and-absence",
+        title: "Time & Absence Management",
+        text: "Simplify complex leave policies, shift scheduling, time card approvals, and automated accrual plan balances.",
+        items: ["Time Card Rule Templates", "Accrual & Donation Plans", "Shift & Roster Scheduling", "Absence Approvals & Delegation"],
+      },
+      {
+        id: "talent",
+        title: "Talent & Recruiting (ORC)",
+        text: "Attract top candidates with Oracle Recruiting Cloud, align employee goals, and optimize performance cycles.",
+        items: ["Oracle Recruiting Cloud (ORC)", "Goal & Performance Reviews", "Succession Planning", "Oracle Learning Cloud"],
+      },
+      {
+        id: "redwood",
+        title: "Redwood UI & VBS Extensions",
+        text: "Design bespoke employee experiences utilizing Oracle Visual Builder Studio (VBS), JavaScript chains, and Business Rules.",
+        items: ["Visual Builder Studio (VBS)", "Express & Advanced Business Rules", "Custom Guided Journeys", "Modern Redwood Pages"],
+      },
+      {
+        id: "integrations",
+        title: "HDL & BI Reporting",
+        text: "High-volume data migration with HDL/HSDL, scheduled HCM Extracts, REST APIs, and deep OTBI/BI Publisher reporting.",
+        items: ["HCM Data Loader (HDL)", "HCM Inbound/Outbound Extracts", "REST/SOAP API Integrations", "OTBI & BI Publisher Analytics"],
+      },
+    ],
+  },
+  why: {
+    title: "Why Cloud Vantage Solutions?",
+    intro: "Delivering measurable business value through deep technical expertise and strategic global deployment.",
+    pillars: [
+      {
+        label: "The Vantage Advantage",
+        title: "20+ Years of Oracle Cloud Mastery",
+        text: "Founded by industry veterans with extensive real-world experience, we don't just implement software; we architect scalable solutions that map precisely to your business objectives across real estate, healthcare, and logistics sectors.",
+        points: ["Industry-Specific Customizations", "Rapid Implementation Methodology", "Post-Go-Live Managed Services"],
+      },
+      {
+        label: "Global Delivery Model",
+        title: "Onshore Strategy, Offshore Precision",
+        text: "Headquartered in Madurai with state-of-the-art offshore delivery centers in Chennai and Madurai, India. This hybrid model guarantees enterprise-grade architectural design coupled with highly cost-effective, round-the-clock technical execution and support.",
+        points: ["Madurai Strategic HQ", "Chennai & Madurai Delivery Centers", "24/7 Technical Support Lifecycle"],
+      },
+      {
+        label: "Cross-Sector Expertise",
+        title: "Built for Complex Environments",
+        text: "We specialize in deploying Oracle Fusion modules in industries with rigid compliance, massive workforces, and intricate supply chains. Whether it is oil & gas drilling or retail pharmacy, we know how to configure the cloud for your reality.",
+        points: ["Real Estate & Investment", "Oil, Gas & Automotive", "Pharmacy & Healthcare"],
+      },
+    ],
+  },
+  insights: {
+    title: "Latest insights",
+    intro: "Expert perspectives on Oracle Cloud, digital transformation, and enterprise strategy.",
+    cta: "Read insight",
+    posts: [
+      {
+        date: "2026-10-12",
+        dateLabel: "October 12, 2026",
+        /** Article slug in collections.insights (the card links to /insights/[slug]). */
+        slug: "maximizing-roi-with-oracle-fusion-hcm",
+        title: "Maximizing ROI with Oracle Fusion HCM",
+        text: "Discover proven strategies to optimize your human capital management deployment for long-term scalability and user adoption.",
+      },
+      {
+        date: "2026-09-28",
+        dateLabel: "September 28, 2026",
+        /** Article slug in collections.insights (the card links to /insights/[slug]). */
+        slug: "migrating-legacy-hrms-to-oracle-fusion-hcm",
+        title: "Migrating Legacy HRMS to Oracle Fusion HCM",
+        text: "A comprehensive roadmap for enterprises transitioning from on-premise PeopleSoft / EBS HRMS systems to modern Oracle Cloud HCM.",
+      },
+      {
+        date: "2026-09-15",
+        dateLabel: "September 15, 2026",
+        /** Article slug in collections.insights (the card links to /insights/[slug]). */
+        slug: "modernizing-employee-journeys-with-redwood-ui",
+        title: "Modernizing Employee Journeys with Redwood UI",
+        text: "How Oracle Redwood UI and Visual Builder Studio enable streamlined employee self-service and personalized workforce experiences.",
+      },
+    ],
+  },
+  industries: {
+    title: "Architected for complex sectors.",
+    intro: "Delivering tailored Oracle solutions across complex, high-compliance sectors.",
+      descriptions: ["Manage workforce operations across property portfolios.","Coordinate compensation and talent across financial portfolios.","Track certifications and schedule teams across pharmacy locations.","Manage rotational crews and multi-country payroll.","Connect plant shifts, workforce skills and recruiting.","Track offshore certifications and crew rotations.","Coordinate site onboarding, project staffing and safety compliance.","Schedule fleet teams and manage overtime across regional hubs.","Track research teams, qualifications and project assignments.","Coordinate clinical rosters and workforce credentials."],
+    names: ["Real Estate", "Investment", "Pharmacy", "Oil & Gas", "Automotive", "Drilling", "Construction", "Logistics", "Science", "Health"],
+  },
+  /**
+   * Record journey (redesign Phase 3, 2026-11-21). Stage names follow the owner-approved
+   * lifecycle; highlights reuse the onrender service capabilities verbatim.
+   * DRAFT (owner approval needed): `intro`, the `record` labels and the Retirement highlights.
+   */
+  journey: {
+    title: "Your People. One Connected Record.",
+    intro: "Follow one employee record through Oracle Fusion HCM, from the first application to the last day.",
+    recordLabel: "Employee record",
+    cta: "Explore",
+    stages: [
+      { id: "hire", step: "Hire", service: "talent", record: "Candidate", highlights: ["Oracle Recruiting Cloud (ORC)", "Automated Candidate Screening"] },
+      { id: "core-hr", step: "Core HR", service: "core-hr", record: "Assignment", highlights: ["Global Workforce Structures", "Guided Journeys & Onboarding"] },
+      { id: "time", step: "Time & Absence", service: "time-and-absence", record: "Schedule", highlights: ["Custom Time Card Layouts", "Accrual & Compensatory Plans"] },
+      { id: "payroll", step: "Payroll", service: "payroll", record: "Pay", highlights: ["Global Payroll Processing", "Retroactive Pay Processing"] },
+      { id: "growth", step: "Talent Growth", service: "talent", record: "Goals", highlights: ["Continuous Goal Management", "Succession & Learning Paths"] },
+      { id: "retirement", step: "Retirement", service: "core-hr", record: "Leaver", highlights: ["Offboarding journeys", "Final pay and records"] },
+    ],
+    /**
+     * Layers around the record (redesign Phase 4). Highlights reuse service capabilities verbatim.
+     * DRAFT (owner approval needed): the two `text` lines.
+     */
+    layers: {
+      experience: {
+        label: "Experience layer",
+        service: "redwood",
+        text: "How every person sees and updates the record.",
+        highlights: ["VBS Page Extensions", "Guided Journeys Personalization"],
+      },
+      data: {
+        label: "Data layer",
+        service: "integrations",
+        text: "How the record is loaded, connected and reported on.",
+        highlights: ["HCM Data Loader (HDL/HSDL) Scripts", "OTBI Subject Area Analytics"],
+      },
+    },
+  },
+  leadership: {
+    title: "Our leadership",
+    subtitle: "The architects behind our global Oracle Fusion HCM delivery model.",
+    cta: "About us",
+  },
+  delivery: {
+    eyebrow: "Illustrative rollout",
+    title: "Delivery in practice",
+    intro:
+      "A project team maps local approval requirements before loading worker assignments. A pilot group rehearses transfers and checks who can see each record.",
+  },
+  transfer: {
+    label: "Illustrative example",
+    title: "One worker transfer, step by step",
+    steps: [
+      { title: "Request transfer", text: "The manager records the new assignment and its effective date." },
+      { title: "Approve assignment", text: "HR reviews the change and the right approver confirms it." },
+      { title: "Check payroll impact", text: "Payroll confirms how the transfer affects pay before it takes effect." },
+    ],
+  },
+  contact: {
+    eyebrow: "Inquiry",
+    title: "Discuss your Oracle Fusion HCM initiative",
+    text: "Tell us about the system you’re working on and the change you have in mind.",
+    cta: "Discuss your HCM project",
+  },
+} as const;
+
+/**
+ * About page copy: from https://cloudvan-ui.onrender.com/about (owner instruction, 2026-11-20).
+ * Not imported: the client/partner logo images and the two anonymous testimonials
+ * ("HR Director, Leading Retail Enterprise, Dubai"; "Chief Financial Officer, Global
+ * Manufacturing Corp, USA"). [CONTENT_PENDING: add only if the owner confirms they are
+ * genuine and has the clients' permission; plan rule: never publish unverified testimonials.]
+ */
+export const about = {
+  title: "About Cloud Vantage",
+  lead: "Architecting enterprise futures across Chennai and Madurai.",
+  description: `${brand.name}: Oracle Fusion HCM Cloud consulting, architecting enterprise futures across Chennai and Madurai.`,
+  story: {
+    title: "Our story",
+    paragraphs: [
+      "Cloud Vantage Solutions, is the most reliable and preferred partner in Oracle’s illustrious realm of HCM Cloud in the Middle Eastern region and USA. Our prestigious headquarters located in the vibrant city of Madurai radiates commitment while offshore development centres nestled in India specifically Chennai & Madurai amplify our global reach and prowess. Driven by commitment and enthusiasm, our tireless pursuits of innovation propel us forward.",
+      "Unleashing the power of Oracle HCM Cloud we facilitate organisations streamline their human capital management processes for unparalleled efficiency. We offer a comprehensive suite of functionalities encompassing from employee Experience to HR and Benefits, to Talent Management and Recruiting, to Workforce Management, HR analytics, payroll management and more.",
+      "Dedicated exclusively to Oracle Fusion HCM, we deliver tailored end-to-end human capital solutions encompassing Global HR, Payroll, Talent, Workforce Management, and Redwood UI extensions.",
+      "At Cloud Vantage, we pride ourselves on our commitment to customer satisfaction. Our expert team collaborates closely with the clients to empower them with customised features and solutions that align with their unique business goals. We value transparency and open communication, building trust and long-term partnerships with our clients.",
+      "Unlock the potential of innovation and discover the transformation with us.",
+    ],
+  },
+  mission: {
+    label: "Our mission",
+    quote: "We help manage the most important asset of any company — its people.",
+    text: "By deploying tailored Oracle Fusion HCM solutions, we empower workforces and streamline complex human capital realities.",
+  },
+  drivingForce: {
+    title: "Our driving force",
+    items: [
+      {
+        title: "Our vision",
+        text: "To emerge as a globally preeminent consulting firm and the most preferred partner for organisations, fostering an inclusive vibrant environment where clients, partners and employees discover a profound sense of belonging while upholding our fundamental principles.",
+      },
+      {
+        title: "Our mission",
+        text: "Empowering organizations, realize immense potential by meticulously crafting innovative Cloud Solutions through unrestrained commitment and unwavering integrity ensuring unparalleled contentment within an ambiance of unbridled joy.",
+      },
+    ],
+  },
+  values: {
+    title: "Our core values",
+    items: [
+      { title: "Innovation", text: "Embracing future-ready technologies." },
+      { title: "Integrity", text: "Building transparent, lasting partnerships." },
+      { title: "Excellence", text: "Delivering unsurpassed technical quality." },
+      { title: "Client-Centricity", text: "Your success is our ultimate goal." },
+    ],
+  },
+  leadership: {
+    title: "Our leadership",
+    subtitle: "The architects behind our global Oracle Fusion HCM delivery model.",
+  },
+} as const;
+
+/** Careers page copy: from https://cloudvan-ui.onrender.com/careers (owner instruction, 2026-11-20). */
+export const careers = {
+  title: "Join our team",
+  description: "Build the future of Oracle Fusion HCM enterprise solutions with us.",
+  heading: "Why Cloud Vantage Solutions?",
+  body: [
+    "We are always looking for passionate Oracle Fusion HCM functional consultants, technical developers, and Redwood UI specialists to join our global delivery teams in Chennai and Madurai.",
+  ],
+  openingsTitle: "Open positions",
+  // "Apply now" opens the on-site application form (POST /api/v1/careers/apply, CV attached),
+  // with opening slugs matching the API's careers.jobs.<slug>.
+  applyCta: "Apply now",
+  apply: {
+    title: "Apply for this role",
+    intro: "Send your details and CV. Our recruiting team will reply by email.",
+    name: "Full name",
+    email: "Email",
+    phone: "Phone (optional)",
+    linkedin: "LinkedIn profile (optional)",
+    linkedinHint: "https://www.linkedin.com/in/…",
+    notes: "Anything you’d like us to know (optional)",
+    resume: "CV",
+    resumeHint: "PDF or Word (.docx), up to 5 MB",
+    consentBefore: "I agree to the",
+    consentLink: "privacy notice",
+    consentAfter: "and to Cloud Vantage storing my application to assess it for this and similar roles.",
+    submit: "Send application",
+    sending: "Sending…",
+    cancel: "Cancel",
+    close: "Close",
+    success: "Thank you. We’ve received your application and will contact you by email.",
+    referenceLabel: "Your reference",
+    errors: {
+      required: "Please enter your name, a valid email, attach your CV and accept the privacy notice.",
+      resumeType: "Your CV must be a PDF or Word (.docx) file.",
+      resumeSize: "Your CV must be 5 MB or smaller.",
+      linkedin: "Enter a LinkedIn profile address starting with https://, or leave it empty.",
+      rateLimited: "Too many attempts. Please wait a few minutes and try again.",
+      server: "We couldn’t send your application. Please try again, or email us your CV.",
+    },
+  },
+  openings: [
+    { category: "Functional", slug: "senior-hcm-functional-consultant", title: "Senior Oracle Fusion HCM Functional Consultant (Core HR & Payroll)", location: "Chennai, India", type: "Full-Time" },
+    { category: "Technical", slug: "hcm-technical-developer", title: "Oracle Fusion HCM Technical Developer (HDL, Fast Formulas & OTBI)", location: "Chennai, India", type: "Full-Time" },
+    { category: "Redwood UI", slug: "redwood-vbs-specialist", title: "Redwood UI & VBS Specialist (Oracle HCM Extensions)", location: "Madurai, India", type: "Full-Time" },
+    { category: "Functional", slug: "orc-talent-specialist", title: "Oracle Recruiting Cloud (ORC) & Talent Specialist", location: "Madurai, India", type: "Full-Time" },
+  ],
+  locationsTitle: "Where we work",
+  emailCta: "Ask about careers",
+  emailSubject: "Careers inquiry",
+} as const;
+
+/** The employee portal is independent of the site's staff SSO. */
+export function employeePortalUrl(): string {
+  const placeholder = "https://example.com/";
+  try {
+    const url = new URL(process.env.EMPLOYEE_PORTAL_URL ?? placeholder);
+    return url.protocol === "https:" && !url.username && !url.password ? url.href : placeholder;
+  } catch {
+    return placeholder;
+  }
+}
+
+export type Entry = {
+  slug: string;
+  title: string;
+  description: string;
+  /** Short concrete output shown on the Home services panel (plan §8.1). Legacy, unused since v3. */
+  output?: string;
+  /** Compact label: Home cards and the contact form's inquiry type (backend limit: 40 characters). */
+  shortTitle?: string;
+  /** Small label above the title, e.g. "Module 01". */
+  label?: string;
+  /** "Key capabilities" list on detail pages. */
+  capabilities?: string[];
+  /** One highlighted claim shown with the capabilities, e.g. "100% Redwood Compatible". */
+  highlight?: string;
+  /** Publication date (ISO) and display label, for insights. */
+  date?: string;
+  dateLabel?: string;
+  /** Body text. An entry with no sections has no detail page (index only). */
+  sections: { title?: string; text: string }[];
+};
+
+export type Collection = { title: string; description: string; eyebrow?: string; entries: Entry[] };
+
+/** Entries that have body text get a detail page; the rest are listed on the index only. */
+export const hasDetailPage = (entry: Entry) => entry.sections.length > 0;
+
+export const collections = {
+  /**
+   * Services: from https://cloudvan-ui.onrender.com/services (owner instruction, 2026-11-20).
+   * [CONTENT_PENDING: owner to confirm the "99.98% Calculation Accuracy" claim before launch.]
+   */
+  services: {
+    title: "Precision-engineered cloud architecture.",
+    eyebrow: "Enterprise Oracle practice",
+    description: "Comprehensive enterprise solutions tailored exclusively for Oracle Fusion HCM Cloud.",
+    entries: [
+      {
+        slug: "core-hr",
+        label: "Module 01",
+        title: "Core HR & Global Human Resources",
+        shortTitle: "Core HR & Global Workforce",
+        description:
+          "Architect a single source of truth for global workforce structures, person models, and automated employee journeys.",
+        sections: [
+          {
+            text: "Oracle Fusion Cloud Core HR allows organizations to manage their global workforce from hire to retire with unparalleled clarity. Our certified functional consultants configure robust enterprise structures, position trees, and compliance rules. We ensure seamless employee and manager self-service, localized compliance across international borders, and integrated guided journeys that simplify everyday HR interactions.",
+          },
+        ],
+        capabilities: [
+          "Global Workforce Structures",
+          "Position & Organization Trees",
+          "Employee & Manager Self-Service",
+          "Guided Journeys & Onboarding",
+          "Health & Safety Incidents",
+          "Workforce Predictions & Modeling",
+        ],
+        highlight: "100% Redwood Compatible",
+      },
+      {
+        slug: "payroll",
+        label: "Module 02",
+        title: "Oracle Fusion Payroll & Compensation",
+        shortTitle: "Payroll & Compensation",
+        description:
+          "Automate localized multi-country payroll calculations, retroactive processing, and strategic total compensation.",
+        sections: [
+          {
+            text: "Ensure accurate, on-time, and fully compliant compensation for your workforce with Oracle Fusion Global Payroll. We design complex Fast Formulas, setup retroactive pay processes, and integrate seamlessly with third-party banking networks. Our compensation experts tailor merit cycles, bonus distribution, and salary basis architectures to retain top performers.",
+          },
+        ],
+        capabilities: [
+          "Global Payroll Processing",
+          "Fast Formulas Engineering",
+          "Retroactive Pay Processing",
+          "Salary Basis & Merit Review Cycles",
+          "Total Compensation Statements",
+          "Costing & GL Journal Mapping",
+        ],
+        highlight: "99.98% Calculation Accuracy",
+      },
+      {
+        slug: "time-and-absence",
+        label: "Module 03",
+        title: "Time & Labor and Absence Management",
+        shortTitle: "Time & Absence Management",
+        description:
+          "Streamline shift scheduling, multi-tier approvals, complex leave accruals, and regulatory compliance.",
+        sections: [
+          {
+            text: "Manage diverse employee schedules, attendance capture, and localized leave rules effortlessly. We configure customized time card layouts, rule templates, and accrual plans tailored to collective bargaining agreements or regional statutory regulations. Integrated approval workflows and delegation matrices ensure management decisions remain frictionless.",
+          },
+        ],
+        capabilities: [
+          "Custom Time Card Layouts",
+          "Time Entry Validation Rule Sets",
+          "Accrual & Compensatory Plans",
+          "Leave Donation Schemes",
+          "Shift Roster Generation",
+          "Manager Delegation Approvals",
+        ],
+        highlight: "Automated Shift Roster Sync",
+      },
+      {
+        slug: "talent",
+        label: "Module 04",
+        title: "Talent Management & Recruiting (ORC)",
+        shortTitle: "Talent & Recruiting (ORC)",
+        description:
+          "Attract high-caliber talent, align employee objectives, and cultivate future leaders with intelligent HCM.",
+        sections: [
+          {
+            text: "From candidate sourcing with Oracle Recruiting Cloud (ORC) to goal alignment and succession planning, we build interconnected talent ecosystems. Foster employee growth with continuous feedback, AI-assisted candidate matching, talent review calibration meetings, and integrated Oracle Learning Cloud courses.",
+          },
+        ],
+        capabilities: [
+          "Oracle Recruiting Cloud (ORC)",
+          "Automated Candidate Screening",
+          "Continuous Goal Management",
+          "Annual & Mid-Year Performance",
+          "Talent Review & 9-Box Calibration",
+          "Succession & Learning Paths",
+        ],
+        highlight: "AI-Powered Candidate Match",
+      },
+      {
+        slug: "redwood",
+        label: "Module 05",
+        title: "Redwood UI & Visual Builder Studio (VBS)",
+        shortTitle: "Redwood UI & VBS Extensions",
+        description:
+          "Customize and elevate your Oracle HCM user interface using Redwood design standards and VBS business rules.",
+        sections: [
+          {
+            text: "Transform your user experience with Oracle Redwood UI. Our technical team leverages Oracle Visual Builder Studio (VBS) to build bespoke page extensions, configure Express & Advanced Business Rules, and create intuitive guided workflows that fit your exact corporate identity while maintaining 100% upgrade safety.",
+          },
+        ],
+        capabilities: [
+          "VBS Page Extensions",
+          "Express & Advanced Business Rules",
+          "Custom Fields & Dynamic Layouts",
+          "Guided Journeys Personalization",
+          "JavaScript Action Chains",
+          "Zero Upgrade-Impact Extensibility",
+        ],
+        highlight: "Sub-Second Page Telemetry",
+      },
+      {
+        slug: "integrations",
+        label: "Module 06",
+        title: "HCM Integrations & BI Reporting",
+        shortTitle: "HDL & BI Reporting",
+        description:
+          "Execute robust data migrations, automated outbound extracts, and actionable enterprise BI analytics.",
+        sections: [
+          {
+            text: "Bridge Oracle Fusion HCM with your entire IT landscape. We engineer high-throughput data loads via HCM Data Loader (HDL/HSDL), automated payroll and benefits outbound files using HCM Extracts, real-time REST API orchestrations via OIC, and executive dashboards with OTBI & BI Publisher.",
+          },
+        ],
+        capabilities: [
+          "HCM Data Loader (HDL/HSDL) Scripts",
+          "Inbound & Outbound HCM Extracts",
+          "Oracle Integration Cloud (OIC) Flows",
+          "Real-Time REST & SOAP Services",
+          "OTBI Subject Area Analytics",
+          "Pixel-Perfect BI Publisher Reports",
+        ],
+        highlight: "Real-Time HDL & OIC Pipeline",
+      },
+    ],
+  },
+  industries: {
+    title: "Industries",
+    description: "A system only makes sense in the context of the people, rules and physical constraints around it.",
+    entries: [
+      {
+        slug: "manufacturing",
+        title: "Manufacturing",
+        description: "Plan workforce changes across plants and shifts.",
+        sections: [
+          {
+            title: "Plant transfers",
+            text: "Map how a transfer changes reporting lines, work location and payroll inputs. Validate effective dates with both sites.",
+          },
+        ],
+      },
+      {
+        slug: "financial-services",
+        title: "Financial services",
+        description: "Design traceable approval paths for sensitive workforce changes.",
+        sections: [
+          {
+            title: "Access reviews",
+            text: "Separate HR transaction entry from approval. Review representative roles with compliance teams before rollout.",
+          },
+        ],
+      },
+      {
+        slug: "retail-and-distribution",
+        title: "Retail and distribution",
+        description: "Support hiring and staff movements across store and distribution networks.",
+        sections: [
+          {
+            title: "Seasonal hiring",
+            text: "Test a hiring wave from intake to a valid assignment, including location, manager and start date.",
+          },
+        ],
+      },
+    ],
+  },
+  "case-studies": {
+    title: "Case studies",
+    description: "Illustrative project scenarios showing how an engagement could unfold.",
+    entries: [
+      {
+        slug: "planning-a-global-hcm-rollout",
+        title: "Planning a global HCM rollout",
+        description: "An illustrative rollout spanning HR teams in multiple locations.",
+        sections: [
+          {
+            title: "The scenario",
+            text: "A project team maps local approval requirements before loading worker assignments. A pilot group rehearses transfers and checks who can see each record.",
+          },
+        ],
+      },
+      {
+        slug: "reconciling-worker-records",
+        title: "Reconciling worker records",
+        description: "An illustrative migration from local HR records to shared worker definitions.",
+        sections: [
+          {
+            title: "The scenario",
+            text: "A team compares employee and assignment identifiers before migration, logs exceptions and asks local HR owners to resolve discrepancies.",
+          },
+        ],
+      },
+    ],
+  },
+  /**
+   * Insights: from https://cloudvan-ui.onrender.com/insights (owner instruction, 2026-11-20).
+   * The source has titles and summaries only, so these are listed on the index without
+   * detail pages. Add `sections` (article text) to an entry to publish its detail page.
+   */
+  insights: {
+    title: "Latest insights",
+    description: "Industry trends, Oracle updates, and technical deep-dives.",
+    entries: [
+      {
+        slug: "maximizing-roi-with-oracle-fusion-hcm",
+        date: "2026-10-12",
+        dateLabel: "October 12, 2026",
+        title: "Maximizing ROI with Oracle Fusion HCM",
+        description:
+          "Discover proven strategies to optimize your human capital management deployment for long-term scalability and user adoption.",
+        sections: [],
+      },
+      {
+        slug: "migrating-legacy-hrms-to-oracle-fusion-hcm",
+        date: "2026-09-28",
+        dateLabel: "September 28, 2026",
+        title: "Migrating Legacy HRMS to Oracle Fusion HCM",
+        description:
+          "A comprehensive roadmap for enterprises transitioning from on-premise PeopleSoft / EBS HRMS systems to modern Oracle Cloud HCM.",
+        sections: [],
+      },
+      {
+        slug: "modernizing-employee-journeys-with-redwood-ui",
+        date: "2026-09-15",
+        dateLabel: "September 15, 2026",
+        title: "Modernizing Employee Journeys with Redwood UI",
+        description:
+          "How Oracle Redwood UI and Visual Builder Studio enable streamlined employee self-service and personalized workforce experiences.",
+        sections: [],
+      },
+    ],
+  },
+} satisfies Record<string, Collection>;
+
+export type CollectionKey = keyof typeof collections;
+
+export const collectionLabels = {
+  outputLabel: "Output",
+  exploreAction: "Explore",
+  allServices: "All services",
+  allIndustries: "All industries",
+  allCaseStudies: "All case studies",
+  allInsights: "All insights",
+  otherServicesTitle: "Other services",
+  otherIndustriesTitle: "Other industries",
+  otherCaseStudiesTitle: "Other case studies",
+  otherInsightsTitle: "Other insights",
+  /** Services detail pages (wording from the onrender services page). */
+  capabilitiesTitle: "Key capabilities",
+  jumpToLabel: "Jump to",
+  consultCta: "Consult with our experts",
+  /** Badge shown on every case study (plan §8.1: keep the illustrative label visible). */
+  illustrativeBadge: "Illustrative",
+  /** From the existing staging site's Terms page ("Illustrative material"). */
+  illustrativeNote:
+    "Case studies describe fictional scenarios for discussion. They do not identify actual customers or report measured outcomes.",
+  inquiry: {
+    eyebrow: "Inquiry",
+    // DRAFT: needs owner approval before launch.
+    title: "Discuss this with our team",
+    text: home.contact.text,
+    cta: home.contact.cta,
+  },
+} as const;
+
+export const contactPage = {
+  // Title and intro from https://cloudvan-ui.onrender.com/contact (owner instruction, 2026-11-20).
+  title: "Contact us",
+  description: "Let's discuss how our Oracle Fusion HCM expertise can transform your organization.",
+  eyebrow: brand.partnerLabel,
+  heading: home.contact.title,
+  directContact: {
+    title: "Direct contact",
+    // DRAFT: needs owner approval before launch.
+    subtitle: "Email or call us directly.",
+    emailLabel: "Email",
+    phoneLabel: "Phone",
+    officesTitle: "Delivery & development centers",
+  },
+  privacyNoticeVersion: "2026-11",
+  // Values go to the inquiry API, which accepts at most 40 characters, so use the short titles.
+  inquiryTypes: [
+    { value: "Implementation", label: "New implementation" },
+    { value: "Enhancement", label: "Enhancement to an existing system" },
+    { value: "Support", label: "Support and maintenance" },
+    { value: "Something else", label: "Something else" },
+  ],
+  form: {
+    heading: "Send an inquiry",
+    instructions: "Fields marked required must be completed.",
+    noscript: {
+      message: "This form requires JavaScript to submit. Please contact us directly by email or phone:",
+    },
+    inquiryType: {
+      label: "Inquiry type",
+      placeholder: "Choose an inquiry type",
+      errorRequired: "Please select an inquiry type.",
+    },
+    fullName: {
+      label: "Full name",
+      errorRequired: "Please enter your full name.",
+      errorMaxLength: "Full name must be 150 characters or fewer.",
+    },
+    email: {
+      label: "Work email",
+      errorRequired: "Please enter your email address.",
+      errorInvalid: "Please enter a valid email address.",
+      errorMaxLength: "Email must be 254 characters or fewer.",
+    },
+    phone: {
+      label: "Phone number",
+      optional: "(optional)",
+      errorMaxLength: "Phone number must be 32 characters or fewer.",
+    },
+    company: {
+      label: "Company",
+      optional: "(optional)",
+      errorMaxLength: "Company must be 150 characters or fewer.",
+    },
+    message: {
+      label: "How can we help?",
+      errorRequired: "Please enter your message.",
+      errorMaxLength: "Message must be 5000 characters or fewer.",
+    },
+    privacyAccepted: {
+      labelPrefix: "I accept the",
+      privacyLinkText: "privacy policy",
+      // DRAFT: legal/owner approval required.
+      labelSuffix: "and consent to Cloud Vantage Solutions processing my details to respond to this inquiry.",
+      errorRequired: "You must accept the privacy policy to submit an inquiry.",
+    },
+    marketingConsent: {
+      // DRAFT: legal/owner approval required.
+      label: "I would like to receive occasional Oracle Fusion HCM updates and insights.",
+      optional: "(optional)",
+    },
+    honeypot: {
+      label: "Leave this field empty",
+    },
+    submitButton: "Send inquiry",
+    submittingButton: "Sending…",
+    errorSummaryTitle: "There is a problem with your submission",
+    errorSummaryDescription: "Please correct the errors below and submit again:",
+    receipt: {
+      title: "Inquiry received",
+      // DRAFT: needs owner approval before launch.
+      message: "Thank you. We will reply to the email address you provided.",
+      referenceLabel: "Reference ID",
+      referenceNote: "Keep this reference for any follow-up regarding your project.",
+      testModeLabel: "Notice:",
+      testModeNote: "Test mode: this inquiry was not sent.",
+      resetButton: "Send another inquiry",
+    },
+    retry: {
+      title: "Unable to send inquiry",
+      message: `We couldn’t send your inquiry. Your details are kept below — please try again, or email ${brand.email} or call ${brand.phone}.`,
+    },
+  },
+} as const;
+
+
+
+/**
+ * Legal and policy pages (Stage 7).
+ * Text is adapted from the existing staging site's sample notices, which were
+ * themselves marked [CONTENT_PENDING]. `approved: false` shows a visible
+ * "Draft for review" label. Set it to true ONLY after legal/owner sign-off.
+ */
+export type LegalSection = { title: string; paragraphs: string[] };
+export type LegalPageContent = {
+  title: string;
+  description: string;
+  approved: boolean;
+  version?: string;
+  sections: LegalSection[];
+  cta?: NavItem;
+};
+
+export const legalLabels = {
+  eyebrow: "Policies",
+  draftBadge: "Draft for review",
+  draftNote:
+    "This page is a draft and has not yet been approved. It will be reviewed by the site owner before public launch.",
+  versionLabel: "Notice version",
+} as const;
+
+export const legalPages = {
+  privacy: {
+    title: "Privacy notice",
+    description: "How the inquiry form collects and uses information.",
+    approved: false,
+    version: contactPage.privacyNoticeVersion,
+    sections: [
+      {
+        title: "Information in your inquiry",
+        paragraphs: [
+          "The form asks for your name, email, inquiry type and message. Phone and company are optional. Please leave sensitive personal information out of your message.",
+        ],
+      },
+      {
+        title: "How an inquiry is used",
+        paragraphs: [
+          "The inquiry service stores your submission and sends a notification for follow-up. It also records your consent choices, the notice version and, when present, the source page and campaign tags.",
+        ],
+      },
+      {
+        title: "Your choices",
+        paragraphs: [
+          "Marketing consent is optional. You can ask about your information or withdraw marketing consent through the contact form. Include your inquiry reference when available.",
+        ],
+      },
+    ],
+    cta: { label: `Contact ${brand.name}`, href: "/contact" },
+  },
+  terms: {
+    title: "Terms of use",
+    description: `Conditions for using the ${brand.name} website.`,
+    approved: false,
+    sections: [
+      {
+        title: "Using the site",
+        paragraphs: [
+          `This site provides general information about ${brand.name} and its services. Project scope, deliverables and commercial terms require a separate agreement.`,
+        ],
+      },
+      {
+        title: "Illustrative material",
+        paragraphs: [collectionLabels.illustrativeNote],
+      },
+      {
+        title: "External opportunities",
+        paragraphs: [
+          "When available, the careers link opens a separate recruitment service. Review its terms before submitting an application.",
+        ],
+      },
+    ],
+  },
+  accessibility: {
+    title: "Accessibility",
+    description: "How to navigate this site and report a barrier.",
+    approved: false,
+    sections: [
+      {
+        title: "Navigating the site",
+        paragraphs: [
+          "Use the skip link to move directly to the main content. Menus and form controls support keyboard navigation. Page content remains readable with reduced motion enabled.",
+        ],
+      },
+      {
+        title: "Reporting a barrier",
+        paragraphs: [
+          "If a page is difficult to use, tell us which page you visited, what you were trying to do and what happened. Include your browser or assistive technology if you wish.",
+        ],
+      },
+    ],
+    cta: { label: "Report an accessibility issue", href: "/contact" },
+  },
+} satisfies Record<string, LegalPageContent>;
+
+/**
+ * Motion copy and configuration tokens ("Your People. One Connected Record.").
+ * All user-facing motion labels live here; no hardcoded sentences in components.
+ * The Stage 10 sky, time-of-day clock and industries marquee were retired in Phase 1
+ * (owner-approved plan, 2026-11-21).
+ */
+export const motion = {
+  heroVideo: {
+    // D-M4: set to false until video assets are provided in public/media/hero/
+    enabled: false,
+    poster: "/images/architecture.webp",
+    sources: {
+      desktopWebm: "/media/hero/hero-1080.webm",
+      desktopMp4: "/media/hero/hero-1080.mp4",
+      mobileMp4: "/media/hero/hero-mobile.mp4",
+    },
+    controls: {
+      pause: "Pause background video",
+      play: "Play background video",
+    },
+  },
+  pinnedStack: {
+    progressLabel: "Why Cloud Vantage pillars progress",
+  },
+  receipt: {
+    successIcon: "Inquiry received successfully",
+  },
+} as const;
+
+/**
+ * Interface strings that used to be hardcoded in components (i18n, 2026-11-26).
+ * Arabic overrides live in content/site.ar.ts; components read both through getSite().
+ */
+export const ui = {
+  skipToContent: "Skip to content",
+  homeLinkLabel: "Cloud Vantage Solutions home",
+  nav: { primaryLabel: "Primary", mobileLabel: "Mobile", footerLabel: "Footer", openMenu: "Open menu", closeMenu: "Close menu", menu: "Menu" },
+  language: {
+    /** Shown on the toggle: the language you switch TO, written in that language. */
+    switchText: "العربية",
+    /** Screen-reader text after the visible label (the accessible name must contain the visible text). */
+    switchLabel: "Switch the website to Arabic",
+  },
+  footer: {
+    socialLabel: "Connect with us on social media",
+    officesTitle: "Offices",
+    exploreTitle: "Explore",
+    rights: "All rights reserved.",
+  },
+  notFound: {
+    title: "We couldn’t find that page",
+    text: "The link may be out of date, or the page hasn’t been published yet.",
+    home: "Back to home",
+    contact: "Contact us",
+  },
+  contactOptionsLabel: "Contact options",
+  /** Inquiry form retry sentence: "… email X or call Y." */
+  contactRetry: {
+    email: "email",
+    or: "or",
+    call: "call",
+    sendFailed: "We couldn’t send your inquiry. Your details are kept below — please try again, or",
+    keyFailed: "We couldn’t securely generate an inquiry key in this browser. Your details are kept below — please try again, or",
+  },
+  /** Contact form "Interested in" (service interest, separate from the inquiry type). */
+  contactInterest: { label: "Interested in", none: "Not sure yet" },
+  /** Navbar live astro clock (components/live-clock.tsx). */
+  clock: {
+    open: "Show local time, sunrise and moonrise",
+    title: "Local time",
+    zones: "Time zone",
+    india: "India",
+    qatar: "Qatar",
+    sunrise: "Sunrise",
+    sunset: "Sunset",
+    moonrise: "Moonrise",
+    moonset: "Moonset",
+    none: "—",
+    /** Shown when the sun or moon doesn't rise/set on the selected local date. */
+    unavailable: "Not today",
+    close: "Close",
+  },
+  commitmentLabel: "Our commitment",
+  /** Home "on this page" section navigator. Keys match the section ids on Home. */
+  sectionNav: {
+    label: "On this page",
+    items: {
+      top: "Overview",
+      journey: "Employee lifecycle",
+      expertise: "Expertise",
+      why: "Why Cloud Vantage",
+      insights: "Insights",
+      industries: "Industries",
+      leadership: "Leadership",
+      contact: "Contact",
+    },
+  },
+  backToTop: "Back to top",
+  /** readMoreAbout: accessible name, {name} = leader name; starts with the visible "Read more". */
+  leaders: { readMore: "Read more", readMoreAbout: "Read more about {name}", closeProfile: "Close profile" },
+  assistant: {
+    launcher: "Ask Cloud Vantage",
+    /** Accessible names start with the visible text (WCAG 2.5.3 label in name). */
+    launcherOpenLabel: "Ask Cloud Vantage AI Assistant",
+    launcherCloseLabel: "Close Ask Cloud Vantage",
+    title: "Cloud Vantage Navigator",
+    badge: "Site guide",
+    close: "Close assistant",
+    /** Answers come from this website's own content (lib/assistant/site-navigator.ts): no external AI service. */
+    privacyBefore: "Answers come from this website only; your questions are not sent to any outside AI service. For a proposal, use our",
+    privacyLink: "contact form",
+    welcome:
+      "Hello! I'm the Cloud Vantage Navigator. Ask me about our Oracle Fusion HCM services, industries, careers or offices, and I'll take you to the right page.",
+    suggestionsTitle: "Suggested questions:",
+    suggestions: [
+      "What Oracle HCM services do you offer?",
+      "Take me to the Payroll practice",
+      "Where are your offices located?",
+      "Are you currently hiring?",
+    ],
+    cardsLabel: "Suggested pages",
+    thinking: "Thinking...",
+    proposalPrompt: "Want our team to follow up?",
+    inputPlaceholder: "Ask about Oracle HCM, payroll, services...",
+    inputLabel: "Ask a question",
+    send: "Send",
+    sendLabel: "Send question",
+    errorGeneric: "Something went wrong. Please try again, or visit our [Contact page](/contact).",
+    lead: {
+      open: "Share your details",
+      title: "Talk to our team",
+      intro: "Leave your details and our team will reply by email. This conversation is included so you don’t have to repeat yourself.",
+      name: "Full name",
+      email: "Work email",
+      company: "Company (optional)",
+      phone: "Phone (optional)",
+      consentBefore: "I agree to the",
+      consentLink: "privacy notice",
+      consentAfter: "and to Cloud Vantage contacting me about this inquiry.",
+      submit: "Send to the team",
+      sending: "Sending…",
+      cancel: "Back to chat",
+      success: "Thank you. Our team has your details and this conversation, and will contact you by email.",
+      error: "We couldn’t send your details. Please try again or use the contact page.",
+      required: "Please enter your name, a valid email and accept the privacy notice.",
+    },
+  },
+} as const;

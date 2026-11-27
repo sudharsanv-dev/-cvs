@@ -1,0 +1,32 @@
+import { getLocale } from "@/lib/i18n-server";
+
+const titles = {
+  services: ["Oracle Fusion HCM practice", "Precision-engineered", "cloud architecture."],
+  industries: ["Sector workforce blueprints", "Architected for", "complex sectors."],
+  "case-studies": ["Project scenarios", "HCM projects at", "enterprise scale."],
+  insights: ["Technical briefings & architecture", "Enterprise", "insights."],
+  about: ["About Cloud Vantage Solutions", "Onshore strategy.", "Offshore precision."],
+  careers: ["Careers at Cloud Vantage", "Build the future of", "Oracle Fusion HCM."],
+  contact: ["Start a conversation", "Architect your", "next cloud move."],
+} as const;
+const arabic: Record<keyof typeof titles, readonly string[]> = {
+  services: ["خدمات Oracle Fusion HCM", "تصميم دقيق", "للبنية السحابية"],
+  industries: ["حلول القوى العاملة", "تمكين القطاعات", "حول العالم"],
+  "case-studies": ["سيناريوهات المشاريع", "مشاريع الموارد البشرية", "على نطاق المؤسسات"],
+  insights: ["موجزات تقنية", "رؤى", "المؤسسات"],
+  about: ["عن كلاود فانتج", "استراتيجية محلية.", "ودقة في التنفيذ."],
+  careers: ["فرص العمل", "ساهم في بناء مستقبل", "Oracle Fusion HCM"],
+  contact: ["تواصل معنا", "خطط معنا", "لخطوتك السحابية التالية"],
+};
+
+export async function PracticeHeading({ page, lead, level = 1 }: {
+  page: keyof typeof titles; lead: string; level?: 1 | 2;
+}) {
+  const words = (await getLocale()) === "ar" ? arabic[page] : titles[page];
+  const Tag = level === 1 ? "h1" : "h2";
+  return <header className="practice-heading" data-practice={page}>
+    <p className="practice-label">{words[0]}</p>
+    <Tag id={page === "contact" && level === 2 ? "home-contact" : undefined}>{words[1]} <span>{words[2]}</span></Tag>
+    <p className="practice-lead">{lead}</p>
+  </header>;
+}

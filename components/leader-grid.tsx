@@ -1,0 +1,230 @@
+"use client";
+
+import Image from "next/image";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { Leader } from "@/content/site";
+
+/**
+ * Leadership portraits on glass cards (About page).
+ * Clicking "Read more" opens a focused profile dialog styled to match the site's dark royal aesthetic.
+ */
+export function LeaderGrid({
+  className = "",
+  leaders,
+  labels,
+}: {
+  className?: string;
+  leaders: readonly Leader[];
+  labels: { readMore: string; readMoreAbout: string; closeProfile: string };
+}) {
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const triggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const lastActiveElement = useRef<HTMLElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  const selectedLeader: Leader | undefined = leaders.find((l) => l.id === selectedId);
+
+  const openModal = (id: string) => {
+    lastActiveElement.current = triggerRefs.current[id] || (document.activeElement as HTMLElement);
+    setSelectedId(id);
+  };
+
+  const closeModal = useCallback(() => {
+    setSelectedId(null);
+    // Restore focus to the exact "Read more" button that opened the dialog
+    setTimeout(() => {
+      lastActiveElement.current?.focus();
+    }, 0);
+  }, []);
+
+  // Keyboard navigation (Escape to close), focus trapping, and scroll lock
+  useEffect(() => {
+    if (!selectedId) return;
+
+    // Move initial focus to the close button inside the modal
+    const focusTimer = setTimeout(() => {
+      closeButtonRef.current?.focus();
+    }, 30);
+
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeModal();
+      }
+    };
+
+    // Preserve scroll position while preventing background scroll
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    window.addEventListener("keydown", handleGlobalKeyDown);
+
+    return () => {
+      clearTimeout(focusTimer);
+      document.body.style.overflow = originalOverflow;
+      window.removeEventListener("keydown", handleGlobalKeyDown);
+    };
+  }, [selectedId, closeModal]);
+
+  // Trap focus within the dialog when open
+  const handleDialogKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Tab") {
+      if (!dialogRef.current) return;
+      const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (e.shiftKey) {
+        if (document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else {
+        if (document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    }
+  };
+
+  const handleBackdropClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (e.target === e.currentTarget) {
+      closeModal();
+    }
+  };
+
+  return (
+    <>
+      <ul className={`grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-4 ${className}`}>
+        {leaders.map((leader) => (
+          <li key={leader.id} className="list-none">
+            <article className="leader-profile">
+              <div className="leader-portrait">
+                <Image src={leader.image} alt="" fill sizes="(min-width: 1024px) 295px, 47vw" className="object-cover object-top" />
+              </div>
+              <div className="flex flex-1 flex-col items-start p-4 sm:p-5">
+                <h3 className="text-lg font-semibold leading-tight text-ink">{leader.name}</h3>
+                <p className="mt-1 text-sm text-ink-2">{leader.role}</p>
+                <button
+                  type="button"
+                  ref={(el) => { triggerRefs.current[leader.id] = el; }}
+                  onClick={() => openModal(leader.id)}
+                  aria-haspopup="dialog"
+                  aria-expanded={selectedId === leader.id}
+                  aria-label={labels.readMoreAbout.replace("{name}", leader.name)}
+                  className="leader-trigger mt-auto inline-flex min-h-11 items-center gap-2 pt-3 text-sm font-semibold text-link"
+                >
+                  {labels.readMore} <span aria-hidden="true" className="rtl:-scale-x-100">→</span>
+                </button>
+              </div>
+            </article>
+          </li>
+        ))}
+      </ul>
+
+      {/* Modal Dialog */}
+      {selectedLeader && (
+        <div
+          role="presentation"
+          onClick={handleBackdropClick}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-canvas/75 backdrop-blur-md"
+        >
+          <div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="leader-dialog-title"
+            aria-describedby="leader-dialog-role"
+            onKeyDown={handleDialogKeyDown}
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-[92vw] sm:max-w-[540px] md:max-w-[760px] h-[82vh] max-h-[600px] md:h-[490px] md:max-h-[88vh] bg-raised/95 text-ink rounded-card shadow-panel border border-hairline flex flex-col md:flex-row overflow-hidden backdrop-blur-xl"
+          >
+            {/* Close Button in top-right corner */}
+            <button
+              ref={closeButtonRef}
+              type="button"
+              onClick={closeModal}
+              aria-label={labels.closeProfile}
+              className="absolute top-3 end-3 sm:top-4 sm:end-4 z-20 size-9 sm:size-10 rounded-full flex items-center justify-center text-ink-3 hover:text-ink bg-chrome/60 hover:bg-chrome border border-hairline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus cursor-pointer"
+            >
+              <svg
+                className="size-4 sm:size-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+
+            {/* Portrait Panel (left on desktop, top on mobile) */}
+            <div className="w-full md:w-[260px] bg-chrome/40 border-b md:border-b-0 md:border-e border-hairline flex items-center justify-center p-4 sm:p-6 md:p-8 shrink-0">
+              <div className="relative size-24 sm:size-28 md:size-36 rounded-full overflow-hidden ring-1 ring-hairline ring-offset-4 sm:ring-offset-[6px] ring-offset-chrome/60 bg-chrome shadow-panel">
+                <Image
+                  src={selectedLeader.image}
+                  alt={selectedLeader.name}
+                  fill
+                  sizes="(min-width: 768px) 144px, 112px"
+                  className="object-cover"
+                  loading="eager"
+                />
+              </div>
+            </div>
+
+            {/* Details Panel (right on desktop, bottom on mobile) */}
+            <div className="flex-1 min-w-0 p-5 sm:p-7 md:p-8 flex flex-col justify-between text-start overflow-hidden">
+              {/* Header section: Name & Role */}
+              <div className="shrink-0 pe-8">
+                <h2
+                  id="leader-dialog-title"
+                  className="text-xl sm:text-2xl md:text-[1.65rem] font-bold text-ink tracking-tight leading-tight"
+                >
+                  {selectedLeader.name}
+                </h2>
+                <p
+                  id="leader-dialog-role"
+                  className="mt-1 text-xs sm:text-sm font-semibold tracking-wider text-link uppercase break-words"
+                >
+                  {selectedLeader.role}
+                </p>
+                <div className="my-2.5 sm:my-3 h-0.5 w-10 rounded-full bg-accent-line" aria-hidden="true" />
+              </div>
+
+              {/* Middle section: Biography (scrollable) */}
+              <div className="flex-1 min-h-0 overflow-y-auto pe-2 my-2 text-ink-2 text-sm sm:text-[0.95rem] leading-relaxed space-y-3">
+                <p>{selectedLeader.bio}</p>
+              </div>
+
+              {/* Footer section: LinkedIn */}
+              {selectedLeader.linkedin && (
+                <div className="mt-2 pt-2.5 sm:mt-3 sm:pt-3 border-t border-hairline flex items-center shrink-0">
+                  <a
+                    href={selectedLeader.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`View ${selectedLeader.name} on LinkedIn`}
+                    className="inline-flex size-8 sm:size-9 items-center justify-center rounded-full bg-chrome text-ink-2 hover:bg-action hover:text-white border border-hairline transition-all duration-200 text-xs sm:text-sm font-bold shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                  >
+                    in
+                  </a>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+export default LeaderGrid;

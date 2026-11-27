@@ -1,0 +1,46 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useId, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+
+export type EmployeeLinks = { title: string; internal: string; admin: string; portal: string };
+
+export function EmployeeCorner({ links, mobile = false, onNavigate }: {
+  links: EmployeeLinks; mobile?: boolean; onNavigate?: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const id = useId();
+  const path = usePathname();
+  useEffect(() => setOpen(false), [path]);
+  useEffect(() => {
+    if (!open) return;
+    const dismiss = (e: PointerEvent) => {
+      if (!root.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, [open]);
+  const close = () => { setOpen(false); onNavigate?.(); };
+  const item = "flex min-h-11 items-center whitespace-nowrap rounded-control px-3 text-sm text-ink hover:bg-white/10";
+  return <div ref={root} className="relative" onBlur={e => {
+    if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+  }} onKeyDown={e => {
+    if (e.key === "Escape" && open) {
+      e.stopPropagation();
+      setOpen(false);
+      trigger.current?.focus();
+    }
+  }}>
+    <button ref={trigger} type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}
+      className="inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-full px-3 text-sm font-semibold text-ink hover:bg-white/10">
+      {links.title}<span aria-hidden="true">⌄</span>
+    </button>
+    <div id={id} hidden={!open} className={mobile ? "ps-3" : "absolute end-0 top-full z-50 mt-2 min-w-44 rounded-control border border-hairline bg-chrome p-1 shadow-panel"}>
+      <a href={links.portal} className={item} onClick={close}>{links.internal}</a>
+      <Link href="/admin/login" className={item} onClick={close}>{links.admin}</Link>
+    </div>
+  </div>;
+}

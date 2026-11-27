@@ -1,0 +1,40 @@
+import { NextResponse } from "next/server";
+import { navigate } from "@/lib/assistant/site-navigator";
+import { isLocale, LOCALE_COOKIE, type Locale } from "@/lib/i18n";
+
+export const dynamic = "force-dynamic";
+
+/**
+ * "Ask Cloud Vantage" site navigator. Answers come from the in-house matcher over the site's
+ * own content (lib/assistant/site-navigator.ts): no external AI service, no API key, no quota,
+ * nothing about the visitor leaves this server. Language follows the site language cookie.
+ */
+const ERRORS = {
+  en: { invalid: "Invalid request.", empty: "Please type a question.", tooLong: "Please keep your question under 500 characters." },
+  ar: { invalid: "طلب غير صالح.", empty: "يُرجى كتابة سؤالك.", tooLong: "يُرجى ألا يتجاوز سؤالك 500 حرف." },
+} as const;
+
+export async function POST(req: Request) {
+  const cookieLocale = (req.headers.get("cookie") ?? "")
+    .split(";")
+    .map((c) => c.trim().split("="))
+    .find(([name]) => name === LOCALE_COOKIE)?.[1];
+  let locale: Locale = isLocale(cookieLocale) ? cookieLocale : "en";
+
+  let body: { message?: unknown; locale?: unknown };
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "INVALID_JSON", reply: ERRORS[locale].invalid, actionCards: [] }, { status: 400 });
+  }
+  if (!cookieLocale && isLocale(body.locale)) locale = body.locale;
+
+  const message = typeof body.message === "string" ? body.message.trim() : "";
+  if (!message) return NextResponse.json({ error: "EMPTY_MESSAGE", reply: ERRORS[locale].empty, actionCards: [] }, { status: 400 });
+  if (message.length > 500) {
+    return NextResponse.json({ error: "MESSAGE_TOO_LONG", reply: ERRORS[locale].tooLong, actionCards: [] }, { status: 400 });
+  }
+
+  const { reply, actionCards } = navigate(message, locale);
+  return NextResponse.json({ reply, actionCards }, { headers: { "Cache-Control": "no-store" } });
+}

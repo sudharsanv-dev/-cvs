@@ -1,0 +1,33 @@
+import { defineConfig } from "@playwright/test";
+
+/**
+ * QA suite (Stage 9). Runs against a PRODUCTION build on port 3100, built into
+ * .next-qa so a running dev server (.next on 3050) is never disturbed.
+ * Uses the Microsoft Edge already installed on Windows (no browser download).
+ * The inquiry API is mocked in the browser, so tests never write to MySQL.
+ */
+const qaEnv = { NEXT_DIST_DIR: ".next-qa" };
+
+export default defineConfig({
+  testDir: "tests/e2e",
+  fullyParallel: true,
+  workers: process.env.CI ? 2 : 2,
+  retries: 0,
+  reporter: [["list"]],
+  use: {
+    baseURL: "http://localhost:3100",
+    channel: "msedge",
+    trace: "retain-on-failure",
+  },
+  projects: [
+    { name: "desktop-1440", use: { viewport: { width: 1440, height: 900 } } },
+    { name: "mobile-375", use: { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true } },
+  ],
+  webServer: {
+    command: "npm run build:qa && npm run start:qa",
+    url: "http://localhost:3100",
+    env: qaEnv,
+    timeout: 300_000,
+    reuseExistingServer: false,
+  },
+});

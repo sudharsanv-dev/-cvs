@@ -1,0 +1,16 @@
+# Secrets and local environments
+.env*
+*.local
+
+# Gradle build outputs and caches
+build
+.gradle
+
+# Git, IDE, and docs
+.git
+.gitignore
+.vscode
+.idea
+*.md
+Thumbs.db
+.DS_Store

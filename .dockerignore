@@ -1,0 +1,40 @@
+# Secrets and local environments
+.env*
+*.local
+api/.env*
+
+# Dependencies
+node_modules
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Next.js build caches and outputs
+.next
+.next-qa
+
+# API build artifacts and caches
+api/build
+api/.gradle
+
+# Test results and coverage reports
+test-results
+playwright-report
+blob-report
+playwright/.cache
+
+# Archives, tools, and temporary scripts
+_archive
+tools
+scratch
+
+# Git and IDE metadata
+.git
+.github
+.gitignore
+.vscode
+.idea
+.claude
+*.md
+Thumbs.db
+.DS_Store

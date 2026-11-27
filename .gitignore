@@ -1,0 +1,19 @@
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+.env*.local
+api/.env*
+api/build/
+api/.gradle/
+.next-qa/
+test-results/
+playwright-report/
+
+# Local artefacts (added by P0-01, production-readiness bootstrap)
+*.log
+*.tar.gz
+.next-ui-qa/
+.qa-evidence/
+.claude/settings.local.json
