@@ -1,33 +1,31 @@
-import Link from "next/link";
-import { hasDetailPage } from "@/content/site";
-import { getLocale, getSite } from "@/lib/i18n-server";
+import type { Metadata } from "next";
+import { getLocale, getSite, localeAlternates } from "@/lib/i18n-server";
 import { Discovery } from "@/components/contact/discovery";
-import { HeroVideo } from "@/components/motion/hero-video";
+import { SkylineHero } from "@/components/home/skyline-hero";
+import "./homepage.css";
+import { ServiceCardsGrid } from "@/components/home/ServiceCardsGrid";
+import { TrustStrip } from "@/components/home/TrustStrip";
+import { CredibilityRow } from "@/components/home/CredibilityRow";
 import { RecordJourney } from "@/components/home/record-journey";
+import { GlobalDelivery } from "@/components/home/global-delivery";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { alternates: await localeAlternates("/") };
+}
 
 export default async function HomePage() {
-  const { home, motion, collections } = await getSite();
+  const { home } = await getSite();
   const locale = await getLocale();
+
   return (
-    <>
-      <HeroVideo hero={home.hero} stats={home.stats} videoCopy={motion.heroVideo} locale={locale} />
+    <div className="reference-home">
+      <SkylineHero hero={home.hero} arabic={locale === "ar"} />
+      <ServiceCardsGrid data={home.serviceCards} />
+      <TrustStrip data={home.trustStrip} />
+      <CredibilityRow data={home.credibility} />
       <RecordJourney />
-      <div className="site-container py-12">
-        <section id="insights" aria-labelledby="home-insights">
-          <h2 id="home-insights" className="type-section text-ink">{collections.insights.title}</h2>
-          <ul className="mt-5 divide-y divide-hairline border-y border-hairline">
-            {collections.insights.entries.slice(0, 3).map((entry) => (
-              <li key={entry.slug}>
-                <Link className="flex items-center justify-between gap-4 py-4 font-medium text-ink-2 hover:text-link"
-                  href={hasDetailPage(entry) ? `/insights/${entry.slug}` : `/insights#${entry.slug}`}>
-                  {entry.title}<span aria-hidden="true" className="text-link rtl:rotate-180">→</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
+      <GlobalDelivery data={home.globalDelivery} />
       <Discovery home from="/" />
-    </>
+    </div>
   );
 }

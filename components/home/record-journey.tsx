@@ -1,10 +1,7 @@
 import { getSite, getLocale } from "@/lib/i18n-server";
 import { JourneyInteractive, type JourneyStageItem } from "./journey-interactive";
 
-/**
- * "Your People. One Connected Record." — interactive 6-room Oracle Fusion HCM
- * lifecycle floorplan framed by the Experience Layer and Data Layer.
- */
+/** Employee Lifecycle: interactive Oracle Fusion HCM journey (glass stage tiles). */
 export async function RecordJourney() {
   const { collections, home } = await getSite();
   const ar = (await getLocale()) === "ar";
@@ -26,11 +23,9 @@ export async function RecordJourney() {
     ];
   });
 
-  const expService = services.find((s) => s.slug === journey.layers.experience.service);
-  const dataService = services.find((s) => s.slug === journey.layers.data.service);
-
   return (
     <JourneyInteractive
+      eyebrow={journey.eyebrow}
       title={journey.title}
       intro={journey.intro}
       recordLabel={journey.recordLabel}
@@ -38,16 +33,6 @@ export async function RecordJourney() {
       nextLabel={ar ? "المرحلة التالية" : "Next lifecycle stage"}
       cta={journey.cta}
       stages={stages}
-      experienceLayer={{
-        label: journey.layers.experience.label,
-        service: journey.layers.experience.service,
-        serviceShortTitle: expService?.shortTitle ?? "Redwood UI & VBS Extensions",
-      }}
-      dataLayer={{
-        label: journey.layers.data.label,
-        service: journey.layers.data.service,
-        serviceShortTitle: dataService?.shortTitle ?? "HDL & BI Reporting",
-      }}
     />
   );
 }

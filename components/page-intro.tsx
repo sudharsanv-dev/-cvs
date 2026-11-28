@@ -1,13 +1,12 @@
 import Image from "next/image";
 import { Fragment, ViewTransition } from "react";
 import type { ReactNode } from "react";
-import { Eyebrow } from "./ui";
 
 /**
  * Title band at the top of every inner page (About, Careers, Services, Industries,
- * Case studies, Insights, Contact, legal pages). v3: centred statement over a soft
- * royal haze, matching Home. Renders the page's single <h1>.
- * Enhanced with fast CSS keyframe entrance (eyebrow -> words -> lead, <= 1 s).
+ * Case studies, Insights, Contact, legal pages). Uses the shared left-aligned practice
+ * heading pattern (components/practice-heading.tsx). Renders the page's single <h1>.
+ * Fast CSS keyframe entrance (eyebrow -> words -> lead, <= 1 s).
  */
 export function PageIntro({
   eyebrow,
@@ -47,14 +46,10 @@ export function PageIntro({
   const titleWords = title.split(" ");
 
   return (
-    <section aria-labelledby="page-title" className="haze-top">
-      <div className="site-container pb-12 pt-16 text-center md:pb-16 md:pt-24">
-        {eyebrow && (
-          <div className="hero-eyebrow-enter mb-6 inline-flex">
-            <Eyebrow>{eyebrow}</Eyebrow>
-          </div>
-        )}
-        <h1 id="page-title" className="type-statement split-heading mx-auto max-w-4xl">
+    <section aria-labelledby="page-title" className="site-container practice-top">
+      <header className="practice-heading">
+        {eyebrow && <p className="practice-label">{eyebrow}</p>}
+        <h1 id="page-title" className="split-heading">
           {morphName ? (
             <ViewTransition name={morphName} share="morph" default="none">
               <span className="inline-block">{title}</span>
@@ -72,13 +67,9 @@ export function PageIntro({
             ))
           )}
         </h1>
-        {lead && (
-          <p className="hero-lead-enter mx-auto mt-5 max-w-[46ch] text-lg text-ink-2 md:text-xl">
-            {lead}
-          </p>
-        )}
-        {children && <div className="hero-cta-enter mx-auto mt-8 max-w-2xl">{children}</div>}
-      </div>
+        {lead && <p className="practice-lead">{lead}</p>}
+      </header>
+      {children && <div className="mt-4">{children}</div>}
     </section>
   );
 }

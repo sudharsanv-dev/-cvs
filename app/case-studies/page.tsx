@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
+import { metaDescription } from "@/lib/seo";
 import { PracticeHeading } from "@/components/practice-heading";
 import { PracticeCollection } from "@/components/practice-collection";
 import { hasDetailPage } from "@/content/site";
-import { getSite, getLocale } from "@/lib/i18n-server";
+import { getSite, getLocale, localeAlternates } from "@/lib/i18n-server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const collection = (await getSite()).collections["case-studies"];
-  return { title: collection.title, description: collection.description, alternates: { canonical: "/case-studies" } };
+  return { title: collection.title, description: metaDescription(collection.description, (await getSite()).brand.positioning), alternates: await localeAlternates("/case-studies") };
 }
 
 const topics: Record<string, [string, string, string]> = {

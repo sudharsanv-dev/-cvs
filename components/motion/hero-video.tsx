@@ -1,52 +1,32 @@
 "use client";
 
-import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { useMotionValue } from "framer-motion";
-import { gsap } from "./gsap";
+import Link from "@/components/localized-link";
 import { useMotionPreferences } from "./motion-preferences";
-import { CountUp } from "./count-up";
-import { Magnetic } from "./magnetic";
-import { HeroOfficeEnvironment } from "@/components/home/hero3d/HeroOfficeEnvironment";
 import { Hero3DStage } from "@/components/home/hero3d/Hero3DStage";
-import type { home, motion } from "@/content/site";
-import type { Locale } from "@/lib/i18n";
+import type { home } from "@/content/site";
 
 interface HeroVideoProps {
   hero: typeof home.hero;
-  stats: typeof home.stats;
-  /** Optional legacy visual fallback if explicitly overridden. */
-  visual?: ReactNode;
-  /** Background video settings and its control labels (localised). */
-  videoCopy: typeof motion.heroVideo;
-  /** Current locale for bilingual EN/AR directionality and module labels. */
-  locale?: Locale;
 }
 
-export function HeroVideo({
-  hero,
-  stats,
-  visual,
-  videoCopy,
-  locale = "en",
-}: HeroVideoProps) {
-  const { reduced, paused, togglePause } = useMotionPreferences();
+const SKYLINE_BLUR_DATA_URL =
+  "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOCIgaGVpZ2h0PSI0IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxyZWN0IHdpZHRoPSI4IiBoZWlnaHQ9IjQiIGZpbGw9IiMwODEzMjEiLz48cmVjdCB5PSIyIiB3aWR0aD0iOCIgaGVpZ2h0PSIxIiBmaWxsPSIjMTYyQTRDIiBmaWxsLW9wYWNpdHk9IjAuNiIvPjwvc3ZnPg==";
+
+/**
+ * Signature Blue 3D Hero section (matching approved homepage-reference.webp):
+ * - 21:9 Doha dusk skyline background with priority loading and dark navy gradient overlay
+ * - Left copy column: eyebrow with leading rule, 4-line gradient H1, lead copy, single CTA
+ * - Right stage column: rotating 3D Cloud Vantage cloud on stationary pedestal
+ */
+export function HeroVideo({ hero }: HeroVideoProps) {
+  const { reduced, paused } = useMotionPreferences();
   const heroRef = useRef<HTMLElement>(null);
-  const mediaRef = useRef<HTMLDivElement>(null);
-  const visualRef = useRef<HTMLDivElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [videoLoaded, setVideoLoaded] = useState(false);
   const [isInView, setIsInView] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
-  const cubeElevationMV = useMotionValue(0);
 
-  const isRtl = locale === "ar";
-  const videoEnabled = videoCopy.enabled;
-
-  // Detect mobile breakpoint (< 768px) for particle & chip layout optimization
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 767px)");
     const update = () => setIsMobile(mq.matches);
@@ -55,7 +35,6 @@ export function HeroVideo({
     return () => mq.removeEventListener("change", update);
   }, []);
 
-  // Pause Three.js frameloop whenever Hero scrolls out of viewport (strict 60fps budget)
   useEffect(() => {
     const el = heroRef.current;
     if (!el) return;
@@ -65,85 +44,14 @@ export function HeroVideo({
           setIsInView(entry.isIntersecting);
         }
       },
-      { threshold: 0.05 }
+      { threshold: 0.05 },
     );
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
-  // Video play/pause management (when optional background video is enabled)
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video || !videoEnabled) return;
-
-    if (reduced || paused) {
-      video.pause();
-      return;
-    }
-
-    const nav = navigator as unknown as { connection?: { saveData?: boolean } };
-    if (nav.connection?.saveData) {
-      video.pause();
-      return;
-    }
-
-    const handleVisibility = () => {
-      if (document.hidden) video.pause();
-      else video.play().catch(() => {});
-    };
-
-    document.addEventListener("visibilitychange", handleVisibility);
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting && !document.hidden && !reduced && !paused) {
-            video.play().catch(() => {});
-          } else {
-            video.pause();
-          }
-        });
-      },
-      { threshold: 0.15 }
-    );
-
-    if (heroRef.current) observer.observe(heroRef.current);
-
-    return () => {
-      document.removeEventListener("visibilitychange", handleVisibility);
-      observer.disconnect();
-    };
-  }, [reduced, paused, videoEnabled]);
-
-  // Subtle scroll exit scrub
-  useEffect(() => {
-    if (reduced) return;
-    const heroEl = heroRef.current;
-    if (!heroEl) return;
-
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: heroEl,
-          start: "top top",
-          end: "bottom top",
-          scrub: 0.8,
-        },
-      });
-
-      if (mediaRef.current) {
-        tl.to(mediaRef.current, { opacity: 0, scale: 1.08, ease: "none" }, 0);
-      }
-      if (visualRef.current) {
-        tl.to(visualRef.current, { y: -32, opacity: 0.35, ease: "none" }, 0);
-      }
-    }, heroRef);
-
-    return () => ctx.revert();
-  }, [reduced]);
-
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    if (reduced || isMobile) return;
+    if (reduced || paused || isMobile) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
@@ -152,10 +60,7 @@ export function HeroVideo({
 
   const handleMouseLeave = () => {
     setPointer({ x: 0, y: 0 });
-    setHoveredId(null);
   };
-
-  const titleWords = hero.title.split(" ");
 
   return (
     <section
@@ -164,160 +69,90 @@ export function HeroVideo({
       aria-labelledby="hero-title"
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative -mt-[76px] overflow-x-clip"
+      className="sig-hero relative -mt-20 flex flex-col justify-center pt-24 pb-20 lg:min-h-[min(100svh,52rem)] lg:pb-28"
     >
-      <div className="cloud-hero relative flex flex-col items-center justify-center overflow-hidden border-b border-slate-400/15 bg-[#050911]">
-        {/* Layers 1 & 2: Atmospheric corporate office glass windows + dusk skyline + matte desk reflection */}
-        <HeroOfficeEnvironment
-          sectionRef={heroRef}
-          pointer={pointer}
-          hoveredId={hoveredId}
-          cubeElevationMV={cubeElevationMV}
-          isRtl={isRtl}
+      {/* Doha Dusk Skyline Background Layer (never mirrored, dark navy gradient on text side) */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+        <Image
+          src="/images/hero/doha-skyline.webp"
+          alt=""
+          fill
+          priority
+          placeholder="blur"
+          blurDataURL={SKYLINE_BLUR_DATA_URL}
+          sizes="100vw"
+          className="object-cover object-[8%_62%] brightness-110 saturate-[1.15]"
         />
 
-        {/* Optional background video layer if enabled */}
-        {videoEnabled && (
-          <div ref={mediaRef} aria-hidden="true" className="absolute inset-0 z-0 overflow-hidden">
-            <Image
-              src={videoCopy.poster}
-              alt=""
-              fill
-              preload={true}
-              sizes="(min-width: 1408px) 1280px, 100vw"
-              className="photo-grade object-cover object-[center_58%]"
-            />
-            {!reduced && (
-              <video
-                ref={videoRef}
-                muted
-                loop
-                playsInline
-                autoPlay
-                preload="metadata"
-                aria-hidden="true"
-                disablePictureInPicture
-                onPlaying={() => setVideoLoaded(true)}
-                className={`absolute inset-0 size-full object-cover transition-opacity duration-700 ${
-                  videoLoaded ? "opacity-100" : "opacity-0"
-                }`}
-              >
-                <source src={videoCopy.sources.desktopWebm} type='video/webm; codecs="av01.0.08M.08"' />
-                <source src={videoCopy.sources.desktopMp4} type="video/mp4" />
-              </video>
-            )}
-            <div className="absolute inset-0 bg-[#050911]/55" />
-          </div>
-        )}
+        {/* Text-side deep navy gradient legibility scrim (respects LTR & RTL directionality) */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#081321]/80 via-[#081321]/30 to-transparent rtl:bg-gradient-to-l" />
 
-        {/* Balanced 2-Column Hero Grid: Left 48% Copy + CTAs | Right 52% 3D Cube Stage */}
-        <div className="site-container relative z-10 grid items-center gap-6 pt-4 lg:grid-cols-[0.94fr_1.06fr] lg:gap-4">
-          <div className="mx-auto max-w-4xl text-center lg:mx-0 lg:text-start">
-            {/* Monospace glass eyebrow pill */}
-            <div className="hero-eyebrow-enter mb-7 inline-flex">
-              <span className="inline-flex items-center rounded-full border border-slate-400/20 bg-[#0B1221]/75 px-4 py-1.5 font-mono text-xs font-semibold tracking-wider text-[#94A3B8] uppercase backdrop-blur-md">
-                {hero.eyebrow}
+        {/* Subtle blue radial bloom behind 3D cloud & pedestal */}
+        <div className="absolute inset-y-0 end-[6%] w-[52%] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(0,139,255,0.22)_0%,transparent_68%)]" />
+
+        {/* Reflective gulf bay water shimmer along bottom horizon */}
+        <div className="hero-water-shimmer absolute inset-x-0 bottom-12 h-24 bg-[linear-gradient(90deg,transparent_5%,rgba(56,168,255,0.1)_35%,rgba(246,184,94,0.12)_55%,rgba(56,168,255,0.08)_75%,transparent_95%)] blur-xl" />
+
+        {/* Seamless fade to mandatory #081321 page background */}
+        <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#081321] via-[#081321]/80 to-transparent" />
+      </div>
+
+      {/* Balanced 2-Column Hero Grid: Left Copy + Single CTA | Right 3D Cloud Stage */}
+      <div className="site-container relative z-10 grid items-center gap-8 lg:grid-cols-[0.92fr_1.08fr] lg:gap-4">
+        <div className="max-w-xl text-start">
+          {/* Eyebrow with short leading rule */}
+          <div className="hero-eyebrow-enter mb-4 flex items-center gap-3">
+            <span aria-hidden="true" className="h-[1.5px] w-7 shrink-0 bg-[#56B8FF]" />
+            <span className="text-xs font-semibold tracking-[0.14em] text-[#EAF2FF]/90 uppercase">
+              {hero.eyebrow}
+            </span>
+          </div>
+
+          {/* 4-Line H1 Headline (White + Luminous Blue Gradient) */}
+          <h1 id="hero-title" className="sig-h1 max-w-[14ch]">
+            <span>{hero.titleWhite} </span>
+            <span className="sig-h1-accent">{hero.titleAccent}</span>
+          </h1>
+
+          {/* Concise Body Copy */}
+          <p className="hero-lead-enter mt-5 max-w-[40ch] text-[1.0625rem] leading-relaxed text-[rgb(234_242_255/0.92)] [text-shadow:0_1px_12px_rgb(8_19_33/0.95)] sm:text-[1.125rem]">
+            {hero.lead}
+          </p>
+
+          {/* Primary + secondary CTA */}
+          <div className="hero-cta-enter mt-8 flex flex-wrap items-center gap-3">
+            <Link
+              href={hero.primaryCta.href}
+              className="sig-cta-pill inline-flex min-h-12 items-center gap-2.5 rounded-full px-7 py-3 text-[0.95rem] font-semibold"
+            >
+              <span>{hero.primaryCta.label}</span>
+              <span aria-hidden="true" className="text-sm rtl:-scale-x-100">
+                ↗
               </span>
-            </div>
-
-            {/* High-contrast display headline */}
-            <h1 id="hero-title" className="type-hero split-heading mx-auto max-w-[14ch] text-[#F8FAFC] lg:mx-0">
-              {titleWords.map((word, i) => (
-                <Fragment key={`${word}-${i}`}>
-                  {i > 0 && " "}
-                  <span className="word-mask">
-                    <span
-                      className={i === titleWords.length - 1 ? "word-rise cloud-accent" : "word-rise"}
-                      style={{ "--i": i } as React.CSSProperties}
-                    >
-                      {word}
-                    </span>
-                  </span>
-                </Fragment>
-              ))}
-            </h1>
-
-            {/* Lead paragraph */}
-            <p className="hero-lead-enter mx-auto mt-6 max-w-[38ch] text-lg text-[#94A3B8] md:text-[1.325rem] md:leading-snug lg:mx-0">
-              {hero.lead}
-            </p>
-
-            {/* Primary Cobalt Magnetic CTA + Hairline Secondary CTA */}
-            <div className="hero-cta-enter mt-9 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center lg:justify-start">
-              <Magnetic className="w-full sm:w-auto">
-                <Link
-                  href={hero.primaryCta.href}
-                  className="group inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#2563EB] px-7 font-semibold text-[#F8FAFC] shadow-[0_8px_28px_-6px_rgba(37,99,235,0.65)] transition-colors hover:bg-[#1D4ED8]"
-                >
-                  <span>{hero.primaryCta.label}</span>
-                  <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1">
-                    →
-                  </span>
-                </Link>
-              </Magnetic>
-              <Link
-                href={hero.secondaryCta.href}
-                className="inline-flex min-h-11 items-center justify-center rounded-full border border-slate-400/20 bg-[#0B1221]/70 px-6 font-semibold text-[#F8FAFC]/85 backdrop-blur-md transition-colors hover:border-[#38BDF8]/45 hover:bg-[#101A2E]/90 hover:text-[#F8FAFC]"
-              >
-                {hero.secondaryCta.label}
-              </Link>
-            </div>
-          </div>
-
-          {/* Layers 3, 4 & 5: Interactive 3D Oracle Cloud Cube + Orbital Rings + 6 Module Nodes */}
-          <div ref={visualRef} className="cloud-stage mx-auto w-full">
-            {visual ?? (
-              <Hero3DStage
-                locale={locale}
-                pointer={pointer}
-                hoveredId={hoveredId}
-                onHover={setHoveredId}
-                reduced={reduced || paused}
-                isInView={isInView}
-                isMobile={isMobile}
-                cubeElevationMV={cubeElevationMV}
-              />
-            )}
+            </Link>
+            <Link
+              href={hero.secondaryCta.href}
+              className="sig-ghost-pill inline-flex min-h-12 items-center gap-2.5 rounded-full px-6 py-3 text-[0.95rem] font-medium"
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="size-5 text-[#9FD3FF]">
+                <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.8A8 8 0 1 1 21 12Z" />
+                <path d="M8.5 11h.01M12 11h.01M15.5 11h.01" />
+              </svg>
+              <span>{hero.secondaryCta.label}</span>
+            </Link>
           </div>
         </div>
 
-        {/* Bottom 4-Column Hairline Enterprise KPI Strip */}
-        <div id="hero-stats" className="hero-stats-enter site-container relative z-10 mt-8 md:mt-10">
-          <dl className="cloud-stats mx-auto grid grid-cols-2 overflow-hidden md:grid-cols-4">
-            {stats.map((stat) => (
-              <div
-                key={stat.label}
-                className="flex min-w-0 flex-col-reverse items-center justify-center px-2 py-3.5 text-center md:py-4"
-              >
-                <dt className="text-sm text-[#94A3B8] lg:whitespace-nowrap">{stat.label}</dt>
-                <dd className="text-3xl font-bold tracking-tight text-[#F8FAFC] tabular-nums lg:text-[2rem]">
-                  <CountUp value={stat.value} />
-                </dd>
-              </div>
-            ))}
-          </dl>
+        {/* Right Column: Rotating 3D Cloud on Stationary Pedestal */}
+        <div className="cloud-stage mx-auto w-full">
+          <Hero3DStage
+            pointer={pointer}
+            reduced={reduced || paused}
+            isInView={isInView}
+            isMobile={isMobile}
+            ariaLabel={hero.stageLabel}
+          />
         </div>
-
-        {/* Video Pause/Play Button (when background video is enabled) */}
-        {videoEnabled && !reduced && (
-          <button
-            type="button"
-            onClick={togglePause}
-            aria-pressed={paused}
-            aria-label={paused ? videoCopy.controls.play : videoCopy.controls.pause}
-            className="glass squircle absolute bottom-4 end-4 z-20 inline-flex size-11 items-center justify-center rounded-full text-ink hover:bg-white/10 hover:text-white"
-          >
-            {paused ? (
-              <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 fill-current">
-                <path d="M8 5v14l11-7z" />
-              </svg>
-            ) : (
-              <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 fill-current">
-                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
-              </svg>
-            )}
-          </button>
-        )}
       </div>
     </section>
   );

@@ -32,7 +32,7 @@ const arc = (from: number, to: number, r: number, c = C) => {
 
 export function LiveClock({ locale, t }: { locale: Locale; t: Strings }) {
   const id = useId().replace(/:/g, "");
-  const [zone, setZone] = useState<AstroZone>(locale === "ar" ? "qatar" : "india");
+  const [zone, setZone] = useState<AstroZone>("qatar");
   const [now, setNow] = useState<number | null>(null);
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -114,12 +114,12 @@ export function LiveClock({ locale, t }: { locale: Locale; t: Strings }) {
         type="button"
         aria-expanded={open}
         aria-controls={`${id}-panel`}
-        aria-label={`${t.open} (${time} ${z.abbr})`}
+        aria-label={`${t.shortZone[zone]} · ${t.open} (${time} ${z.abbr})`}
         onClick={() => setOpen((v) => !v)}
-        className="astro-trigger inline-flex size-11 items-center justify-center rounded-full transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="astro-trigger inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-transparent px-2 text-[#EAF2FF] transition-colors hover:border-[rgb(86_170_255/0.35)] hover:bg-white/[0.06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#56B8FF]"
       >
         {/* Simplified dial: bezel, markings, sun/moon at the four quarters, orbiting light. */}
-        <svg viewBox="0 0 100 100" className="size-11" aria-hidden="true">
+        <svg viewBox="0 0 100 100" className="size-8 shrink-0" aria-hidden="true">
           <defs>
             <linearGradient id={`${id}-mb`} x1="0" y1="0" x2="1" y2="1">
               <stop offset="0" className="astro-metal-a" />
@@ -148,6 +148,9 @@ export function LiveClock({ locale, t }: { locale: Locale; t: Strings }) {
           </g>
           <circle cx="50" cy="50" r="3" className="astro-hub" />
         </svg>
+        <span className="hidden whitespace-nowrap text-xs font-medium text-[#EAF2FF] xl:inline">
+          {t.shortZone[zone]}
+        </span>
       </button>
 
       <div

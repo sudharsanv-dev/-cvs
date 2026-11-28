@@ -102,13 +102,13 @@ export function LeaderGrid({
     <>
       <ul className={`grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-4 ${className}`}>
         {leaders.map((leader) => (
-          <li key={leader.id} className="list-none">
+          <li key={leader.id} className="list-none" data-reveal-item>
             <article className="leader-profile">
               <div className="leader-portrait">
                 <Image src={leader.image} alt="" fill sizes="(min-width: 1024px) 295px, 47vw" className="object-cover object-top" />
               </div>
               <div className="flex flex-1 flex-col items-start p-4 sm:p-5">
-                <h3 className="text-lg font-semibold leading-tight text-ink">{leader.name}</h3>
+                <h3 dir="auto" className="text-lg font-semibold leading-tight text-ink">{leader.name}</h3>
                 <p className="mt-1 text-sm text-ink-2">{leader.role}</p>
                 <button
                   type="button"
@@ -187,6 +187,7 @@ export function LeaderGrid({
               <div className="shrink-0 pe-8">
                 <h2
                   id="leader-dialog-title"
+                  dir="auto"
                   className="text-xl sm:text-2xl md:text-[1.65rem] font-bold text-ink tracking-tight leading-tight"
                 >
                   {selectedLeader.name}

@@ -1,9 +1,11 @@
-import Link from "next/link";
+import Link from "@/components/localized-link";
 import { PageIntro } from "@/components/page-intro";
 import { entryMorphName } from "./morph-name";
 import { BadgeLabel, ButtonLink, Eyebrow } from "@/components/ui";
 import type { Entry } from "@/content/site";
-import { getSite } from "@/lib/i18n-server";
+import { getLocale, getSite } from "@/lib/i18n-server";
+import { headers } from "next/headers";
+import { entryJsonLd, jsonLdString } from "@/lib/seo";
 import { contactHref } from "@/lib/contact-link";
 import { Reveal } from "@/components/motion/reveal";
 
@@ -31,7 +33,9 @@ export async function EntryDetail({
   badge,
   note,
 }: EntryDetailProps) {
-  const { collectionLabels } = await getSite();
+  const { brand, collectionLabels, primaryNav } = await getSite();
+  const locale = await getLocale();
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   // Carry this page (and, for services, the service itself) into the contact form.
   const contact = contactHref({
     service: basePath === "services" ? entry.slug : undefined,
@@ -39,6 +43,12 @@ export async function EntryDetail({
   });
   return (
     <>
+      <script
+        type="application/ld+json"
+        nonce={nonce}
+        // Built from static content only; jsonLdString escapes "<".
+        dangerouslySetInnerHTML={{ __html: jsonLdString(entryJsonLd(basePath, primaryNav.find((item) => item.href === `/${basePath}`)?.label ?? collectionTitle, entry, brand.name, locale)) }}
+      />
       <PageIntro
         eyebrow={entry.label ?? collectionTitle}
         title={entry.title}
@@ -59,7 +69,7 @@ export async function EntryDetail({
         </Link>
       </PageIntro>
 
-      <article className="site-container pb-24 md:pb-32">
+      <article className="site-container pb-[clamp(4rem,7vw,7rem)] pt-8">
         <div className="grid gap-5 lg:grid-cols-12">
           <div className="space-y-5 lg:col-span-7 xl:col-span-8">
             {/* Body text */}

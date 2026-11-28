@@ -49,19 +49,22 @@ export const offices = [
   },
 ] as const;
 
-export type NavItem = { label: string; href: string };
+export type NavItem = { label: string; href: string; dropdown?: "expertise" | "industries" };
 
+/** The logo ("Cloud Vantage Solutions") is the home link, so Home is not repeated here. */
 export const primaryNav: NavItem[] = [
-  { label: "Home", href: "/" },
-  { label: "Services", href: "/services" },
-  { label: "Industries", href: "/industries" },
-  { label: "Case studies", href: "/case-studies" },
+  { label: "Expertise", href: "/services", dropdown: "expertise" },
+  { label: "Industries", href: "/industries", dropdown: "industries" },
+  { label: "Case Studies", href: "/case-studies" },
   { label: "Insights", href: "/insights" },
-  { label: "About", href: "/about" },
   { label: "Careers", href: "/careers" },
+  { label: "About", href: "/about" },
 ];
 
-export const contactCta: NavItem = { label: "Contact", href: "/contact" };
+/** Case studies moved out of main nav per approved design; linked from Footer and Insights page. */
+export const caseStudiesNav: NavItem = { label: "Case studies", href: "/case-studies" };
+
+export const contactCta: NavItem = { label: "Contact Us", href: "/contact" };
 
 export const legalNav: NavItem[] = [
   { label: "Privacy", href: "/privacy" },
@@ -129,11 +132,88 @@ export const leaders: readonly Leader[] = [
  */
 export const home = {
   hero: {
-    eyebrow: "Oracle Fusion HCM Cloud",
-    title: "Transforming Global Enterprises.",
-    lead: "Unleash the full power of Oracle Fusion HCM Cloud with tailored implementations and continuous innovation.",
-    primaryCta: { label: "Discover our services", href: "/services" },
-    secondaryCta: { label: "Contact us", href: "/contact" },
+    eyebrow: "ORACLE FUSION HCM CLOUD PARTNER",
+    title: "Accelerating Enterprise Value with Oracle Fusion HCM Cloud",
+    titleWhite: "Accelerating Enterprise Value with",
+    titleAccent: "Oracle Fusion HCM Cloud",
+    lead: "Strategy, implementation and managed services to modernize your workforce, enhance employee experience and drive measurable business value.",
+    primaryCta: { label: "Explore Our Expertise", href: "/services" },
+    secondaryCta: { label: "Talk to an Expert", href: "/contact" },
+    stageLabel: "Cloud Vantage Solutions",
+  },
+  serviceCards: {
+    sectionTitle: "Oracle Fusion HCM Solutions",
+    cards: [
+      {
+        slug: "core-hr",
+        title: "Core HR & Global Workforce",
+        summary: "Unified employee data, workforce management and global HR operations.",
+        icon: "people",
+        miniature: "panels",
+      },
+      {
+        slug: "talent",
+        title: "Talent & Recruiting (ORC)",
+        summary: "End-to-end talent lifecycle from attraction to onboarding.",
+        icon: "calendar",
+        miniature: "cubes",
+      },
+      {
+        slug: "payroll",
+        title: "Payroll & Compensation",
+        summary: "Accurate, compliant payroll and flexible compensation management.",
+        icon: "coins",
+        miniature: "coins",
+      },
+      {
+        slug: "integrations",
+        title: "HDL & BI Reporting",
+        summary: "Secure data loading and actionable HCM analytics and reporting.",
+        icon: "chart",
+        miniature: "bars",
+      },
+    ],
+  },
+  /* Same figures as home.stats (owner's published claims; see the CONTENT_PENDING note there). */
+  trustStrip: {
+    title: "Trusted Oracle Fusion HCM Partner for Global Enterprises",
+    stats: [
+      { icon: "calendar", value: "20+", label: "Years of Experience" },
+      { icon: "people", value: "30+", label: "HCM Implementations" },
+      { icon: "globe", value: "10+", label: "Countries" },
+      { icon: "layers", value: "5+", label: "Cloud Offerings" },
+    ],
+  },
+  /* [CONTENT_PENDING: owner to confirm wording] */
+  credibility: {
+    sectionLabel: "Partnership & credentials",
+    partner: "Oracle Partner",
+    items: [
+      { icon: "wreath", label: "Certified HCM Consultants" },
+      { icon: "layers", label: "End-to-End HCM Services" },
+      { icon: "pin", label: "Delivery Centres in Chennai & Madurai" },
+      { icon: "globe", label: "Clients across the Middle East & USA" },
+    ],
+  },
+  /** Global delivery band. Points reuse home.why / about copy (Chennai & Madurai centres, Middle East & USA clients). */
+  globalDelivery: {
+    eyebrow: "Global delivery, local impact",
+    titleWhite: "Global Workforce /",
+    titleAccent: "Delivery Presence",
+    lead: "A connected delivery model that combines Oracle Fusion HCM expertise, distributed teams and enterprise-grade support to deliver consistent results across regions.",
+    points: [
+      { icon: "globe", title: "Global Delivery", text: "Onshore strategy with offshore delivery centres in Chennai and Madurai, India." },
+      { icon: "people", title: "Distributed Teams", text: "Certified Oracle Fusion HCM consultants working as one extended team." },
+      { icon: "shield", title: "Enterprise Support", text: "Round-the-clock technical execution and support for clients in the Middle East and USA." },
+    ],
+  },
+  /** Home contact band heading (the form and office details are the existing Discovery section). */
+  contactBand: {
+    eyebrow: "Let's work together",
+    titleWhite: "Start a",
+    titleAccent: "Conversation",
+    lead: "Tell us about your goals. Our Oracle Fusion HCM experts will help you explore the right approach for your organization.",
+    formTitle: "Project Discovery",
   },
   stats: [
     { value: "20+", label: "Years in operation" },
@@ -252,8 +332,9 @@ export const home = {
    * DRAFT (owner approval needed): `intro`, the `record` labels and the Retirement highlights.
    */
   journey: {
-    title: "Your People. One Connected Record.",
-    intro: "Follow one employee record through Oracle Fusion HCM, from the first application to the last day.",
+    eyebrow: "The Oracle Fusion HCM journey",
+    title: "Employee Lifecycle",
+    intro: "A connected, modern employee journey on Oracle Fusion HCM — from hire to retirement, in one unified record.",
     recordLabel: "Employee record",
     cta: "Explore",
     stages: [
@@ -362,6 +443,36 @@ export const about = {
   leadership: {
     title: "Our leadership",
     subtitle: "The architects behind our global Oracle Fusion HCM delivery model.",
+  },
+  /** About-page FAQ (also published as FAQPage structured data). Facts only from this file. */
+  faq: {
+    title: "Frequently asked questions",
+    items: [
+      {
+        q: "What does Cloud Vantage Solutions do?",
+        a: "We are an Oracle Partner dedicated exclusively to Oracle Fusion HCM Cloud. We plan, implement, extend and support Oracle HCM for enterprise HR teams.",
+      },
+      {
+        q: "Which Oracle Fusion HCM modules do you cover?",
+        a: "Core HR and Global Human Resources, Payroll and Compensation, Time and Labor with Absence Management, Talent Management and Recruiting (ORC), Redwood UI with Visual Builder Studio, and HCM integrations with BI reporting.",
+      },
+      {
+        q: "Where are you located?",
+        a: "Our registered office and offshore development centre is in Madurai, Tamil Nadu, and our delivery center is in Pallikaranai, Chennai.",
+      },
+      {
+        q: "Which regions do you work with?",
+        a: "We partner with organisations in the Middle East and the USA, delivering from our centres in India. This website is available in English and Arabic.",
+      },
+      {
+        q: "How do we start a project with you?",
+        a: "Send us a message through the contact page, or email info@cloudvantagesolutions.com. Tell us which modules and goals you have in mind and our team will arrange a discovery conversation.",
+      },
+      {
+        q: "Are you hiring?",
+        a: "Yes. Current openings are listed on our careers page, where you can apply online with your CV.",
+      },
+    ],
   },
 } as const;
 
@@ -965,7 +1076,32 @@ export const motion = {
 export const ui = {
   skipToContent: "Skip to content",
   homeLinkLabel: "Cloud Vantage Solutions home",
-  nav: { primaryLabel: "Primary", mobileLabel: "Mobile", footerLabel: "Footer", openMenu: "Open menu", closeMenu: "Close menu", menu: "Menu" },
+  nav: {
+    primaryLabel: "Primary",
+    mobileLabel: "Mobile",
+    footerLabel: "Footer",
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
+    menu: "Menu",
+    openSubmenu: "Open {label} menu",
+    closeSubmenu: "Close {label} menu",
+    allLabel: "View all {label}",
+  },
+  search: {
+    openLabel: "Search website",
+    title: "Search Cloud Vantage",
+    placeholder: "Search services, industries, insights, or pages…",
+    closeLabel: "Close search",
+    noResults: "No matching pages found. Try searching for Payroll, Core HR, Recruiting, or Contact.",
+    clearLabel: "Clear search",
+    resultsCount: "{count} results",
+    categories: {
+      pages: "Pages",
+      services: "Expertise & Services",
+      industries: "Industries",
+      insights: "Insights",
+    },
+  },
   language: {
     /** Shown on the toggle: the language you switch TO, written in that language. */
     switchText: "العربية",
@@ -977,6 +1113,13 @@ export const ui = {
     officesTitle: "Offices",
     exploreTitle: "Explore",
     rights: "All rights reserved.",
+    blurb: "An Oracle Partner helping enterprises modernize HR with Oracle Fusion HCM Cloud.",
+    quickLinksTitle: "Quick Links",
+    companyTitle: "Company",
+    resourcesTitle: "Resources",
+    connectTitle: "Stay Connected",
+    articles: "Articles & Insights",
+    clientStories: "Client Stories",
   },
   notFound: {
     title: "We couldn’t find that page",
@@ -1002,6 +1145,7 @@ export const ui = {
     zones: "Time zone",
     india: "India",
     qatar: "Qatar",
+    shortZone: { india: "India (IST)", qatar: "Qatar (GMT+3)" },
     sunrise: "Sunrise",
     sunset: "Sunset",
     moonrise: "Moonrise",

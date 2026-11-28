@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EntryDetail } from "@/components/collection/entry-detail";
 import { collections as enCollections } from "@/content/site";
-import { getSite } from "@/lib/i18n-server";
+import { getSite, localeAlternates } from "@/lib/i18n-server";
 
 export const dynamicParams = false;
 
@@ -25,7 +25,7 @@ export async function generateMetadata({
   return {
     title: entry.title,
     description: entry.description,
-    alternates: { canonical: `/services/${slug}` },
+    alternates: await localeAlternates(`/services/${slug}`),
   };
 }
 

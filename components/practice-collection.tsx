@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/localized-link";
 import { useState, ViewTransition } from "react";
 import { entryMorphName } from "./collection/morph-name";
 
@@ -22,7 +22,7 @@ export function PracticeCollection({ entries, base, all, featured, action }: {
         <p className="practice-label">{featured} · {first.tag}</p>
         <h2><ViewTransition name={entryMorphName(base, first.slug)} share="morph" default="none"><span>{first.title}</span></ViewTransition></h2>
         <p>{first.description}</p>
-        {first.href ? <Link className="practice-action" href={first.href}>{action} <span aria-hidden="true">→</span></Link> : <p className="brief-date">{first.date}</p>}
+        {first.href ? <Link className="practice-action" href={first.href}>{action} <span aria-hidden="true" className="inline-block rtl:-scale-x-100">→</span></Link> : <p className="brief-date">{first.date}</p>}
       </div>
       <div className="brief-art" aria-hidden="true">
         {base === "case-studies" ? <svg className="brief-chart" viewBox="0 0 450 190" fill="none">
@@ -34,7 +34,7 @@ export function PracticeCollection({ entries, base, all, featured, action }: {
     </article>
     <ul className="brief-list">{rest.map(e => <li key={e.slug} id={e.slug}>
       <span className="brief-meta">{e.date ?? e.tag}</span>
-      <div><h2>{e.href ? <Link href={e.href}>{e.title}<span aria-hidden="true"> ↗</span></Link> : e.title}</h2><p>{e.description}</p></div>
+      <div><h2>{e.href ? <Link href={e.href}>{e.title}<span aria-hidden="true" className="inline-block rtl:-scale-x-100"> ↗</span></Link> : e.title}</h2><p>{e.description}</p></div>
     </li>)}</ul>
   </>;
 }

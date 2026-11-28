@@ -6,9 +6,10 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { AssistantLauncher } from "@/components/assistant/assistant-launcher";
 import { MotionPreferencesProvider } from "@/components/motion/motion-preferences";
+import { LocaleProvider } from "@/components/locale-context";
 import { DIR, HTML_LANG } from "@/lib/i18n";
 import { getLocale, getSite } from "@/lib/i18n-server";
-import { isIndexable, jsonLdString, organizationJsonLd, siteUrl } from "@/lib/seo";
+import { isIndexable, jsonLdString, organizationJsonLd, siteUrl, websiteJsonLd } from "@/lib/seo";
 import "./globals.css";
 
 const inter = localFont({
@@ -46,7 +47,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#1e293b",
+  themeColor: "#081321",
   colorScheme: "dark",
 };
 
@@ -60,6 +61,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={HTML_LANG[locale]} dir={DIR[locale]} className={`${inter.variable} ${arabic.variable}`}>
       <body className="flex min-h-dvh flex-col">
+        <LocaleProvider locale={locale}>
         <MotionPreferencesProvider>
           <a
             href="#main"
@@ -78,11 +80,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             privacyNoticeVersion={contactPage.privacyNoticeVersion}
           />
         </MotionPreferencesProvider>
+        </LocaleProvider>
         <script
           type="application/ld+json"
           nonce={nonce}
           // Built from static content only; jsonLdString escapes "<".
-          dangerouslySetInnerHTML={{ __html: jsonLdString(organizationJsonLd()) }}
+          dangerouslySetInnerHTML={{ __html: jsonLdString([organizationJsonLd(), websiteJsonLd()]) }}
         />
       </body>
     </html>

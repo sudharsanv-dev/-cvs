@@ -30,7 +30,7 @@ export function CareerOpenings({ jobs, search, all, empty, apply, applyStrings, 
     <ul className="job-list">{visible.map(job => <li key={job.slug}>
       <div><h3>{job.title}</h3><p>{job.location} · {job.type}</p></div>
       <button type="button" className="practice-action" aria-haspopup="dialog" aria-label={apply + " · " + job.title}
-        onClick={e => { opener.current = e.currentTarget; setApplying(job); }}>{apply} <span aria-hidden="true">›</span></button>
+        onClick={e => { opener.current = e.currentTarget; setApplying(job); }}>{apply} <span aria-hidden="true" className="inline-block rtl:-scale-x-100">›</span></button>
     </li>)}</ul>
     {!visible.length && <p role="status" className="py-6 text-ink-2">{empty}</p>}
     {applying && <ApplyDialog job={applying} strings={applyStrings} privacyNoticeVersion={privacyNoticeVersion}

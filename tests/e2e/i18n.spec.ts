@@ -52,18 +52,17 @@ test.describe("Arabic (Qatar) pages", () => {
   }
 });
 
-test("language toggle switches English ⇄ Arabic in place (same URL, cookie kept)", async ({ page, context }) => {
+test("language toggle switches English ⇄ Arabic URLs (/services ⇄ /ar/services, cookie kept)", async ({ page, context }) => {
   await page.goto("/services", { waitUntil: "networkidle" });
   const html = page.locator("html");
   await expect(html).toHaveAttribute("dir", "ltr");
-  const url = page.url();
 
   // Accessible name starts with the visible language name (WCAG 2.5.3).
   await page.getByRole("button", { name: new RegExp(`^${en.ui.language.switchText}`) }).click();
   await expect(html).toHaveAttribute("dir", "rtl");
   await expect(html).toHaveAttribute("lang", "ar-QA");
   await expect(page.locator("h1")).toHaveText(ar.collections.services.title);
-  expect(page.url(), "no navigation").toBe(url);
+  await expect(page).toHaveURL(/\/ar\/services$/);
   const cookie = (await context.cookies()).find((c) => c.name === LOCALE_COOKIE);
   expect(cookie?.value).toBe("ar");
 
@@ -75,12 +74,42 @@ test("language toggle switches English ⇄ Arabic in place (same URL, cookie kep
   await expect(html).toHaveAttribute("dir", "ltr");
   await expect(html).toHaveAttribute("lang", "en-IN");
   await expect(page.locator("h1")).toHaveText(en.collections.services.title);
+  await expect(page).toHaveURL(/\/services$/);
+  expect(new URL(page.url()).pathname).toBe("/services");
+});
+
+test("Arabic has its own crawlable URLs with hreflang, and English URLs stay English without a cookie", async ({ page, request }) => {
+  // A crawler (no cookie) gets English on the plain URL and Arabic on /ar/.
+  const enHtml = await (await request.get("/about", { headers: { cookie: "" } })).text();
+  expect(enHtml).toContain('lang="en-IN"');
+  const arHtml = await (await request.get("/ar/about", { headers: { cookie: "" } })).text();
+  expect(arHtml).toContain('lang="ar-QA"');
+  // <link> tags as {rel, hreflang, path} (attribute order and case independent).
+  const links = (html: string) =>
+    [...html.matchAll(/<link\b[^>]*>/gi)].map(([tag]) => {
+      const attr = (name: string) => tag.match(new RegExp(`\\b${name}="([^"]*)"`, "i"))?.[1];
+      return { rel: attr("rel"), lang: attr("hreflang"), path: attr("href") ? new URL(attr("href")!, "http://x").pathname : undefined };
+    });
+  for (const html of [enHtml, arHtml]) {
+    const alt = links(html).filter((l) => l.rel === "alternate");
+    expect(alt.find((l) => l.lang === "en")?.path).toBe("/about");
+    expect(alt.find((l) => l.lang === "ar")?.path).toBe("/ar/about");
+    expect(alt.find((l) => l.lang === "x-default")?.path).toBe("/about");
+  }
+  expect(links(arHtml).find((l) => l.rel === "canonical")?.path).toBe("/ar/about");
+  expect(links(enHtml).find((l) => l.rel === "canonical")?.path).toBe("/about");
+
+  // Internal links on an Arabic page stay on Arabic URLs.
+  await page.goto("/ar/services", { waitUntil: "networkidle" });
+  const hrefs = await page.locator("header a[href^='/'], footer a[href^='/']").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+  expect(hrefs.length).toBeGreaterThan(3);
+  expect(hrefs.filter((h) => h !== "/ar" && !h!.startsWith("/ar/") && !h!.startsWith("/api/")), "non-Arabic internal links").toEqual([]);
 });
 
 test("hero counters reach their final value in Arabic (taller RTL headline)", async ({ page, context, baseURL }) => {
   await useArabic(context, baseURL);
   await page.goto("/", { waitUntil: "networkidle" });
-  const first = en.home.stats[0].value; // e.g. "20+"
+  const first = en.home.trustStrip.stats[0].value; // e.g. "100+"
   const target = String(parseInt(first, 10));
   const counter = page.locator('#hero-stats [aria-hidden="true"] > span').first();
   await counter.scrollIntoViewIfNeeded();
@@ -167,8 +196,8 @@ test("Arabic site navigation opens the industries page", async ({ page, context,
   await page.goto("/");
   if (isMobile) await page.getByRole("button", { name: ar.ui.nav.openMenu }).click();
   const nav = page.getByRole("navigation", { name: isMobile ? ar.ui.nav.mobileLabel : ar.ui.nav.primaryLabel, exact: true });
-  await nav.locator('a[href="/industries"]').click();
-  await page.waitForURL("**/industries");
+  await nav.locator('a[href="/ar/industries"]').click();
+  await page.waitForURL("**/ar/industries");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expect(page.locator("h1")).toHaveText(ar.home.industries.title);
 });

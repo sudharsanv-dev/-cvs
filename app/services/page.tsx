@@ -1,12 +1,14 @@
 import { PracticeHeading } from "@/components/practice-heading";
-import Link from "next/link";
+import Link from "@/components/localized-link";
 import type { Metadata } from "next";
+import { metaDescription } from "@/lib/seo";
 import { ExpertiseShowcase } from "@/components/home/expertise-showcase";
-import { getSite } from "@/lib/i18n-server";
+import { getSite, localeAlternates } from "@/lib/i18n-server";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { collections } = await getSite();
-  return { title: collections.services.title, description: collections.services.description, alternates: { canonical: "/services" } };
+  const { collections, primaryNav, brand } = await getSite();
+  const navLabel = primaryNav.find((n) => n.href === "/services")?.label ?? collections.services.title;
+  return { title: `${navLabel}: Oracle Fusion HCM`, description: metaDescription(collections.services.description, brand.positioning), alternates: await localeAlternates("/services") };
 }
 
 export default async function ServicesPage() {

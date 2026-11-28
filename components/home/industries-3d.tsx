@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/localized-link";
 import { contactHref } from "@/lib/contact-link";
 
 

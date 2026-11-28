@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { metaDescription } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { EntryDetail } from "@/components/collection/entry-detail";
 import { collections as enCollections, hasDetailPage } from "@/content/site";
-import { getSite } from "@/lib/i18n-server";
+import { getSite, localeAlternates } from "@/lib/i18n-server";
 
 
 export const dynamicParams = false;
@@ -25,8 +26,8 @@ export async function generateMetadata({
   if (!entry) return {};
   return {
     title: entry.title,
-    description: entry.description,
-    alternates: { canonical: `/insights/${slug}` },
+    description: metaDescription(entry.description, (await getSite()).brand.positioning),
+    alternates: await localeAlternates(`/insights/${slug}`),
   };
 }
 

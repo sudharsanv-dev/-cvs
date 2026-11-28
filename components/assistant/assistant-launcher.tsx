@@ -51,7 +51,7 @@ export function AssistantLauncher(props: AssistantStrings & { locale: Locale; pr
           <span className="flex size-6 items-center justify-center">
             <RobotIcon className="size-7 overflow-visible" />
           </span>
-          <span className="text-xs font-semibold tracking-tight sm:text-sm">{ui.launcher}</span>
+          <span className="sr-only text-sm font-semibold tracking-tight sm:not-sr-only">{ui.launcher}</span>
           <span aria-hidden="true" className="assistant-dot absolute -end-0.5 -top-0.5 size-2 rounded-full bg-accent-line" />
         </button>
       </div>

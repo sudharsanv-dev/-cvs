@@ -91,7 +91,8 @@ for (const [lang, site] of [["en", en], ["ar", ar]] as const) {
       const article = site.collections.insights.entries.find((e) => e.slug === post.slug);
       expect(article, `post ${post.slug} is a real article`).toBeTruthy();
       // The article page when it has text; otherwise that article's own entry on /insights.
-      const expected = hasDetailPage(article!) ? `/insights/${post.slug}` : `/insights#${post.slug}`;
+      const prefix = lang === "ar" ? "/ar" : ""; // Arabic pages link to Arabic URLs
+      const expected = prefix + (hasDetailPage(article!) ? `/insights/${post.slug}` : `/insights#${post.slug}`);
       await expect(section.getByRole("link", { name: byTitle(post.title) })).toHaveAttribute("href", expected);
       expect((await page.request.get(expected.split("#")[0])).status()).toBe(200);
     }

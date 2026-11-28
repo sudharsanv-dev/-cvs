@@ -1,4 +1,5 @@
-import { brand, collections, hasDetailPage, offices } from "@/content/site";
+import { brand, collections, hasDetailPage, offices, type Entry } from "@/content/site";
+import { localePath, type Locale } from "@/lib/i18n";
 
 /**
  * Canonical site origin. Set SITE_URL in the deployment environment
@@ -37,6 +38,7 @@ export function organizationJsonLd() {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": `${url}/#organization`,
     name: brand.name,
     url,
     logo: `${url}${brand.logo.src}`,
@@ -55,7 +57,99 @@ export function organizationJsonLd() {
   };
 }
 
+/** Date the published content last changed (sitemap lastmod). Bump when content/ changes. */
+export const CONTENT_UPDATED = "2026-11-27";
+
+/** WebSite node, linked to the Organization by @id. */
+export function websiteJsonLd() {
+  const url = siteUrl();
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${url}/#website`,
+    name: brand.name,
+    url,
+    inLanguage: ["en", "ar"],
+    publisher: { "@id": `${url}/#organization` },
+  };
+}
+
+/**
+ * Detail page graph: BreadcrumbList (Home > collection > entry) plus the entry itself as a
+ * Service (services) or Article (case studies, insights). Industries get the breadcrumb only.
+ */
+export function entryJsonLd(basePath: string, collectionTitle: string, entry: Entry, homeLabel: string, locale: Locale) {
+  const url = siteUrl();
+  const at = (path: string) => `${url}${localePath(path, locale)}`;
+  const pageUrl = at(`/${basePath}/${entry.slug}`);
+  const org = { "@id": `${url}/#organization` };
+  const graph: Record<string, unknown>[] = [
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: homeLabel, item: at("/") },
+        { "@type": "ListItem", position: 2, name: collectionTitle, item: at(`/${basePath}`) },
+        { "@type": "ListItem", position: 3, name: entry.title, item: pageUrl },
+      ],
+    },
+  ];
+  if (basePath === "services") {
+    graph.push({
+      "@type": "Service",
+      "@id": `${pageUrl}#service`,
+      name: entry.title,
+      description: entry.description,
+      url: pageUrl,
+      serviceType: "Oracle Fusion HCM consulting",
+      provider: org,
+      ...(entry.capabilities?.length ? { hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: entry.title,
+        itemListElement: entry.capabilities.map((c) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: c } })),
+      } } : {}),
+    });
+  } else if (basePath === "case-studies" || basePath === "insights") {
+    graph.push({
+      "@type": "Article",
+      headline: entry.title,
+      description: entry.description,
+      url: pageUrl,
+      mainEntityOfPage: pageUrl,
+      image: `${url}${brand.ogImage}`,
+      author: org,
+      publisher: org,
+      inLanguage: locale,
+      ...(entry.date ? { datePublished: entry.date } : {}),
+    });
+  }
+  return { "@context": "https://schema.org", "@graph": graph };
+}
+
 /** Serialize JSON-LD safely for a <script> tag (prevents `</script>` breakout). */
 export function jsonLdString(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
+/**
+ * Meta description for search/answer snippets: short page leads (< 110 chars) are extended with
+ * the localized brand positioning, then capped near 160 chars on a word boundary.
+ * Visible page copy is unchanged.
+ */
+export function metaDescription(text: string, positioning: string): string {
+  const full = text.length < 110 ? `${text} ${positioning}` : text;
+  if (full.length <= 160) return full;
+  return full.slice(0, 157).replace(/\s+\S*$/, "") + "…";
+}
+
+/** FAQPage structured data for a list of visible questions and answers. */
+export function faqJsonLd(items: readonly { q: string; a: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  };
 }

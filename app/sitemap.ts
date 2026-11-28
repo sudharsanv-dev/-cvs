@@ -1,11 +1,18 @@
 import type { MetadataRoute } from "next";
-import { publicPaths, siteUrl } from "@/lib/seo";
+import { CONTENT_UPDATED, publicPaths, siteUrl } from "@/lib/seo";
+import { LOCALES, localePath } from "@/lib/i18n";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const origin = siteUrl();
-  return publicPaths().map((path) => ({
-    url: `${origin}${path === "/" ? "" : path}`,
-    changeFrequency: path === "/" ? "monthly" : "yearly",
-    priority: path === "/" ? 1 : path.split("/").length > 2 ? 0.6 : 0.8,
-  }));
+  const abs = (path: string) => `${origin}${path === "/" ? "" : path}`;
+  // Every page in both languages; each entry lists its hreflang alternates.
+  return publicPaths().flatMap((path) =>
+    LOCALES.map((locale) => ({
+      url: abs(localePath(path, locale)),
+      lastModified: CONTENT_UPDATED,
+      alternates: { languages: { en: abs(localePath(path, "en")), ar: abs(localePath(path, "ar")) } },
+      changeFrequency: path === "/" ? ("monthly" as const) : ("yearly" as const),
+      priority: path === "/" ? 1 : path.split("/").length > 2 ? 0.6 : 0.8,
+    })),
+  );
 }

@@ -71,14 +71,15 @@ export const ar: Translation<SiteContent> = {
   ],
 
   primaryNav: [
-    { label: "الرئيسية" },
-    { label: "الخدمات" },
+    { label: "الخبرات" },
     { label: "القطاعات" },
     { label: "دراسات الحالة" },
     { label: "الرؤى" },
-    { label: "من نحن" },
     { label: "الوظائف" },
+    { label: "من نحن" },
   ],
+
+  caseStudiesNav: { label: "دراسات الحالة" },
 
   contactCta: { label: "تواصل معنا" },
 
@@ -105,10 +106,73 @@ export const ar: Translation<SiteContent> = {
 
   home: {
     hero: {
-      title: "نقود تحوّل المؤسسات العالمية",
-      lead: "أطلق الإمكانات الكاملة لـ Oracle Fusion HCM Cloud من خلال عمليات تطبيق مصممة خصيصًا لك وابتكار مستمر.",
-      primaryCta: { label: "اكتشف خدماتنا" },
-      secondaryCta: { label: "تواصل معنا" },
+      eyebrow: "شريك ORACLE FUSION HCM السحابي",
+      title: "تسريع القيمة المؤسسية مع Oracle Fusion HCM Cloud",
+      titleWhite: "تسريع القيمة المؤسسية مع",
+      titleAccent: "Oracle Fusion HCM Cloud",
+      lead: "استراتيجية وتطبيق وخدمات مُدارة لتحديث قواك العاملة والارتقاء بتجربة الموظفين وتحقيق قيمة أعمال ملموسة.",
+      primaryCta: { label: "استكشف خبراتنا" },
+      secondaryCta: { label: "تحدث إلى خبير" },
+      stageLabel: "Cloud Vantage Solutions",
+    },
+    serviceCards: {
+      sectionTitle: "حلول Oracle Fusion HCM",
+      cards: [
+        {
+          title: "الموارد البشرية الأساسية والقوى العاملة العالمية",
+          summary: "بيانات موظفين موحدة وإدارة القوى العاملة وعمليات الموارد البشرية العالمية.",
+        },
+        {
+          title: "المواهب والتوظيف (ORC)",
+          summary: "دورة متكاملة لإدارة المواهب من الاستقطاب حتى الانضمام.",
+        },
+        {
+          title: "الرواتب والتعويضات",
+          summary: "رواتب دقيقة ومتوافقة وإدارة مرنة للتعويضات.",
+        },
+        {
+          title: "HDL وتقارير BI",
+          summary: "تحميل آمن للبيانات وتحليلات وتقارير HCM قابلة للتنفيذ.",
+        },
+      ],
+    },
+    trustStrip: {
+      title: "شريك موثوق لـ Oracle Fusion HCM للمؤسسات العالمية",
+      stats: [
+        { value: "20+", label: "سنوات من الخبرة" },
+        { value: "30+", label: "عمليات تطبيق HCM" },
+        { value: "10+", label: "دول" },
+        { value: "5+", label: "حلول سحابية" },
+      ],
+    },
+    /* [CONTENT_PENDING: owner to confirm wording] */
+    credibility: {
+      sectionLabel: "الشراكة والاعتمادات",
+      partner: "شريك Oracle",
+      items: [
+        { label: "مستشارو HCM معتمدون" },
+        { label: "خدمات HCM شاملة ومتكاملة" },
+        { label: "مراكز تنفيذ في تشيناي ومادوراي" },
+        { label: "عملاء في الشرق الأوسط والولايات المتحدة" },
+      ],
+    },
+    globalDelivery: {
+      eyebrow: "تنفيذ عالمي وأثر محلي",
+      titleWhite: "قوى عاملة عالمية /",
+      titleAccent: "حضور تنفيذي",
+      lead: "نموذج تنفيذ مترابط يجمع خبرة Oracle Fusion HCM وفرقاً موزعة ودعماً بمستوى المؤسسات لتحقيق نتائج متسقة عبر المناطق.",
+      points: [
+        { title: "تنفيذ عالمي", text: "استراتيجية محلية مع مراكز تنفيذ في تشيناي ومادوراي بالهند." },
+        { title: "فرق موزعة", text: "مستشارو Oracle Fusion HCM معتمدون يعملون كفريق واحد." },
+        { title: "دعم مؤسسي", text: "تنفيذ ودعم تقني على مدار الساعة لعملائنا في الشرق الأوسط والولايات المتحدة." },
+      ],
+    },
+    contactBand: {
+      eyebrow: "لنعمل معاً",
+      titleWhite: "ابدأ",
+      titleAccent: "محادثة",
+      lead: "أخبرنا بأهدافك، وسيساعدك خبراء Oracle Fusion HCM لدينا على اختيار النهج الأنسب لمؤسستك.",
+      formTitle: "استكشاف المشروع",
     },
     stats: [
       { label: "سنوات من العمل" },
@@ -207,8 +271,9 @@ export const ar: Translation<SiteContent> = {
       ],
     },
     journey: {
-      title: "موظفوك. سجلّ واحد متصل.",
-      intro: "تابع سجل موظف واحد عبر Oracle Fusion HCM، من أول طلب توظيف حتى آخر يوم عمل.",
+      eyebrow: "رحلة Oracle Fusion HCM",
+      title: "دورة حياة الموظف",
+      intro: "رحلة موظف مترابطة وحديثة على Oracle Fusion HCM، من التوظيف حتى التقاعد، في سجل واحد موحد.",
       recordLabel: "سجل الموظف",
       cta: "استكشف",
       stages: [
@@ -316,6 +381,35 @@ export const ar: Translation<SiteContent> = {
     leadership: {
       title: leadershipTitle,
       subtitle: leadershipSubtitle,
+    },
+    faq: {
+      title: "الأسئلة الشائعة",
+      items: [
+        {
+          q: "ما الذي تقدمه Cloud Vantage Solutions؟",
+          a: "نحن شريك لـ Oracle متخصص حصريًا في Oracle Fusion HCM Cloud. نخطط لأنظمة Oracle HCM وننفذها ونوسّعها وندعمها لفرق الموارد البشرية في المؤسسات.",
+        },
+        {
+          q: "ما وحدات Oracle Fusion HCM التي تغطونها؟",
+          a: "الموارد البشرية الأساسية والعالمية، والرواتب والتعويضات، والوقت والعمل مع إدارة الغياب، وإدارة المواهب والتوظيف (ORC)، وواجهة Redwood مع Visual Builder Studio، وتكاملات HCM وتقارير BI.",
+        },
+        {
+          q: "أين تقع مكاتبكم؟",
+          a: "يقع مكتبنا المسجّل ومركز التطوير الخارجي في مادوراي بولاية تاميل نادو، ويقع مركز التنفيذ لدينا في باليكاراناي بمدينة تشيناي.",
+        },
+        {
+          q: "مع أي مناطق تعملون؟",
+          a: "نعمل مع مؤسسات في الشرق الأوسط والولايات المتحدة، وننفذ المشاريع من مراكزنا في الهند. هذا الموقع متاح باللغتين الإنجليزية والعربية.",
+        },
+        {
+          q: "كيف نبدأ مشروعًا معكم؟",
+          a: "راسلونا عبر صفحة التواصل أو على البريد info@cloudvantagesolutions.com، وأخبرونا بالوحدات والأهداف التي تفكرون بها، وسيرتّب فريقنا جلسة استكشافية.",
+        },
+        {
+          q: "هل لديكم وظائف شاغرة؟",
+          a: "نعم. الوظائف المتاحة مدرجة في صفحة الوظائف، ويمكنكم التقديم عبر الإنترنت وإرفاق سيرتكم الذاتية.",
+        },
+      ],
     },
   },
 
@@ -794,6 +888,24 @@ export const ar: Translation<SiteContent> = {
       openMenu: "فتح القائمة",
       closeMenu: "إغلاق القائمة",
       menu: "القائمة",
+      openSubmenu: "فتح قائمة {label}",
+      closeSubmenu: "إغلاق قائمة {label}",
+      allLabel: "عرض كل {label}",
+    },
+    search: {
+      openLabel: "ابحث في الموقع",
+      title: "البحث في Cloud Vantage",
+      placeholder: "ابحث عن الخدمات، القطاعات، الرؤى، أو الصفحات…",
+      closeLabel: "إغلاق البحث",
+      noResults: "لم يتم العثور على نتائج مطابقة. جرّب البحث عن الرواتب أو الموارد البشرية أو التواصل.",
+      clearLabel: "مسح البحث",
+      resultsCount: "{count} نتيجة",
+      categories: {
+        pages: "الصفحات",
+        services: "الخبرات والخدمات",
+        industries: "القطاعات",
+        insights: "الرؤى",
+      },
     },
     language: {
       switchText: "English",
@@ -804,6 +916,13 @@ export const ar: Translation<SiteContent> = {
       officesTitle: "مكاتبنا",
       exploreTitle: "استكشف",
       rights: "جميع الحقوق محفوظة.",
+      blurb: "شريك Oracle يساعد المؤسسات على تحديث الموارد البشرية مع Oracle Fusion HCM Cloud.",
+      quickLinksTitle: "روابط سريعة",
+      companyTitle: "الشركة",
+      resourcesTitle: "الموارد",
+      connectTitle: "ابقَ على تواصل",
+      articles: "المقالات والرؤى",
+      clientStories: "قصص العملاء",
     },
     notFound: {
       title: "تعذّر العثور على هذه الصفحة",
@@ -826,6 +945,7 @@ export const ar: Translation<SiteContent> = {
       zones: "المنطقة الزمنية",
       india: "الهند",
       qatar: "قطر",
+      shortZone: { india: "الهند (IST)", qatar: "قطر (GMT+3)" },
       sunrise: "شروق الشمس",
       sunset: "غروب الشمس",
       moonrise: "شروق القمر",

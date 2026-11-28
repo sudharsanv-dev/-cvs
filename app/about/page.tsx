@@ -3,17 +3,20 @@ import { LeaderGrid } from "@/components/leader-grid";
 import { PracticeHeading } from "@/components/practice-heading";
 import { DeliveryNetwork } from "@/components/delivery-network";
 import { ButtonLink } from "@/components/ui";
-import { getSite, getLocale } from "@/lib/i18n-server";
+import { getSite, getLocale, localeAlternates } from "@/lib/i18n-server";
 import { Reveal } from "@/components/motion/reveal";
+import { headers } from "next/headers";
+import { faqJsonLd, jsonLdString } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { about, primaryNav } = await getSite();
-  return { title: primaryNav.find((n) => n.href === "/about")?.label, description: about.description, alternates: { canonical: "/about" } };
+  return { title: primaryNav.find((n) => n.href === "/about")?.label, description: about.description, alternates: await localeAlternates("/about") };
 }
 
 /** About (v3): content from https://cloudvan-ui.onrender.com/about via content/site.ts. */
 export default async function AboutPage() {
   const { about, offices, home, leaders, ui } = await getSite();
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <>
       <div className="site-container practice-top about-intro">
@@ -84,7 +87,33 @@ export default async function AboutPage() {
           {about.leadership.title}
         </h2>
         <p className="mt-4 max-w-[52ch] text-lg text-ink-2 md:text-xl">{about.leadership.subtitle}</p>
-        <LeaderGrid className="mt-8" leaders={leaders} labels={ui.leaders} />
+        <Reveal stagger={0.08} className="mt-8"><LeaderGrid leaders={leaders} labels={ui.leaders} /></Reveal>
+      </section>
+
+      {/* FAQ: native disclosure widgets (keyboard and screen-reader friendly, no JS) */}
+      <section aria-labelledby="faq-title" className="site-container pb-16 md:pb-24">
+        <h2 id="faq-title" className="type-section text-ink">
+          {about.faq.title}
+        </h2>
+        <Reveal stagger={0.06} className="mt-6 md:mt-8">
+          <div className="faq-list">
+            {about.faq.items.map((item, i) => (
+              <details key={item.q} data-reveal-item className="faq-item" open={i === 0}>
+                <summary>
+                  <h3>{item.q}</h3>
+                  <span aria-hidden="true" />
+                </summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </Reveal>
+        <script
+          type="application/ld+json"
+          nonce={nonce}
+          // Built from static content only; jsonLdString escapes "<".
+          dangerouslySetInnerHTML={{ __html: jsonLdString(faqJsonLd(about.faq.items)) }}
+        />
       </section>
 
       {/* Closing CTA */}

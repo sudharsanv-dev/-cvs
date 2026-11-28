@@ -8,6 +8,7 @@ api/.env*
 api/build/
 api/.gradle/
 .next-qa/
+.next-ar/
 test-results/
 playwright-report/
 

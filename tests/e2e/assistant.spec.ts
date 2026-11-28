@@ -91,7 +91,7 @@ test.describe("Site navigator", () => {
     await page.getByRole("button", { name: new RegExp(`^${ar.launcher}`) }).click();
     const dialog = page.getByRole("dialog", { name: ar.title });
     await ask(page, "ما هي خدمات الرواتب؟", ar.inputLabel, ar.sendLabel);
-    await expect(dialog.getByRole("link", { name: /استكشف/ }).first()).toHaveAttribute("href", "/services/payroll");
+    await expect(dialog.getByRole("link", { name: /استكشف/ }).first()).toHaveAttribute("href", "/ar/services/payroll");
   });
 
   test("Escape closes the navigator and returns focus to the launcher; Tab stays inside", async ({ page }) => {

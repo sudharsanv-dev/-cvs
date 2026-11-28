@@ -89,6 +89,7 @@ Both agents share one working tree, so the board's `LOCK` line decides who may c
 - Every change belongs to exactly one task ID. One task becomes one or a few small commits, never mixed with another task.
 - Commit message: `[TASK-ID] <type>: <summary>`, where type is one of `fix`, `test`, `perf`, `security`, `ui`, `ops`, `docs`, `chore`. The body has `Why:`, `What:`, `Verified:` (commands and exit codes) and the trailer `Agent: Antigravity` or `Agent: Claude Code`.
 - Stage files by explicit path (`git add <paths>`). Never `git add -A` or `git add .`: the folder contains logs, tarballs and local env files.
+- `AI_COLLAB_BOARD.md` and `docs/production-readiness/03-surgical-fix-log.md` are tracked, but **only Claude commits them**, at the end of a review, bootstrap or report turn, as `[BOARD] docs: <summary>`. Antigravity never stages them. A modified board in `git status` is expected and does not make the tree "dirty". `[BOARD]` commits count as approved for merging and are not listed in the ledger.
 
 ### 3.4 Verdicts (Claude)
 

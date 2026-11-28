@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { hasArPrefix, LOCALE_COOKIE, LOCALE_HEADER, localePath, stripLocale } from "@/lib/i18n";
 
 /**
  * Nonce-based Content-Security-Policy (Build Plan §4.4.3, decision D5 — the alternative to
@@ -10,6 +11,28 @@ import { NextResponse, type NextRequest } from "next/server";
  * the matcher below excludes /api.
  */
 export function proxy(request: NextRequest) {
+  // Language routing: /ar/... is Arabic (rewritten onto the shared routes), unprefixed is English.
+  const { pathname } = request.nextUrl;
+  const isArabicUrl = hasArPrefix(pathname);
+  const isPrefetch =
+    request.headers.has("next-router-prefetch") || request.headers.get("purpose") === "prefetch";
+  const savedLocale = request.cookies.get(LOCALE_COOKIE)?.value;
+
+  // A visitor who chose Arabic and opens an English URL (bookmark, old link) goes to the Arabic URL.
+  if (!isArabicUrl && !isPrefetch && savedLocale === "ar" && request.method === "GET") {
+    const target = request.nextUrl.clone();
+    target.pathname = localePath(pathname, "ar");
+    return NextResponse.redirect(target, 307);
+  }
+  const rewriteTo = isArabicUrl ? new URL(stripLocale(pathname) + request.nextUrl.search, request.url) : null;
+
+  if (isPrefetch) {
+    // Prefetches only need the language rewrite (no CSP nonce).
+    const h = new Headers(request.headers);
+    h.set(LOCALE_HEADER, isArabicUrl ? "ar" : "en");
+    return rewriteTo ? NextResponse.rewrite(rewriteTo, { request: { headers: h } }) : NextResponse.next({ request: { headers: h } });
+  }
+
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const isDev = process.env.NODE_ENV === "development";
   const isHttpPreview =
@@ -36,9 +59,17 @@ export function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
+  requestHeaders.set(LOCALE_HEADER, isArabicUrl ? "ar" : "en");
 
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  const response = rewriteTo
+    ? NextResponse.rewrite(rewriteTo, { request: { headers: requestHeaders } })
+    : NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", csp);
+  // Remember the language of the page being read (drives the redirect above on later visits).
+  const locale = isArabicUrl ? "ar" : "en";
+  if (savedLocale !== locale && (isArabicUrl || savedLocale)) {
+    response.cookies.set(LOCALE_COOKIE, locale, { path: "/", maxAge: 31536000, sameSite: "lax" });
+  }
   return response;
 }
 
@@ -53,5 +84,8 @@ export const config = {
         { type: "header", key: "purpose", value: "prefetch" },
       ],
     },
+    // Arabic prefetches still need the /ar rewrite (handled without CSP in proxy()).
+    "/ar",
+    "/ar/:path*",
   ],
 };

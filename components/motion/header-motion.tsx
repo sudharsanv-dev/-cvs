@@ -45,13 +45,15 @@ export function HeaderMotion({ children }: { children: ReactNode }) {
   return (
     <div
       ref={ref}
-      className={`transition-transform duration-300 ease-out ${hidden ? "-translate-y-[130%]" : "translate-y-0"}`}
+      className={`border-b transition-[transform,background-color,border-color,backdrop-filter] duration-300 ease-out ${
+        hidden ? "-translate-y-full" : "translate-y-0"
+      } ${
+        scrolled
+          ? "border-[rgb(86_170_255/0.22)] bg-[#081321]/85 shadow-[0_12px_36px_-18px_rgba(0,0,0,0.85)] backdrop-blur-xl"
+          : "border-transparent bg-gradient-to-b from-[#081321]/78 to-transparent"
+      }`}
     >
-      <div
-        className={`glass squircle relative flex h-16 items-center justify-between gap-3 rounded-full ps-3 pe-2 transition-colors duration-300 ${
-          scrolled ? "bg-raised/95 shadow-panel" : ""
-        }`}
-      >
+      <div className="site-container flex h-20 items-center justify-between gap-3">
         {children}
       </div>
     </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/localized-link";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { SiteContent } from "@/content";
 import type { Locale } from "@/lib/i18n";
@@ -173,7 +173,7 @@ export function ChatView({
                   onClick={() => sendMessage(s)}
                   className="min-h-9 cursor-pointer rounded-xl border border-hairline bg-chrome/50 px-3 py-2 text-start text-xs text-link transition-colors hover:bg-chrome hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
-                  {s} <span aria-hidden="true">›</span>
+                  {s} <span aria-hidden="true" className="inline-block rtl:-scale-x-100">›</span>
                 </button>
               ))}
             </div>
@@ -206,7 +206,7 @@ export function ChatView({
             onClick={() => setMode("lead")}
             className="min-h-9 cursor-pointer font-semibold text-link underline underline-offset-2 transition-colors hover:text-ink"
           >
-            {ui.lead.open} <span aria-hidden="true">›</span>
+            {ui.lead.open} <span aria-hidden="true" className="inline-block rtl:-scale-x-100">›</span>
           </button>
         </div>
       )}

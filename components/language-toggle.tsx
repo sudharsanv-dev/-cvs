@@ -1,24 +1,28 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useTransition } from "react";
-import { DIR, HTML_LANG, LOCALE_COOKIE, type Locale } from "@/lib/i18n";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { DIR, HTML_LANG, LOCALE_COOKIE, localePath, type Locale } from "@/lib/i18n";
 
 /**
- * English ⇄ العربية (Qatar). Stores the choice in a cookie (1 year) and re-renders the
- * current page on the server in the other language: same URL, no full reload, scroll kept.
+ * English ⇄ العربية (Qatar). Each language has its own URL (/about ⇄ /ar/about, for SEO).
+ * Stores the choice in a cookie (1 year) and loads the same page in the other language.
+ * A full document load is required: both URLs share one route, so a client-side navigation
+ * would reuse the current language's rendered segments.
  * `lang`/`dir` flip immediately so the layout mirrors without waiting for the response.
  */
 export function LanguageToggle({ locale, text, label }: { locale: Locale; text: string; label: string }) {
-  const router = useRouter();
-  const [pending, startTransition] = useTransition();
+  const pathname = usePathname();
+  const [pending, setPending] = useState(false);
   const next: Locale = locale === "ar" ? "en" : "ar";
 
   const toggle = () => {
     document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
     document.documentElement.lang = HTML_LANG[next];
     document.documentElement.dir = DIR[next];
-    startTransition(() => router.refresh());
+    const target = localePath(pathname, next) + window.location.search + window.location.hash;
+    setPending(true);
+    window.location.assign(target);
   };
 
   return (

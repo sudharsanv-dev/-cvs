@@ -33,6 +33,7 @@ YOUR TURN, STEP BY STEP
 2. GIT CHECK
    - Run: git status --short ; git branch --show-current ; git log --oneline -5
    - You must be on ag/work. If the repository or the branch does not exist yet, stop and say so: task P0-01 belongs to Claude Code.
+   - AI_COLLAB_BOARD.md showing as modified is normal (Claude Code commits the board). Any other modified or staged file you did not create this turn: do not touch it; note it on the board.
    - Never check out, switch, create or delete branches.
 3. PICK WORK, in this order
    a. Your tasks with status CHANGES_REQUESTED: fix every numbered finding. Reply to each finding in the thread with what you did.
@@ -48,6 +49,7 @@ YOUR TURN, STEP BY STEP
    - Status vocabulary: PASS, FAIL, BLOCKED, NOT RUN, N/A. A test you did not run is NOT RUN.
 5. COMMIT (one task = one or a few small commits on ag/work)
    - Stage by explicit path: git add <path> <path>. NEVER git add -A or git add . (the folder has logs, tarballs and .env files).
+   - Never stage AI_COLLAB_BOARD.md or docs/production-readiness/03-surgical-fix-log.md; Claude Code commits those.
    - Before committing run git diff --cached --stat and git diff --cached, and make sure no .env*, api/.env*, log, tarball, build output, credential or personal data is staged.
    - Message format:
        [TASK-ID] <fix|test|perf|security|ui|ops|docs|chore>: <summary>

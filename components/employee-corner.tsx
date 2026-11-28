@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/localized-link";
 import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
@@ -35,8 +35,13 @@ export function EmployeeCorner({ links, mobile = false, onNavigate }: {
     }
   }}>
     <button ref={trigger} type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}
-      className="inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-full px-3 text-sm font-semibold text-ink hover:bg-white/10">
-      {links.title}<span aria-hidden="true">⌄</span>
+      className={mobile
+        ? "flex min-h-12 w-full items-center justify-between gap-1 border-t border-hairline text-lg text-ink-2 hover:text-ink"
+        : "inline-flex min-h-11 items-center gap-1 whitespace-nowrap rounded-full px-3 text-sm font-semibold text-ink hover:bg-white/10"}>
+      {links.title}
+      <svg aria-hidden="true" viewBox="0 0 16 16" className={`size-4 shrink-0 transition-transform ${open ? "rotate-180" : ""}`}>
+        <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
     </button>
     <div id={id} hidden={!open} className={mobile ? "ps-3" : "absolute end-0 top-full z-50 mt-2 min-w-44 rounded-control border border-hairline bg-chrome p-1 shadow-panel"}>
       <a href={links.portal} className={item} onClick={close}>{links.internal}</a>

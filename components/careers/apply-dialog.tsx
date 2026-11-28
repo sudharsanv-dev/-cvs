@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/localized-link";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { SiteContent } from "@/content";
 import { generateIdempotencyKey } from "@/lib/inquiry";
@@ -146,7 +146,7 @@ export function ApplyDialog({
               required
               accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
               aria-describedby={`${id}-cv-hint`}
-              className="block w-full text-sm text-ink-2 file:me-3 file:min-h-10 file:rounded-full file:border-0 file:bg-chrome file:px-4 file:font-semibold file:text-ink hover:file:bg-white/10"
+              className="block w-full text-sm text-ink-2 file:me-3 file:min-h-11 file:rounded-full file:border-0 file:bg-chrome file:px-4 file:font-semibold file:text-ink hover:file:bg-white/10"
             />
             <p id={`${id}-cv-hint`} className="mt-1 text-xs text-ink-3">{t.resumeHint}</p>
           </div>

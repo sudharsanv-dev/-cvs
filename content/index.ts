@@ -13,6 +13,7 @@ const english = {
   brand: en.brand,
   offices: en.offices,
   primaryNav: en.primaryNav,
+  caseStudiesNav: en.caseStudiesNav,
   contactCta: en.contactCta,
   legalNav: en.legalNav,
   leaders: en.leaders,

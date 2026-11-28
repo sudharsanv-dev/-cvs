@@ -29,7 +29,7 @@ export async function LegalPage({ page }: { page: LegalPageContent }) {
         )}
       </PageIntro>
 
-      <div className="site-container py-14 md:py-20">
+      <div className="site-container pb-14 pt-8 md:pb-20">
         <div className="text-measure space-y-12">
           {page.sections.map((section, i) => (
             <section key={section.title} aria-labelledby={`sec-${i}`}>

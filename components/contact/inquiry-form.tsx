@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import Link from "next/link";
+import Link from "@/components/localized-link";
 import type { SiteContent } from "@/content";
 import { submitInquiry, generateIdempotencyKey, type InquiryInput } from "@/lib/inquiry";
 
@@ -625,7 +625,7 @@ export function InquiryForm({
                 onChange={handleChange}
                 aria-invalid={Boolean(errors.privacyAccepted)}
                 aria-describedby={errors.privacyAccepted ? "privacyAccepted-error" : undefined}
-                className="mt-1 h-5 w-5 rounded border-line/60 bg-chrome text-action focus:ring-2 focus:ring-focus cursor-pointer"
+                className="mt-1 h-5 w-5 shrink-0 rounded border-line/60 bg-chrome text-action focus:ring-2 focus:ring-focus cursor-pointer"
               />
               <span className="text-sm text-ink-2 leading-snug">
                 {f.privacyAccepted.labelPrefix}{" "}
@@ -652,7 +652,7 @@ export function InquiryForm({
                 type="checkbox"
                 checked={values.marketingConsent}
                 onChange={handleChange}
-                className="mt-1 h-5 w-5 rounded border-line/60 bg-chrome text-action focus:ring-2 focus:ring-focus cursor-pointer"
+                className="mt-1 h-5 w-5 shrink-0 rounded border-line/60 bg-chrome text-action focus:ring-2 focus:ring-focus cursor-pointer"
               />
               <span className="text-sm text-ink-2 leading-snug">
                 {f.marketingConsent.label}{" "}

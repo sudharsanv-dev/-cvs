@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, ViewTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/localized-link";
 import { entryMorphName } from "@/components/collection/morph-name";
 import { ExpertiseIcon } from "./expertise-icon";
 
@@ -29,7 +29,7 @@ export function ExpertiseShowcase({ title, cta, areas }: {
         </svg>
         <ul>{current.items.map((item) => <li key={item}><i aria-hidden="true" />{item}</li>)}</ul>
       </div>
-      <div className="blueprint-foot"><Link className="practice-action" href={`/services/${current.id}`}>{cta} <span aria-hidden="true">→</span></Link></div>
+      <div className="blueprint-foot"><Link className="practice-action" href={`/services/${current.id}`}>{cta} <span aria-hidden="true" className="inline-block rtl:-scale-x-100">→</span></Link></div>
     </div>
   </section>;
 }

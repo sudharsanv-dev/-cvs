@@ -38,7 +38,7 @@ MODE: BOOTSTRAP (task P0-01) — only if the owner answered "Yes" to D1 (on the 
    Review every hit. Test-only values already in committed config (for example local-test-secret in playwright.staff.config.ts, ci_* in ci.yml) are acceptable and must be listed in the card; anything real means unstage it and tell the owner.
 7. git commit -m "[P0-01] chore: baseline snapshot before production-readiness work" (with your standard attribution trailer).
 8. git switch -c ag/work   (the only branch switch in the whole program; from now on the working tree stays on ag/work)
-9. Board: fill P0-01's card with real outputs, set the baseline SHA in the control panel and the ledger, mark P0-01 MERGED, set LOCK to "ANTIGRAVITY — reserved by CC at <now> — P0-02, P0-03, P0-04".
+9. Board: fill P0-01's card with real outputs, set the baseline SHA in the control panel and the ledger, mark P0-01 MERGED, move its card to 03-surgical-fix-log.md, set LOCK to "ANTIGRAVITY — reserved by CC at <now> — P0-02, P0-03, P0-04". Commit as "[BOARD] docs: …" on ag/work and fast-forward main to it.
 10. Tell the owner: baseline SHA, what was ignored, anything that needs their decision.
 
 ========================================================================
@@ -57,7 +57,7 @@ Goal: catch problems early without touching the working tree.
 ========================================================================
 MODE: REVIEW (one turn)
 1. LOCK: proceed only if LOCK is CLAUDE, or FREE with tasks READY_FOR_REVIEW. Set "CLAUDE — since <now> — <task IDs>". If LOCK is ANTIGRAVITY, do a MONITOR tick instead and stop.
-2. Make sure the tree is clean (git status --short shows no modified or staged tracked files). If Antigravity left uncommitted changes, do not discard them: record them on the board and ask the owner. New untracked files that should be ignored go into a .gitignore fix, not into a commit.
+2. Make sure the tree is clean (git status --short shows no modified or staged tracked files other than AI_COLLAB_BOARD.md, which is expected). If Antigravity left uncommitted changes, do not discard them: record them on the board and ask the owner. New untracked files that should be ignored go into a .gitignore fix, not into a commit.
 3. Review tasks in commit order (git log --reverse --oneline main..ag/work). For each READY_FOR_REVIEW task:
    a. Read the card, then every commit: git show <sha>.
    b. Apply the REVIEW CHECKLIST below.
@@ -70,7 +70,7 @@ MODE: REVIEW (one turn)
    - CHANGES_REQUESTED: numbered findings, each "[severity] file:line — problem → expected fix → how to verify". Set status CHANGES_REQUESTED. If the same finding is coming back unfixed for the second time, take the task over yourself or mark it NEEDS_OWNER; do not loop.
    - REJECTED: out of scope, wrong approach, or weakens tests/security. Undo with git revert --no-edit <sha> (never reset), note why, and create a replacement task if the need is real.
 5. MERGE (fast-forward only, never checkout main):
-   main may advance to the newest commit <sha> such that EVERY commit in main..<sha> belongs to an approved task. A CHANGES_REQUESTED commit stops the merge point before it.
+   main may advance to the newest commit <sha> such that EVERY commit in main..<sha> belongs to an approved task or is one of your own [BOARD] commits. A CHANGES_REQUESTED commit stops the merge point before it.
      git merge-base --is-ancestor main <sha>   # must exit 0
      git branch -f main <sha>                  # only after the check above succeeds
      git log --oneline -3 main
@@ -78,6 +78,8 @@ MODE: REVIEW (one turn)
 6. ARCHIVE: move each MERGED card's final content to docs/production-readiness/03-surgical-fix-log.md (append, newest last) and delete the card from the board, keeping its queue row and ledger rows.
 7. QUEUE: re-prioritize; turn valid PROPOSED rows into TODO with an owner; create tasks for anything you found that is out of the reviewed task's scope; write owner questions for anything in master prompt §3.5.
 8. HAND OVER: stop any server or process you started. If Antigravity has TODO or CHANGES_REQUESTED tasks, set LOCK to "ANTIGRAVITY — reserved by CC at <now> — <task IDs>"; otherwise FREE. Update "Last commit seen by Claude" and "Last updated by".
+   Then commit the board and fix log: git add AI_COLLAB_BOARD.md docs/production-readiness/03-surgical-fix-log.md ; git commit -m "[BOARD] docs: <summary>" (Agent: Claude Code trailer). If main was at the previous ag/work tip, fast-forward main to this commit with the same ancestry check as step 5.
+   In MONITOR mode never commit; your board notes are committed at the next REVIEW turn.
 9. Chat summary to the owner (short): verdict per task, what you fixed, what is merged (SHA), what goes back to Antigravity, owner decisions needed.
 
 ========================================================================

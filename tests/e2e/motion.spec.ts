@@ -8,10 +8,9 @@ test.describe("Motion (Phase 1 foundation)", () => {
 
     await page.goto("/", { waitUntil: "networkidle" });
 
-    // The six HCM module nodes of the 3D hero stage (orbital cards on desktop, compact chips on
-    // mobile) stay on screen and hold still: the float animation is off under reduced motion.
-    const cards = page.locator('#hero-section .cloud-stage a[href^="/services/"]:visible');
-    await expect(cards).toHaveCount(6);
+    // The 4 glass HCM service cards directly below the hero hold still: reveal & hover float animations are off under reduced motion.
+    const cards = page.locator('#service-cards a[href^="/services/"]:visible');
+    await expect(cards).toHaveCount(4);
     await expect(cards.first()).toBeVisible();
     expect(await cards.evaluateAll((elements) =>
       elements.every((el) => el.getAnimations().every((a) => a.playState !== "running")),

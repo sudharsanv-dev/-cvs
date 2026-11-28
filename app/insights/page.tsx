@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import Link from "@/components/localized-link";
+import { metaDescription } from "@/lib/seo";
 import { PracticeHeading } from "@/components/practice-heading";
 import { PracticeCollection } from "@/components/practice-collection";
 import { hasDetailPage } from "@/content/site";
-import { getSite, getLocale } from "@/lib/i18n-server";
+import { getSite, getLocale, localeAlternates } from "@/lib/i18n-server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const collection = (await getSite()).collections["insights"];
-  return { title: collection.title, description: collection.description, alternates: { canonical: "/insights" } };
+  return { title: collection.title, description: metaDescription(collection.description, (await getSite()).brand.positioning), alternates: await localeAlternates("/insights") };
 }
 
 const topics: Record<string, [string, string, string]> = {
@@ -29,6 +31,15 @@ export default async function InsightsPage() {
   return <div className="site-container practice-page">
     <PracticeHeading page="insights" lead={collection.description} />
     <PracticeCollection base="insights" entries={entries} all={collectionLabels.allInsights} featured={ar ? "موجز مميز" : "Featured briefing"} action={collectionLabels.exploreAction} />
-    
+    <section className="sig-glass-card mt-12 flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
+      <div>
+        <h2 className="text-xl font-semibold text-[#EAF2FF]">{collections["case-studies"].title}</h2>
+        <p className="mt-1 text-sm text-[rgb(234_242_255/0.78)]">{collections["case-studies"].description}</p>
+      </div>
+      <Link href="/case-studies" className="practice-action shrink-0">
+        <span>{collectionLabels.allCaseStudies}</span>
+        <span aria-hidden="true" className="rtl:-scale-x-100">→</span>
+      </Link>
+    </section>
   </div>;
 }

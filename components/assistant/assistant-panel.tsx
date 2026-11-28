@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/localized-link";
 import { useEffect, useRef, type KeyboardEvent } from "react";
 import { ChatView } from "@/components/assistant/chat-view";
 import type { SiteContent } from "@/content";

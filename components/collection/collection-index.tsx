@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/localized-link";
 import { ViewTransition } from "react";
 import { PageIntro } from "@/components/page-intro";
 import { entryMorphName } from "./morph-name";
@@ -49,7 +49,7 @@ export async function CollectionIndex({
         </PageIntro>
       )}
 
-      <section aria-label={collection.title} className={`site-container pb-24 md:pb-32 ${hideIntro ? "pt-6 md:pt-8" : ""}`}>
+      <section aria-label={collection.title} className={`site-container pb-[clamp(4rem,7vw,7rem)] ${hideIntro ? "pt-6 md:pt-8" : ""}`}>
         <Reveal>
           <ul className={isCases ? "grid gap-5 md:grid-cols-2" : "grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5"}>
             {collection.entries.map((entry) => {
@@ -98,7 +98,7 @@ export async function CollectionIndex({
                       )}
                       {linked && (
                         <span aria-hidden="true" className="mt-auto pt-6 text-sm font-semibold text-link">
-                          {collectionLabels.exploreAction} ›
+                          {collectionLabels.exploreAction} <span aria-hidden="true" className="inline-block rtl:-scale-x-100">→</span>
                         </span>
                       )}
                     </div>
