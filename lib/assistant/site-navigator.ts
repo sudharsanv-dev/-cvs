@@ -10,6 +10,7 @@
 import { siteFor, type SiteContent } from "@/content";
 import { hasDetailPage } from "@/content/site";
 import type { Locale } from "@/lib/i18n";
+import { industryTabs } from "@/lib/industries";
 
 export type ActionCard = { title: string; route: string; description: string };
 export type NavigatorReply = { reply: string; actionCards: ActionCard[]; intent: string };
@@ -144,7 +145,7 @@ const T = {
     insights: "قراءة الرؤى",
     insightsReply: (titles: string) => `أحدث الرؤى: ${titles}.`,
     careers: "عرض الوظائف المتاحة",
-    careersReply: (n: number, titles: string) => `لدينا ${n} وظائف متاحة: ${titles}. يمكنك التقديم إلكترونيًا من صفحة الوظائف.`,
+    careersReply: (n: number, titles: string) => `${n === 1 ? "لدينا وظيفة متاحة" : `لدينا ${n} وظائف متاحة`}: ${titles}. يمكنك التقديم إلكترونيًا من صفحة الوظائف.`,
     leadership: "تعرّف على فريق القيادة",
     leadershipReply: (people: string) => `فريق القيادة: ${people}.`,
     offices: "عرض المكاتب وبيانات التواصل",
@@ -164,6 +165,11 @@ const LTR = (s: string) => `⁦${s}⁩`; // keep emails/phones readable inside A
 const list = (items: readonly string[], locale: Locale) => items.join(locale === "ar" ? "، " : ", ");
 
 // ---------------------------------------------------------------- intents
+
+const COMMON = new Set(["oracle", "fusion", "hcm", "cloud", "with", "and", "for", "the", "your", "from", "into", "across", "what", "next", "how", "top", "watch", "in", "of", "to", "a", "an", "at", "on"]);
+/** Distinctive words of a title (plus the whole title as a phrase) for keyword matching. */
+const titleWords = (...titles: string[]) =>
+  [...new Set(titles.filter(Boolean).flatMap((t) => [t, ...normalize(t).split(" ").filter((w) => w.length >= 4 && !COMMON.has(w))]))];
 
 function intentsFor(site: SiteContent, locale: Locale): Intent[] {
   const t = T[locale];
@@ -191,14 +197,38 @@ function intentsFor(site: SiteContent, locale: Locale): Intent[] {
     };
   });
 
-  for (const e of site.collections.industries.entries) {
-    const enEntry = en.collections.industries.entries.find((x) => x.slug === e.slug);
+  // Every Industries tab (detailed entries + merged sectors), linked to its tab URL.
+  const enTabs = industryTabs(en);
+  for (const e of industryTabs(site)) {
+    const enTab = enTabs.find((x) => x.slug === e.slug);
     intents.push({
       id: `industry:${e.slug}`,
-      keywords: [e.title, enEntry?.title ?? "", e.slug.replace(/-/g, " ")],
-      build: () => ({ reply: `${e.title}: ${e.description}`, cards: [{ title: t.explore(e.title), route: entryRoute("industries", e), description: e.description }] }),
+      keywords: [e.title, enTab?.title ?? "", e.slug.replace(/-/g, " ")],
+      build: () => ({ reply: `${e.title}: ${e.description}`, cards: [{ title: t.explore(e.title), route: `/industries/${e.slug}`, description: e.description }] }),
     });
   }
+
+  // Individual case studies and insight articles, by their distinctive title words.
+  for (const base of ["case-studies", "insights"] as const) {
+    for (const e of site.collections[base].entries) {
+      const enEntry = en.collections[base].entries.find((x) => x.slug === e.slug);
+      intents.push({
+        id: `${base}:${e.slug}`,
+        keywords: titleWords(e.title, enEntry?.title ?? ""),
+        build: () => ({ reply: `${e.title}: ${e.description}`, cards: [{ title: t.explore(e.title), route: entryRoute(base, e), description: e.description }] }),
+      });
+    }
+  }
+
+  // Each open role (title words, location, category), linked to the open positions section.
+  site.careers.openings.forEach((o, i) => {
+    const enRole = en.careers.openings[i];
+    intents.push({
+      id: `role:${o.slug}`,
+      keywords: titleWords(o.title, enRole?.title ?? "", enRole?.category ?? ""),
+      build: () => ({ reply: t.careersReply(1, `${o.title} (${o.location}, ${o.type})`), cards: [{ title: t.careers, route: "/careers#open-positions", description: o.title }] }),
+    });
+  });
 
   const allServicesCard: ActionCard = { title: t.allServices, route: "/services", description: site.collections.services.description };
   const contactCard: ActionCard = { title: t.contact, route: "/contact", description: site.contactPage.description };
@@ -217,7 +247,7 @@ function intentsFor(site: SiteContent, locale: Locale): Intent[] {
       id: "industries",
       keywords: WORDS.industries,
       build: () => ({
-        reply: t.industriesReply(list(site.collections.industries.entries.map((e) => e.title), locale)),
+        reply: t.industriesReply(list(industryTabs(site).map((e) => e.title), locale)),
         cards: [{ title: t.industries, route: "/industries", description: site.collections.industries.description }],
       }),
     },

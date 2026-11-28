@@ -1,5 +1,6 @@
 "use client";
 
+import "./assistant.css";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AssistantPanel, type AssistantStrings } from "@/components/assistant/assistant-panel";

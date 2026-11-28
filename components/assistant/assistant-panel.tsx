@@ -67,7 +67,7 @@ export function AssistantPanel({ ui, locale, privacyNoticeVersion, isOpen, onClo
       onKeyDown={trapFocus}
       className="assistant-panel fixed bottom-20 end-4 z-50 flex h-[580px] max-h-[84dvh] w-[calc(100vw-32px)] flex-col overflow-hidden rounded-card border border-hairline bg-raised/95 shadow-panel backdrop-blur-xl sm:end-6 sm:w-[410px]"
     >
-      <div className="flex shrink-0 items-center justify-between border-b border-hairline bg-chrome/50 p-3.5">
+      <div className="asst-head flex shrink-0 items-center justify-between border-b border-hairline bg-chrome/50 p-3.5">
         <div className="flex items-center gap-2">
           <span aria-hidden="true" className="size-2 rounded-full bg-accent-line" />
           <h2 id="assistant-panel-title" className="text-sm font-bold text-ink">

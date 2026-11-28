@@ -543,5 +543,5 @@ Last success / failure come from the outbox (all API tasks) plus this task's mos
 
 - The footer calls the same-origin route `POST /api/visitors` (app/api/visitors/route.ts), which forwards to the API's `POST /api/v1/visitors/ping`. If the API is unreachable the route answers 204 and the counter stays hidden.
 - Counting is cookieless: SHA-256 of IP + User-Agent with a random salt that rotates daily (never stored); only daily totals are persisted (`visitor_daily`, Flyway V9). GPC/DNT, signed-in staff and bots are not counted.
-- For correct per-visitor IPs the API must trust the web tier as a proxy: set `INQUIRY_TRUSTED_PROXIES_HOPS` / `INQUIRY_TRUSTED_PROXIES_CIDRS` (properties `inquiry.trusted-proxies.*`) to cover the Next.js server; otherwise all visitors share the web server's IP and live counts are under-reported.
+- For correct per-visitor IPs the API must trust the web tier as a proxy: set `INQUIRY_TRUSTED_PROXIES_HOPS` / `INQUIRY_TRUSTED_PROXY_CIDRS` (properties `inquiry.trusted-proxies.*`) to cover the Next.js server; otherwise all visitors share the web server's IP and live counts are under-reported.
 - Optional: `VISITORS_TIME_ZONE` (property `visitors.time-zone`, default `Asia/Kolkata`) sets when the daily count resets.

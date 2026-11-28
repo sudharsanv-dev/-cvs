@@ -115,7 +115,7 @@ export function ChatView({
   const bubble = (m: Message) => (
     <div key={m.id} className={`flex flex-col gap-2 ${m.role === "user" ? "items-end" : "items-start"}`}>
       <div
-        className={`max-w-[85%] break-words rounded-2xl px-3.5 py-2.5 leading-relaxed ${
+        className={`asst-msg ${m.role === "user" ? "asst-msg-user" : "asst-msg-bot"} max-w-[85%] break-words rounded-2xl px-3.5 py-2.5 leading-relaxed ${
           m.role === "user"
             ? "rounded-ee-xs bg-action text-white"
             : "rounded-es-xs border border-hairline bg-chrome/70 text-ink-2 shadow-xs"
@@ -130,7 +130,7 @@ export function ChatView({
               <Link
                 href={card.route}
                 onClick={onNavigate}
-                className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-action/30 bg-action/10 p-3 text-ink transition-colors hover:bg-action/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                className="asst-card flex min-h-11 items-center justify-between gap-3 rounded-xl border border-action/30 bg-action/10 p-3 text-ink transition-colors hover:bg-action/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               >
                 <span className="min-w-0">
                   <span className="block text-xs font-semibold text-ink">{card.title}</span>
@@ -171,7 +171,7 @@ export function ChatView({
                   key={s}
                   type="button"
                   onClick={() => sendMessage(s)}
-                  className="min-h-9 cursor-pointer rounded-xl border border-hairline bg-chrome/50 px-3 py-2 text-start text-xs text-link transition-colors hover:bg-chrome hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                  className="asst-chip min-h-9 cursor-pointer rounded-xl border border-hairline bg-chrome/50 px-3 py-2 text-start text-xs text-link transition-colors hover:bg-chrome hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
                   {s} <span aria-hidden="true" className="inline-block rtl:-scale-x-100">›</span>
                 </button>
@@ -211,7 +211,7 @@ export function ChatView({
         </div>
       )}
 
-      <form onSubmit={onSubmit} className="flex shrink-0 gap-2 border-t border-hairline bg-raised p-3">
+      <form onSubmit={onSubmit} className="asst-form flex shrink-0 gap-2 border-t border-hairline bg-raised p-3">
         <input
           ref={inputRef}
           type="text"
@@ -222,13 +222,13 @@ export function ChatView({
           disabled={isLoading}
           dir="auto"
           aria-label={ui.inputLabel}
-          className="min-w-0 flex-1 rounded-xl border border-hairline bg-chrome/90 px-3.5 py-2 text-sm text-ink transition-colors placeholder:text-ink-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50"
+          className="asst-input min-w-0 flex-1 rounded-xl border border-hairline bg-chrome/90 px-3.5 py-2 text-sm text-ink transition-colors placeholder:text-ink-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50"
         />
         <button
           type="submit"
           disabled={!input.trim() || isLoading}
           aria-label={ui.sendLabel}
-          className="cursor-pointer rounded-xl bg-action px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-40"
+          className="asst-send cursor-pointer rounded-xl bg-action px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-40"
         >
           {ui.send}
         </button>

@@ -61,7 +61,8 @@ test.describe("Site navigator", () => {
     await card.click();
     await page.waitForURL("**/services/payroll");
     await expect(dialog).toBeHidden();
-    await expect(page.locator("h1")).toContainText("Payroll");
+    // /services/payroll is the Expertise page with the Payroll tab selected.
+    await expect(page.getByRole("tabpanel").getByRole("heading", { level: 2 })).toContainText("Payroll");
   });
 
   test("understands Tanglish, Tamil and typos", async ({ page }) => {
