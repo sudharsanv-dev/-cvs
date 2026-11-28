@@ -137,7 +137,7 @@ export default async function CareersPage() {
         </div>
         <ul className="car-ask-contacts">
           <li><SigIcon name="mail" /><span className="sr-only">{page.ask.emailLabel}: </span><a href={mailto}>{brand.email}</a></li>
-          <li><SigIcon name="phone" /><span className="sr-only">{page.ask.phoneLabel}: </span><a href={`tel:${brand.phone.replace(/\s+/g, "")}`} dir="ltr">{brand.phone}</a></li>
+          <li><SigIcon name="phone" /><span className="sr-only">{page.ask.phoneLabel}: </span><a href={brand.phoneHref} dir="ltr">{brand.phone}</a></li>
           <li><SigIcon name="clock" /><span className="sr-only">{page.ask.hoursLabel}: </span>{page.ask.hours}</li>
         </ul>
         <a href={mailto} className="car-cta">{page.ask.cta}<span aria-hidden="true" className="car-cta-arrow">→</span></a>

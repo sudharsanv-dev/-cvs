@@ -18,3 +18,4 @@ playwright-report/
 .next-ui-qa/
 .qa-evidence/
 .claude/settings.local.json
+.claude/worktrees/

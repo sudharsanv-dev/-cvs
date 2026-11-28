@@ -13,10 +13,13 @@ export function LeaderGrid({
   className = "",
   leaders,
   labels,
+  companyLinkedin,
 }: {
   className?: string;
   leaders: readonly Leader[];
-  labels: { readMore: string; readMoreAbout: string; closeProfile: string; linkedin: string };
+  labels: { readMore: string; readMoreAbout: string; closeProfile: string; linkedin: string; linkedinCompany: string };
+  /** Company LinkedIn page: linked (and labelled as the company page) when a leader has no personal profile URL. */
+  companyLinkedin?: string;
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const triggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -25,6 +28,10 @@ export function LeaderGrid({
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   const selectedLeader: Leader | undefined = leaders.find((l) => l.id === selectedId);
+  const linkedinHref = selectedLeader?.linkedin ?? companyLinkedin;
+  const linkedinLabel = selectedLeader?.linkedin
+    ? labels.linkedin.replace("{name}", selectedLeader.name)
+    : labels.linkedinCompany;
 
   const openModal = (id: string) => {
     lastActiveElement.current = triggerRefs.current[id] || (document.activeElement as HTMLElement);
@@ -207,13 +214,13 @@ export function LeaderGrid({
               </div>
 
               {/* Footer section: LinkedIn */}
-              {selectedLeader.linkedin && (
+              {linkedinHref && (
                 <div className="mt-2 pt-2.5 sm:mt-3 sm:pt-3 border-t border-hairline flex items-center shrink-0">
                   <a
-                    href={selectedLeader.linkedin}
+                    href={linkedinHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={labels.linkedin.replace("{name}", selectedLeader.name)}
+                    aria-label={linkedinLabel}
                     className="inline-flex size-8 sm:size-9 items-center justify-center rounded-full bg-chrome text-ink-2 hover:bg-action hover:text-white border border-hairline transition-all duration-200 text-xs sm:text-sm font-bold shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                   >
                     in

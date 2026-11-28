@@ -23,7 +23,7 @@ const WAVE = "M0 126C50 126 80 120 118 120C200 120 260 102 339 120C420 138 480 1
 
 /** About (approved Signature Blue mockup, 2026-11-28). Copy: content/site.ts `aboutPage` + `about`. */
 export default async function AboutPage() {
-  const { about, aboutPage: page, home, leaders, ui } = await getSite();
+  const { about, aboutPage: page, brand, home, leaders, ui } = await getSite();
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   const lastMilestone = page.milestones.length - 1;
 
@@ -149,7 +149,8 @@ export default async function AboutPage() {
           <h2 id="leadership-title" tabIndex={-1}>{page.leadTitle} <span className="sig-h1-accent">{page.leadAccent}</span></h2>
           <p className="abt-band-lead">{page.leadLead}</p>
         </div>
-        <LeaderGrid leaders={leaders} labels={{ ...ui.leaders, readMore: ui.leaders.viewProfile, readMoreAbout: ui.leaders.viewProfileOf }} />
+        <LeaderGrid leaders={leaders} labels={{ ...ui.leaders, readMore: ui.leaders.viewProfile, readMoreAbout: ui.leaders.viewProfileOf }}
+          companyLinkedin={brand.socials.find((s) => s.name === "LinkedIn")?.href} />
       </section>
 
       {/* Stats + CTA */}

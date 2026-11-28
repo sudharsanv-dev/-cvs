@@ -4,7 +4,8 @@ import Link from "@/components/localized-link";
 import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
-export type EmployeeLinks = { title: string; internal: string; admin: string; portal: string };
+/** `portal` is null when EMPLOYEE_PORTAL_URL is not configured: the "Internal Login" item is then not rendered. */
+export type EmployeeLinks = { title: string; internal: string; admin: string; portal: string | null };
 
 export function EmployeeCorner({ links, mobile = false, onNavigate }: {
   links: EmployeeLinks; mobile?: boolean; onNavigate?: () => void;
@@ -44,7 +45,7 @@ export function EmployeeCorner({ links, mobile = false, onNavigate }: {
       </svg>
     </button>
     <div id={id} hidden={!open} className={mobile ? "ps-3" : "absolute end-0 top-full z-50 mt-2 min-w-44 rounded-control border border-hairline bg-chrome p-1 shadow-panel"}>
-      <a href={links.portal} className={item} onClick={close}>{links.internal}</a>
+      {links.portal && <a href={links.portal} className={item} onClick={close}>{links.internal}</a>}
       <Link href="/admin/login" className={item} onClick={close}>{links.admin}</Link>
     </div>
   </div>;

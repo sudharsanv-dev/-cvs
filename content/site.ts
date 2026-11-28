@@ -19,7 +19,7 @@ export const brand = {
   copyrightYear: 2026,
   socials: [
     { name: "LinkedIn", href: "https://www.linkedin.com/company/cloud-vantage-solutions/" },
-    { name: "X", href: "https://twitter.com/cloud_vantage_s" },
+    { name: "X", href: "https://x.com/cloud_vantage_s" },
     { name: "Facebook", href: "https://www.facebook.com/cloudvantage/" },
     { name: "Instagram", href: "https://www.instagram.com/cloudvantages/" },
     { name: "YouTube", href: "https://www.youtube.com/@CloudVantageSolutions/" },
@@ -73,9 +73,11 @@ export interface Leader {
   role: string;
   image: string;
   bio: string;
+  /** Personal LinkedIn profile. Leave unset until the owner supplies it: the profile dialog then links the company page, labelled as such. */
   linkedin?: string;
 }
 
+// [CONTENT_PENDING: owner to supply each leader's personal LinkedIn URL (Leader.linkedin). Until then the profile dialog links the company LinkedIn page.]
 export const leaders: readonly Leader[] = [
   {
     id: "jeevanantham",
@@ -83,7 +85,6 @@ export const leaders: readonly Leader[] = [
     role: "Founder & Director",
     image: "/images/leadership/jeevanantham.png",
     bio: "Jeevanantham R, the founder and director of Cloud Vantage Solutions is a lead Oracle HCM Cloud Solution Architect who brings over 20+ years of extensive experience and expertise to the table. With a strong commitment to delivering innovative solutions, he plays a pivotal role in spearheading the growth and success of our company. In his capacity, he oversees Service Delivery and Global operations. Prior to founding Cloud Vantage he held key positions at renowned companies, including Bahwan Cybertek, Hexaware Transsys and others.",
-    linkedin: "https://www.linkedin.com/company/cloud-vantage-solutions/",
   },
   {
     id: "mahendran",
@@ -91,7 +92,6 @@ export const leaders: readonly Leader[] = [
     role: "Delivery Head",
     image: "/images/leadership/mahendran.png",
     bio: "With more than 18 years of overall IT experience in Oracle and related Technologies involving a spectrum of responsibilities, Mahendran P has hands-on project implementation experience in Agile methodology. At Cloud Vantage Solutions, he leads the Oracle Fusion HCM Core Architecture, Fast Formulas, and Fusion Integration (OIC/ICS/SOA) competence tracks.",
-    linkedin: "https://www.linkedin.com/company/cloud-vantage-solutions/",
   },
   {
     id: "ilampooranan",
@@ -99,7 +99,6 @@ export const leaders: readonly Leader[] = [
     role: "Technical Head",
     image: "/images/leadership/ilampooranan.png",
     bio: "C. S. ILAMPOORANAN, who serves as technical lead forms an integral part of the Cloud Vantage Solutions team. With over two decades of experience in Oracle Developer Suite and Oracle EBS experience, he takes charge of implementing customised solutions for our clients. His deep understanding of Oracle HCM Cloud Suite, coupled with passion for technology, enables him to provide guidance and expertise in delivering highly effective solutions.",
-    linkedin: "https://www.linkedin.com/company/cloud-vantage-solutions/",
   },
   {
     id: "srinivas",
@@ -107,7 +106,6 @@ export const leaders: readonly Leader[] = [
     role: "Sales and Marketing Specialist",
     image: "/images/leadership/srinivas.png",
     bio: "Srinivas A, our dedicated Sales and Marketing Specialist is driven by a profound passion for identifying and delivering solutions that precisely align with our clients needs and expectations. In his role, he assumes responsibility for crafting and executing our sales strategy, fostering growth and undertaking business development initiatives that drive the success of Cloud Vantage Solutions.",
-    linkedin: "https://www.linkedin.com/company/cloud-vantage-solutions/",
   },
 ] as const;
 
@@ -422,14 +420,20 @@ export const careers = {
   emailSubject: "Careers inquiry",
 } as const;
 
-/** The employee portal is independent of the site's staff SSO. */
-export function employeePortalUrl(): string {
-  const placeholder = "https://example.com/";
+/**
+ * The employee portal is independent of the site's staff SSO. Returns null when
+ * EMPLOYEE_PORTAL_URL is unset or not a plain https URL, so the "Internal Login" item is hidden
+ * instead of pointing at a placeholder.
+ * [CONTENT_PENDING: owner to supply the real Employee Portal URL (EMPLOYEE_PORTAL_URL).]
+ */
+export function employeePortalUrl(): string | null {
+  const raw = process.env.EMPLOYEE_PORTAL_URL?.trim();
+  if (!raw) return null;
   try {
-    const url = new URL(process.env.EMPLOYEE_PORTAL_URL ?? placeholder);
-    return url.protocol === "https:" && !url.username && !url.password ? url.href : placeholder;
+    const url = new URL(raw);
+    return url.protocol === "https:" && !url.username && !url.password && url.hostname !== "example.com" ? url.href : null;
   } catch {
-    return placeholder;
+    return null;
   }
 }
 
@@ -1329,7 +1333,9 @@ export const ui = {
   },
   backToTop: "Back to top",
   /** readMoreAbout: accessible name, {name} = leader name; starts with the visible "Read more". */
-  leaders: { readMore: "Read more", readMoreAbout: "Read more about {name}", viewProfile: "View Profile", viewProfileOf: "View Profile of {name}", closeProfile: "Close profile", linkedin: "View {name} on LinkedIn" },
+  leaders: { readMore: "Read more", readMoreAbout: "Read more about {name}", viewProfile: "View Profile", viewProfileOf: "View Profile of {name}", closeProfile: "Close profile", linkedin: "View {name} on LinkedIn",
+    // [CONTENT_PENDING: owner to approve] label for the company-page fallback while personal LinkedIn URLs are pending.
+    linkedinCompany: "View the Cloud Vantage Solutions company page on LinkedIn" },
   assistant: {
     launcher: "Ask Cloud Vantage",
     /** Accessible names start with the visible text (WCAG 2.5.3 label in name). */

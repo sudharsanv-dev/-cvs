@@ -1041,7 +1041,9 @@ export const ar: Translation<SiteContent> = {
       close: "إغلاق",
     },
     backToTop: "العودة إلى الأعلى",
-    leaders: { readMore: "اقرأ المزيد", readMoreAbout: "اقرأ المزيد عن {name}", viewProfile: "عرض الملف", viewProfileOf: "عرض الملف الشخصي لـ {name}", closeProfile: "إغلاق الملف التعريفي", linkedin: "عرض ملف {name} على LinkedIn" },
+    leaders: { readMore: "اقرأ المزيد", readMoreAbout: "اقرأ المزيد عن {name}", viewProfile: "عرض الملف", viewProfileOf: "عرض الملف الشخصي لـ {name}", closeProfile: "إغلاق الملف التعريفي", linkedin: "عرض ملف {name} على LinkedIn",
+      // [CONTENT_PENDING: owner to approve]
+      linkedinCompany: "عرض صفحة شركة Cloud Vantage Solutions على LinkedIn" },
     assistant: {
       launcher: "اسأل Cloud Vantage",
       launcherOpenLabel: "اسأل Cloud Vantage - المساعد الذكي",

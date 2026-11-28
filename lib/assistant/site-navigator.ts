@@ -256,7 +256,7 @@ function intentsFor(site: SiteContent, locale: Locale): Intent[] {
       keywords: [...WORDS.leadership, ...en.leaders.flatMap((l) => [l.name, l.name.split(" ")[0]])],
       build: () => ({
         reply: t.leadershipReply(list(site.leaders.map((l) => `${l.name}, ${l.role}`), locale)),
-        cards: [{ title: t.leadership, route: "/about", description: site.home.leadership.subtitle }],
+        cards: [{ title: t.leadership, route: "/about#leadership", description: site.home.leadership.subtitle }],
       }),
     },
     {
@@ -264,7 +264,7 @@ function intentsFor(site: SiteContent, locale: Locale): Intent[] {
       keywords: WORDS.offices,
       build: () => ({
         reply: t.officesReply(list(site.offices.map((o) => `${o.city}: ${o.address}`), locale)),
-        cards: [{ title: t.offices, route: "/contact", description: site.contactPage.description }],
+        cards: [{ title: t.offices, route: "/contact#contact", description: site.contactPage.description }],
       }),
     },
     {

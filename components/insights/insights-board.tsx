@@ -94,7 +94,7 @@ export function InsightsBoard({ posts, featured, topics, labels }: {
       </section>
 
       {featured && (
-        <article className="ins-feature" aria-labelledby="ins-feature-title">
+        <article id={featured.slug} className="ins-feature" aria-labelledby="ins-feature-title">
           <div className="ins-feature-art" data-tilt="scene" aria-hidden="true">
             <div className="ins-feature-stage">
               <img src={`/images/insights/${featured.image}.webp`} width="856" height="229" alt="" decoding="async" />
@@ -141,7 +141,7 @@ export function InsightsBoard({ posts, featured, topics, labels }: {
         ) : (
           <ul id="ins-latest-list" ref={track} className="ins-track" key={topic}>
             {shown.map((p, i) => (
-              <li key={p.slug} className="ins-card" data-tilt="card">
+              <li key={p.slug} id={p.slug === featured?.slug ? undefined : p.slug} className="ins-card" data-tilt="card">
                 <div className="ins-thumb" aria-hidden="true">
                   <img src={`/images/insights/${p.image}.webp`} width="190" height="103" alt="" loading={i < 3 ? "eager" : "lazy"} decoding="async" />
                 </div>

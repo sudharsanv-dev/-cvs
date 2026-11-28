@@ -5,7 +5,7 @@ import { BackToTop } from "./back-to-top";
 
 const SOCIAL_ICONS: Record<string, React.ReactNode> = {
   LinkedIn: <path d="M6.5 9.5v8M6.5 6.5v.01M10.5 17.5v-4.5a2.5 2.5 0 0 1 5 0v4.5M10.5 9.5v8" />,
-  X: <path d="m5 5 14 14M19 5 5 19" />,
+  X: <><path d="M4 4l11.733 16h4.267l-11.733 -16z" /><path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772" /></>,
   Facebook: <path d="M14.5 8H13a1.5 1.5 0 0 0-1.5 1.5V19M9.5 12.5h5" />,
   Instagram: <><rect x="6" y="6" width="12" height="12" rx="3.5" /><circle cx="12" cy="12" r="2.8" /><path d="M15.6 8.4h.01" /></>,
   YouTube: <><rect x="4.5" y="7" width="15" height="10" rx="3" /><path d="m10.5 9.8 3.6 2.2-3.6 2.2Z" /></>,
