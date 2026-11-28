@@ -864,12 +864,6 @@ export const ar: Translation<SiteContent> = {
   },
 
   motion: {
-    heroVideo: {
-      controls: {
-        pause: "إيقاف فيديو الخلفية مؤقتًا",
-        play: "تشغيل فيديو الخلفية",
-      },
-    },
     pinnedStack: {
       progressLabel: "مستوى التقدم في ركائز «لماذا Cloud Vantage»",
     },

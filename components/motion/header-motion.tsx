@@ -34,10 +34,18 @@ export function HeaderMotion({ children }: { children: ReactNode }) {
       if (!frame) frame = requestAnimationFrame(update);
     };
 
+    // Keyboard users get the header back as soon as they press Tab: while hidden it is
+    // visibility:hidden, so its links are not focusable or clickable off-screen.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Tab") setHidden(false);
+    };
+
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("keydown", onKey);
       cancelAnimationFrame(frame);
     };
   }, [reduced]);
@@ -45,8 +53,8 @@ export function HeaderMotion({ children }: { children: ReactNode }) {
   return (
     <div
       ref={ref}
-      className={`border-b transition-[transform,background-color,border-color,backdrop-filter] duration-300 ease-out ${
-        hidden ? "-translate-y-full" : "translate-y-0"
+      className={`border-b transition-[transform,visibility,background-color,border-color,backdrop-filter] duration-300 ease-out ${
+        hidden ? "invisible -translate-y-full" : "visible translate-y-0"
       } ${
         scrolled
           ? "border-[rgb(86_170_255/0.22)] bg-[#081321]/85 shadow-[0_12px_36px_-18px_rgba(0,0,0,0.85)] backdrop-blur-xl"

@@ -12,7 +12,7 @@ export function GlobalDelivery({ data }: { data: GlobalDeliveryData }) {
   return (
     <section aria-labelledby="global-delivery-title" className="home-delivery">
       <div className="home-delivery-layout">
-        <div className="delivery-art">
+        <div className="delivery-art" data-tilt="scene">
           <img src="/images/homepage/globe.webp" width="503" height="258" loading="lazy" alt="" />
         </div>
         <div>

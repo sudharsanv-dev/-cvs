@@ -77,7 +77,7 @@ export function JourneyInteractive({ eyebrow, title, intro, recordLabel, prevLab
           </div>
         </div>
 
-        <div dir="ltr" className="lifecycle-art">
+        <div dir="ltr" className="lifecycle-art" data-tilt="scene">
           <img src="/images/homepage/lifecycle.webp" width="586" height="326" alt="" loading="lazy" />
           {stages.map((stage, index) => (
             <button key={stage.id} type="button" data-stage={stage.id} dir="auto"

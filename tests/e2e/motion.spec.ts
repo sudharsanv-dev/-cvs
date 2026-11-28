@@ -28,7 +28,7 @@ test.describe("Motion (Phase 1 foundation)", () => {
     await expect(pinSpacers).toHaveCount(0);
 
     // Section headings are fully visible without requiring scroll
-    const headings = ["#hero-title", "#journey-title", "#home-insights", "#home-contact"];
+    const headings = ["#hero-title", "#journey-title", "#global-delivery-title", "#home-contact"];
 
     for (const sel of headings) {
       const heading = page.locator(sel);

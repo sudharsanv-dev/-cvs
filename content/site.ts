@@ -1047,20 +1047,6 @@ export const legalPages = {
  * (owner-approved plan, 2026-11-21).
  */
 export const motion = {
-  heroVideo: {
-    // D-M4: set to false until video assets are provided in public/media/hero/
-    enabled: false,
-    poster: "/images/architecture.webp",
-    sources: {
-      desktopWebm: "/media/hero/hero-1080.webm",
-      desktopMp4: "/media/hero/hero-1080.mp4",
-      mobileMp4: "/media/hero/hero-mobile.mp4",
-    },
-    controls: {
-      pause: "Pause background video",
-      play: "Play background video",
-    },
-  },
   pinnedStack: {
     progressLabel: "Why Cloud Vantage pillars progress",
   },

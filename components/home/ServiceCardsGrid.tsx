@@ -56,7 +56,7 @@ export function ServiceCardsGrid({ data }: { data: CardsData }) {
       <h2 id="service-cards-heading" className="sr-only">{data.sectionTitle}</h2>
       <div className="home-service-grid">
         {data.cards.map(card => (
-          <Link key={card.slug} href={`/services/${card.slug}`} className="home-service sig-glass-card">
+          <Link key={card.slug} href={`/services/${card.slug}`} className="home-service sig-glass-card" data-tilt="card">
             <img className="service-art" src={`/images/homepage/${artwork[card.miniature]}.webp`} alt="" />
             <span className="service-symbol"><CardIcon name={card.icon} /></span>
             <h3>{card.title}</h3>

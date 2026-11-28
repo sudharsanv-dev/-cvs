@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { siteFor } from "../../content";
-import { hasDetailPage } from "../../content/site";
 import { LOCALE_COOKIE } from "../../lib/i18n";
 
 /**
- * Service interest hand-off (service page → contact form) and homepage insight links.
+ * Service interest hand-off (service page → contact form).
+ * (The homepage insight list was removed in the approved Signature Blue design.)
  * The inquiry API is mocked here; the real API is exercised in api/ tests and tests/staff.
  */
 
@@ -79,37 +79,6 @@ test("the Arabic contact form shows the pre-selected service in Arabic", async (
   const arPayroll = ar.collections.services.entries.find((s) => s.slug === "payroll")!;
   await expect(interest.locator("option:checked")).toHaveText(arPayroll.shortTitle ?? arPayroll.title);
 });
-
-for (const [lang, site] of [["en", en], ["ar", ar]] as const) {
-  test(`homepage "Read insight" buttons open their own article (${lang})`, async ({ page, context, baseURL }) => {
-    if (lang === "ar") await context.addCookies([{ name: LOCALE_COOKIE, value: "ar", url: baseURL ?? "http://localhost:3100" }]);
-    await page.goto("/");
-    const posts = site.home.insights.posts;
-    const section = page.locator("#insights");
-    const byTitle = (title: string) => new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-    for (const post of posts) {
-      const article = site.collections.insights.entries.find((e) => e.slug === post.slug);
-      expect(article, `post ${post.slug} is a real article`).toBeTruthy();
-      // The article page when it has text; otherwise that article's own entry on /insights.
-      const prefix = lang === "ar" ? "/ar" : ""; // Arabic pages link to Arabic URLs
-      const expected = prefix + (hasDetailPage(article!) ? `/insights/${post.slug}` : `/insights#${post.slug}`);
-      await expect(section.getByRole("link", { name: byTitle(post.title) })).toHaveAttribute("href", expected);
-      expect((await page.request.get(expected.split("#")[0])).status()).toBe(200);
-    }
-    // Following one lands on that specific article.
-    const target = posts[1];
-    const article = site.collections.insights.entries.find((e) => e.slug === target.slug)!;
-    await section.getByRole("link", { name: byTitle(target.title) }).click();
-    await page.waitForURL(new RegExp(`/insights(/|#)${target.slug}$`));
-    if (hasDetailPage(article)) {
-      await expect(page.locator("h1")).toHaveText(article.title);
-    } else {
-      const entry = page.locator(`[id="${target.slug}"]`);
-      await expect(entry).toBeInViewport();
-      await expect(entry).toContainText(article.title);
-    }
-  });
-}
 
 test("the API's allowed services match the website's service pages", () => {
   const properties = readFileSync("api/src/main/resources/application.properties", "utf8");

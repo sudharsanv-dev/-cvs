@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import { gsap, ScrollTrigger } from "./gsap";
 import { useMotionPreferences } from "./motion-preferences";
 import { dur } from "./motion-tokens";
 
@@ -24,27 +23,27 @@ export function CountUp({ value, className = "" }: CountUpProps) {
     if (reduced || !spanRef.current || !containerRef.current) return;
 
     const targetEl = spanRef.current;
-    const obj = { val: 0 };
+    let frame = 0;
+    // Start as soon as any part is visible: a partly visible "0+" must never sit still.
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      const start = performance.now();
+      const total = dur.count * 1000;
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - start) / total);
+        const eased = 1 - (1 - t) * (1 - t); // power2.out
+        targetEl.textContent = Math.round(targetNumber * eased).toString();
+        if (t < 1) frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
+    });
+    io.observe(containerRef.current);
 
-    const ctx = gsap.context(() => {
-      ScrollTrigger.create({
-        trigger: containerRef.current,
-        start: "top bottom", // as soon as any part is visible: a partly visible "0+" must never sit still
-        once: true,
-        onEnter: () => {
-          gsap.to(obj, {
-            val: targetNumber,
-            duration: dur.count,
-            ease: "power2.out",
-            onUpdate: () => {
-              targetEl.textContent = Math.round(obj.val).toString();
-            },
-          });
-        },
-      });
-    }, containerRef);
-
-    return () => ctx.revert();
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(frame);
+    };
   }, [reduced, targetNumber]);
 
   return (

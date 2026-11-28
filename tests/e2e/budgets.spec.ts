@@ -40,10 +40,9 @@ for (const path of ROUTES) {
     });
     console.log(`${path}: JS ${(sizes.js / KB).toFixed(1)} KB | fonts ${(sizes.font / KB).toFixed(1)} KB | largest image ${(sizes.maxImage / KB).toFixed(1)} KB`);
 
-    // Hard cap: 170 KB default per route. "/" was 240 KB (D-M3, owner, 2026-11-20); raised to 500 KB by the
-    // owner on 2026-11-27 to keep the 3D hero loading with the page (three.js + @react-three/fiber ≈ 240 KB
-    // gzip on their own). Measured 491.6 KB then; the cap stays tight so any further growth fails the test.
-    const maxJsKb = path === "/" ? 500 : 170;
+    // Hard cap: 170 KB default per route. "/" had a 500 KB cap for the three.js hero (owner, 2026-11-27);
+    // the Signature Blue homepage replaced it with image art + CSS motion (2026-11-28), so "/" is back on the default.
+    const maxJsKb = 170;
     expect(sizes.js, `first-load JS (compressed) hard cap for ${path}`).toBeLessThanOrEqual(maxJsKb * KB);
     if (sizes.js > 130 * KB) {
       info.annotations.push({ type: "warning", description: `JS ${(sizes.js / KB).toFixed(1)} KB exceeds the 130 KB target` });
