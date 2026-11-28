@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { Fragment, ViewTransition } from "react";
 import type { ReactNode } from "react";
 
@@ -14,7 +13,6 @@ export function PageIntro({
   lead,
   children,
   morphName,
-  photo,
 }: {
   eyebrow?: string;
   title: string;
@@ -26,23 +24,7 @@ export function PageIntro({
    * play inside the morph (the new snapshot is live) and break the continuity.
    */
   morphName?: string;
-  photo?: string;
 }) {
-  if (photo) {
-    return (
-      <section aria-labelledby="page-title" className="inner-hero">
-        <div className="inner-hero-art" aria-hidden="true">
-          <Image src={photo} alt="" fill preload sizes="(min-width: 768px) 65vw, 100vw" className="object-cover" />
-        </div>
-        <div className="site-container inner-hero-body">
-          {eyebrow && <p className="inner-kicker">{eyebrow}</p>}
-          <h1 id="page-title" className="inner-title">{title}</h1>
-          {lead && <p className="inner-lead">{lead}</p>}
-          {children && <div className="inner-hero-extra">{children}</div>}
-        </div>
-      </section>
-    );
-  }
   const titleWords = title.split(" ");
 
   return (

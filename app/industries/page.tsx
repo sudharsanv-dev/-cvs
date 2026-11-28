@@ -29,7 +29,6 @@ export default async function IndustriesPage() {
       <CollectionIndex
         basePath="industries"
         collection={collections.industries}
-        hideIntro={true}
       />
     </>
   );

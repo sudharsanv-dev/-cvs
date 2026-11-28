@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "@/components/localized-link";
 import { HeaderMotion } from "@/components/motion/header-motion";
 import { getLocale, getSite } from "@/lib/i18n-server";
-import { caseStudiesNav, employeePortalUrl, hasDetailPage } from "@/content/site";
+import { employeePortalUrl, hasDetailPage } from "@/content/site";
 import { LanguageToggle } from "./language-toggle";
 import { LiveClock } from "./live-clock";
 import { MobileMenu } from "./mobile-menu";
@@ -48,12 +48,6 @@ export async function SiteHeader() {
       href: item.href,
       category: "pages" as const,
     })),
-    {
-      title: caseStudiesNav.label,
-      description: collections["case-studies"].description,
-      href: caseStudiesNav.href,
-      category: "pages" as const,
-    },
     {
       title: contactCta.label,
       description: home.contact.text,

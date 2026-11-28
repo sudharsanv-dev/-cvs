@@ -13,7 +13,6 @@ const english = {
   brand: en.brand,
   offices: en.offices,
   primaryNav: en.primaryNav,
-  caseStudiesNav: en.caseStudiesNav,
   contactCta: en.contactCta,
   legalNav: en.legalNav,
   leaders: en.leaders,
@@ -29,7 +28,6 @@ const english = {
   contactPage: en.contactPage,
   legalLabels: en.legalLabels,
   legalPages: en.legalPages,
-  motion: en.motion,
   ui: en.ui,
 };
 export type SiteContent = typeof english;

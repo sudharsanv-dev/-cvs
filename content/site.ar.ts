@@ -12,7 +12,6 @@ import { insightArticlesAr } from "./insight-articles";
 const ltr = (value: string) => `⁦${value}⁩`;
 
 /** Shared strings (same English source in site.ts). */
-const contactTitle = "ناقش معنا مبادرتك في Oracle Fusion HCM";
 const contactText = "أخبرنا عن النظام الذي تعمل عليه والتغيير الذي تفكر فيه.";
 const contactCtaText = "ناقش مشروع HCM الخاص بك";
 const leadershipTitle = "قيادتنا";
@@ -55,7 +54,6 @@ export const ar: Translation<SiteContent> = {
     partnerLabel: "شريك Oracle",
     positioning:
       "استشارات Oracle Fusion HCM وتطبيقه وتقديم خدماته السحابية على مستوى عالمي لفرق الموارد البشرية في المؤسسات.",
-    commitment: "نلتزم بتقديم خدمة استثنائية لعملائنا، مع توفير أفضل تدريب لموظفينا.",
   },
 
   offices: [
@@ -80,7 +78,6 @@ export const ar: Translation<SiteContent> = {
     { label: "من نحن" },
   ],
 
-  caseStudiesNav: { label: "دراسات الحالة" },
 
   contactCta: { label: "تواصل معنا" },
 
@@ -114,7 +111,6 @@ export const ar: Translation<SiteContent> = {
       lead: "استراتيجية وتطبيق وخدمات مُدارة لتحديث قواك العاملة والارتقاء بتجربة الموظفين وتحقيق قيمة أعمال ملموسة.",
       primaryCta: { label: "استكشف خبراتنا" },
       secondaryCta: { label: "تحدث إلى خبير" },
-      stageLabel: "Cloud Vantage Solutions",
     },
     serviceCards: {
       sectionTitle: "حلول Oracle Fusion HCM",
@@ -175,14 +171,7 @@ export const ar: Translation<SiteContent> = {
       lead: "أخبرنا بأهدافك، وسيساعدك خبراء Oracle Fusion HCM لدينا على اختيار النهج الأنسب لمؤسستك.",
       formTitle: "استكشاف المشروع",
     },
-    stats: [
-      { label: "سنوات من العمل" },
-      { label: "عمليات تطبيق ناجحة" },
-      { label: "دول نخدمها" },
-      { label: "حلول سحابية" },
-    ],
     expertise: {
-      previewLabel: "مثال توضيحي للوحة المعلومات",
       title: "خبراتنا في Oracle Cloud",
       intro: "حلول Fusion متكاملة مصممة خصيصًا للارتقاء ببنية مؤسستك.",
       cta: "اعرف المزيد",
@@ -223,36 +212,6 @@ export const ar: Translation<SiteContent> = {
           items: [undefined, "HCM Extracts الواردة والصادرة", "تكاملات REST/SOAP API", "تحليلات OTBI وBI Publisher"],
         },
       ],
-    },
-    why: {
-      title: "لماذا Cloud Vantage Solutions؟",
-      intro: "نحقق قيمة أعمال ملموسة بفضل خبرة تقنية عميقة وانتشار عالمي مدروس.",
-      pillars: [
-        {
-          label: "ميزة Vantage",
-          title: "أكثر من 20 عامًا من الإتقان في Oracle Cloud",
-          text: "أسّسها خبراء متمرسون في القطاع يتمتعون بخبرة عملية واسعة؛ فنحن لا نكتفي بتطبيق البرمجيات، بل نصمم حلولًا قابلة للتوسع تتوافق بدقة مع أهداف أعمالك في قطاعات العقارات والرعاية الصحية والخدمات اللوجستية.",
-          points: ["تخصيصات حسب القطاع", "منهجية تطبيق سريعة", "خدمات مُدارة بعد التشغيل الفعلي"],
-        },
-        {
-          label: "نموذج التقديم العالمي",
-          title: "استراتيجية محلية ودقة في التنفيذ الخارجي",
-          text: "يقع مقرنا الرئيسي في مادوراي، ولدينا مراكز تقديم خارجية متطورة في تشيناي ومادوراي في الهند. ويضمن هذا النموذج الهجين تصميمًا معماريًا بمستوى المؤسسات، إلى جانب تنفيذ ودعم تقني على مدار الساعة بتكلفة فعالة للغاية.",
-          points: ["المقر الاستراتيجي في مادوراي", "مراكز التقديم في تشيناي ومادوراي", "دعم تقني 24/7 طوال دورة الحياة"],
-        },
-        {
-          label: "خبرة متعددة القطاعات",
-          title: "مصممون للبيئات المعقدة",
-          text: "نتخصص في تطبيق وحدات Oracle Fusion في القطاعات ذات متطلبات الامتثال الصارمة والقوى العاملة الضخمة وسلاسل الإمداد المعقدة. وسواء كان نشاطك في حفر آبار النفط والغاز أو في صيدليات التجزئة، فنحن نعرف كيف نهيئ السحابة لتناسب واقعك.",
-          points: ["العقارات والاستثمار", "النفط والغاز والسيارات", "الصيدلة والرعاية الصحية"],
-        },
-      ],
-    },
-    insights: {
-      title: "أحدث الرؤى",
-      intro: "رؤى الخبراء حول Oracle Cloud والتحول الرقمي واستراتيجيات المؤسسات.",
-      cta: "اقرأ المقال",
-      posts: insightPosts,
     },
     industries: {
       title: "تمكين القطاعات حول العالم",
@@ -315,30 +274,13 @@ export const ar: Translation<SiteContent> = {
       subtitle: leadershipSubtitle,
       cta: "من نحن",
     },
-    delivery: {
-      eyebrow: "مثال توضيحي لعملية الإطلاق",
-      title: "التنفيذ على أرض الواقع",
-      intro: rolloutScenario,
-    },
-    transfer: {
-      label: "مثال توضيحي",
-      title: "نقل موظف واحد، خطوة بخطوة",
-      steps: [
-        { title: "طلب النقل", text: "يسجّل المدير التعيين الجديد وتاريخ سريانه." },
-        { title: "اعتماد التعيين", text: "تراجع الموارد البشرية التغيير، ويؤكده المعتمِد المختص." },
-        { title: "التحقق من الأثر على الرواتب", text: "يؤكد فريق الرواتب أثر النقل على الأجر قبل سريانه." },
-      ],
-    },
     contact: {
-      eyebrow: "استفسار",
-      title: contactTitle,
       text: contactText,
       cta: contactCtaText,
     },
   },
 
   about: {
-    title: "عن Cloud Vantage",
     lead: "نصمم مستقبل المؤسسات انطلاقًا من تشيناي ومادوراي.",
     description:
       "Cloud Vantage Solutions: استشارات Oracle Fusion HCM Cloud، نصمم مستقبل المؤسسات انطلاقًا من تشيناي ومادوراي.",
@@ -351,11 +293,6 @@ export const ar: Translation<SiteContent> = {
         "في Cloud Vantage، نفخر بالتزامنا برضا العملاء؛ إذ يتعاون فريقنا من الخبراء بشكل وثيق مع العملاء لتزويدهم بميزات وحلول مخصصة تتوافق مع أهداف أعمالهم الفريدة. ونؤمن بالشفافية والتواصل المفتوح، فنبني الثقة وشراكات طويلة الأمد مع عملائنا.",
         "أطلق العنان لإمكانات الابتكار، واكتشف التحول معنا.",
       ],
-    },
-    mission: {
-      label: "رسالتنا",
-      quote: "نساعد في إدارة أهم أصول أي شركة — موظفيها.",
-      text: "من خلال تطبيق حلول Oracle Fusion HCM مصممة خصيصًا، نمكّن القوى العاملة ونبسّط واقع رأس المال البشري المعقد.",
     },
     drivingForce: {
       title: "ما يحفزنا",
@@ -378,10 +315,6 @@ export const ar: Translation<SiteContent> = {
         { title: "التميّز", text: "تقديم جودة تقنية لا تُضاهى." },
         { title: "التركيز على العميل", text: "نجاحك هو هدفنا الأسمى." },
       ],
-    },
-    leadership: {
-      title: leadershipTitle,
-      subtitle: leadershipSubtitle,
     },
     faq: {
       title: "الأسئلة الشائعة",
@@ -415,13 +348,7 @@ export const ar: Translation<SiteContent> = {
   },
 
   careers: {
-    title: "انضم إلى فريقنا",
     description: "شاركنا في بناء مستقبل حلول Oracle Fusion HCM للمؤسسات.",
-    heading: "لماذا Cloud Vantage Solutions؟",
-    body: [
-      "نبحث دائمًا عن مستشارين وظيفيين (Functional) شغوفين في Oracle Fusion HCM، ومطورين تقنيين، ومتخصصين في Redwood UI للانضمام إلى فرق التقديم العالمية لدينا في تشيناي ومادوراي.",
-    ],
-    openingsTitle: "الوظائف الشاغرة",
     applyCta: "قدّم الآن",
     apply: {
       title: "التقديم على هذه الوظيفة",
@@ -473,15 +400,12 @@ export const ar: Translation<SiteContent> = {
         type: "دوام كامل",
       },
     ],
-    locationsTitle: "مواقع عملنا",
-    emailCta: "استفسر عن الوظائف",
     emailSubject: "استفسار عن الوظائف",
   },
 
   collections: {
     services: {
       title: "تصميم دقيق للبنية السحابية",
-      eyebrow: "خبرة Oracle للمؤسسات",
       description: "حلول مؤسسية شاملة مصممة حصريًا لـ Oracle Fusion HCM Cloud.",
       entries: [
         {
@@ -709,7 +633,6 @@ export const ar: Translation<SiteContent> = {
   },
 
   collectionLabels: {
-    outputLabel: "المخرجات",
     exploreAction: "استكشف",
     allServices: "جميع الخدمات",
     allIndustries: "جميع القطاعات",
@@ -720,7 +643,6 @@ export const ar: Translation<SiteContent> = {
     otherCaseStudiesTitle: "دراسات حالة أخرى",
     otherInsightsTitle: "رؤى أخرى",
     capabilitiesTitle: "القدرات الرئيسية",
-    jumpToLabel: "انتقل إلى",
     consultCta: "استشر خبراءنا",
     illustrativeBadge: "توضيحي",
     illustrativeNote,
@@ -896,14 +818,8 @@ export const ar: Translation<SiteContent> = {
   contactPage: {
     title: "تواصل معنا",
     description: "لنناقش كيف يمكن لخبرتنا في Oracle Fusion HCM أن تُحدث تحولًا في مؤسستك.",
-    eyebrow: "شريك Oracle",
-    heading: contactTitle,
     directContact: {
-      title: "التواصل المباشر",
-      subtitle: "راسلنا عبر البريد الإلكتروني أو اتصل بنا مباشرة.",
       emailLabel: "البريد الإلكتروني",
-      phoneLabel: "الهاتف",
-      officesTitle: "مراكز التقديم والتطوير",
     },
     // Labels only: the submitted `value` stays English so the inquiry backend receives a stable type.
     inquiryTypes: [{ label: "تنفيذ نظام جديد" }, { label: "تحسين نظام قائم" }, { label: "الدعم والصيانة" }, { label: "أمر آخر" }],
@@ -966,8 +882,6 @@ export const ar: Translation<SiteContent> = {
         message: "شكرًا لك. سنرد على عنوان البريد الإلكتروني الذي قدمته.",
         referenceLabel: "الرقم المرجعي",
         referenceNote: "احتفظ بهذا الرقم المرجعي لأي متابعة تتعلق بمشروعك.",
-        testModeLabel: "تنبيه:",
-        testModeNote: "وضع الاختبار: لم يتم إرسال هذا الاستفسار.",
         resetButton: "إرسال استفسار آخر",
       },
       retry: {
@@ -1053,18 +967,9 @@ export const ar: Translation<SiteContent> = {
     },
   },
 
-  motion: {
-    pinnedStack: {
-      progressLabel: "مستوى التقدم في ركائز «لماذا Cloud Vantage»",
-    },
-    receipt: {
-      successIcon: "تم استلام الاستفسار بنجاح",
-    },
-  },
 
   ui: {
     skipToContent: "تخطَّ إلى المحتوى",
-    homeLinkLabel: "الصفحة الرئيسية لـ Cloud Vantage Solutions",
     nav: {
       primaryLabel: "التنقل الرئيسي",
       mobileLabel: "قائمة الجوال",
@@ -1097,8 +1002,6 @@ export const ar: Translation<SiteContent> = {
     },
     footer: {
       socialLabel: "تواصل معنا عبر وسائل التواصل الاجتماعي",
-      officesTitle: "مكاتبنا",
-      exploreTitle: "استكشف",
       rights: "جميع الحقوق محفوظة.",
       blurb: "شريك Oracle يساعد المؤسسات على تحديث الموارد البشرية مع Oracle Fusion HCM Cloud.",
       quickLinksTitle: "روابط سريعة",
@@ -1114,7 +1017,6 @@ export const ar: Translation<SiteContent> = {
       home: "العودة إلى الصفحة الرئيسية",
       contact: "تواصل معنا",
     },
-    contactOptionsLabel: "خيارات التواصل",
     contactRetry: {
       email: "راسلونا على",
       or: "أو",

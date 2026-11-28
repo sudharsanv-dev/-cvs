@@ -12,10 +12,10 @@ const SOCIAL_ICONS: Record<string, React.ReactNode> = {
 };
 
 export async function SiteFooter() {
-  const { brand, caseStudiesNav, contactCta, legalNav, primaryNav, ui } = await getSite();
+  const { brand, contactCta, legalNav, primaryNav, ui } = await getSite();
   const f = ui.footer;
   const byHref = (href: string) => primaryNav.find((n) => n.href === href);
-  const quick = ["/services", "/industries", "/case-studies", "/insights"].map((h) => byHref(h) ?? (h === "/case-studies" ? caseStudiesNav : undefined)).filter(Boolean) as { label: string; href: string }[];
+  const quick = ["/services", "/industries", "/case-studies", "/insights"].map(byHref).filter(Boolean) as { label: string; href: string }[];
   const company = [byHref("/about"), byHref("/careers"), contactCta].filter(Boolean) as { label: string; href: string }[];
   const resources = [{ label: f.articles, href: "/insights" }, { label: f.clientStories, href: "/case-studies" }];
   const col = (title: string, items: { label: string; href: string }[]) => (

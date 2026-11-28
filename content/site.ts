@@ -8,12 +8,9 @@ import { insightArticles } from "./insight-articles";
 
 export const brand = {
   name: "Cloud Vantage Solutions",
-  shortName: "Cloud Vantage",
   partnerLabel: "Oracle Partner",
   positioning:
     "Global Oracle Fusion HCM consulting, implementation and cloud delivery for enterprise HR teams.",
-  commitment:
-    "We are committed to providing our customers with exceptional service while offering our employees the best training.",
   email: "info@cloudvantagesolutions.com",
   phone: "+91 99400 98685",
   phoneHref: "tel:+919940098685",
@@ -61,9 +58,6 @@ export const primaryNav: NavItem[] = [
   { label: "Careers", href: "/careers" },
   { label: "About", href: "/about" },
 ];
-
-/** Case studies moved out of main nav per approved design; linked from Footer and Insights page. */
-export const caseStudiesNav: NavItem = { label: "Case studies", href: "/case-studies" };
 
 export const contactCta: NavItem = { label: "Contact Us", href: "/contact" };
 
@@ -127,9 +121,7 @@ export const leaders: readonly Leader[] = [
  * the source capitalisation. The stats are the owner's published claims.
  * [CONTENT_PENDING: owner to confirm the stat values and "20+ years" before launch.]
  *
- * `delivery`, `transfer` and the case-study teaser are no longer rendered on Home
- * (not on the onrender site) but are kept for the planned motion work. `contact`
- * reuses the approved Contact page description and is still the closing CTA.
+ * `contact` reuses the approved Contact page description and is still the closing CTA.
  */
 export const home = {
   hero: {
@@ -140,7 +132,6 @@ export const home = {
     lead: "Strategy, implementation and managed services to modernize your workforce, enhance employee experience and drive measurable business value.",
     primaryCta: { label: "Explore Our Expertise", href: "/services" },
     secondaryCta: { label: "Talk to an Expert", href: "/contact" },
-    stageLabel: "Cloud Vantage Solutions",
   },
   serviceCards: {
     sectionTitle: "Oracle Fusion HCM Solutions",
@@ -175,7 +166,7 @@ export const home = {
       },
     ],
   },
-  /* Same figures as home.stats (owner's published claims; see the CONTENT_PENDING note there). */
+  /* Owner's published claims (see the CONTENT_PENDING note above `home`). Also shown on /case-studies and /about. */
   trustStrip: {
     title: "Trusted Oracle Fusion HCM Partner for Global Enterprises",
     stats: [
@@ -196,7 +187,7 @@ export const home = {
       { icon: "globe", label: "Clients across the Middle East & USA" },
     ],
   },
-  /** Global delivery band. Points reuse home.why / about copy (Chennai & Madurai centres, Middle East & USA clients). */
+  /** Global delivery band. Points reuse the about copy (Chennai & Madurai centres, Middle East & USA clients). */
   globalDelivery: {
     eyebrow: "Global delivery, local impact",
     titleWhite: "Global Workforce /",
@@ -216,14 +207,7 @@ export const home = {
     lead: "Tell us about your goals. Our Oracle Fusion HCM experts will help you explore the right approach for your organization.",
     formTitle: "Project Discovery",
   },
-  stats: [
-    { value: "20+", label: "Years in operation" },
-    { value: "30+", label: "Successful implementations" },
-    { value: "10+", label: "Countries served" },
-    { value: "5+", label: "Cloud offerings" },
-  ],
   expertise: {
-      previewLabel: "Illustrative dashboard",
     title: "Our Oracle Cloud expertise",
     intro: "Comprehensive fusion solutions tailored to elevate your enterprise architecture.",
     cta: "Learn more",
@@ -263,61 +247,6 @@ export const home = {
         title: "HDL & BI Reporting",
         text: "High-volume data migration with HDL/HSDL, scheduled HCM Extracts, REST APIs, and deep OTBI/BI Publisher reporting.",
         items: ["HCM Data Loader (HDL)", "HCM Inbound/Outbound Extracts", "REST/SOAP API Integrations", "OTBI & BI Publisher Analytics"],
-      },
-    ],
-  },
-  why: {
-    title: "Why Cloud Vantage Solutions?",
-    intro: "Delivering measurable business value through deep technical expertise and strategic global deployment.",
-    pillars: [
-      {
-        label: "The Vantage Advantage",
-        title: "20+ Years of Oracle Cloud Mastery",
-        text: "Founded by industry veterans with extensive real-world experience, we don't just implement software; we architect scalable solutions that map precisely to your business objectives across real estate, healthcare, and logistics sectors.",
-        points: ["Industry-Specific Customizations", "Rapid Implementation Methodology", "Post-Go-Live Managed Services"],
-      },
-      {
-        label: "Global Delivery Model",
-        title: "Onshore Strategy, Offshore Precision",
-        text: "Headquartered in Madurai with state-of-the-art offshore delivery centers in Chennai and Madurai, India. This hybrid model guarantees enterprise-grade architectural design coupled with highly cost-effective, round-the-clock technical execution and support.",
-        points: ["Madurai Strategic HQ", "Chennai & Madurai Delivery Centers", "24/7 Technical Support Lifecycle"],
-      },
-      {
-        label: "Cross-Sector Expertise",
-        title: "Built for Complex Environments",
-        text: "We specialize in deploying Oracle Fusion modules in industries with rigid compliance, massive workforces, and intricate supply chains. Whether it is oil & gas drilling or retail pharmacy, we know how to configure the cloud for your reality.",
-        points: ["Real Estate & Investment", "Oil, Gas & Automotive", "Pharmacy & Healthcare"],
-      },
-    ],
-  },
-  insights: {
-    title: "Latest insights",
-    intro: "Expert perspectives on Oracle Cloud, digital transformation, and enterprise strategy.",
-    cta: "Read insight",
-    posts: [
-      {
-        date: "2026-10-12",
-        dateLabel: "October 12, 2026",
-        /** Article slug in collections.insights (the card links to /insights/[slug]). */
-        slug: "maximizing-roi-with-oracle-fusion-hcm",
-        title: "Maximizing ROI with Oracle Fusion HCM",
-        text: "Discover proven strategies to optimize your human capital management deployment for long-term scalability and user adoption.",
-      },
-      {
-        date: "2026-09-28",
-        dateLabel: "September 28, 2026",
-        /** Article slug in collections.insights (the card links to /insights/[slug]). */
-        slug: "migrating-legacy-hrms-to-oracle-fusion-hcm",
-        title: "Migrating Legacy HRMS to Oracle Fusion HCM",
-        text: "A comprehensive roadmap for enterprises transitioning from on-premise PeopleSoft / EBS HRMS systems to modern Oracle Cloud HCM.",
-      },
-      {
-        date: "2026-09-15",
-        dateLabel: "September 15, 2026",
-        /** Article slug in collections.insights (the card links to /insights/[slug]). */
-        slug: "modernizing-employee-journeys-with-redwood-ui",
-        title: "Modernizing Employee Journeys with Redwood UI",
-        text: "How Oracle Redwood UI and Visual Builder Studio enable streamlined employee self-service and personalized workforce experiences.",
       },
     ],
   },
@@ -370,24 +299,7 @@ export const home = {
     subtitle: "The architects behind our global Oracle Fusion HCM delivery model.",
     cta: "About us",
   },
-  delivery: {
-    eyebrow: "Illustrative rollout",
-    title: "Delivery in practice",
-    intro:
-      "A project team maps local approval requirements before loading worker assignments. A pilot group rehearses transfers and checks who can see each record.",
-  },
-  transfer: {
-    label: "Illustrative example",
-    title: "One worker transfer, step by step",
-    steps: [
-      { title: "Request transfer", text: "The manager records the new assignment and its effective date." },
-      { title: "Approve assignment", text: "HR reviews the change and the right approver confirms it." },
-      { title: "Check payroll impact", text: "Payroll confirms how the transfer affects pay before it takes effect." },
-    ],
-  },
   contact: {
-    eyebrow: "Inquiry",
-    title: "Discuss your Oracle Fusion HCM initiative",
     text: "Tell us about the system you’re working on and the change you have in mind.",
     cta: "Discuss your HCM project",
   },
@@ -401,7 +313,6 @@ export const home = {
  * genuine and has the clients' permission; plan rule: never publish unverified testimonials.]
  */
 export const about = {
-  title: "About Cloud Vantage",
   lead: "Architecting enterprise futures across Chennai and Madurai.",
   description: `${brand.name}: Oracle Fusion HCM Cloud consulting, architecting enterprise futures across Chennai and Madurai.`,
   story: {
@@ -413,11 +324,6 @@ export const about = {
       "At Cloud Vantage, we pride ourselves on our commitment to customer satisfaction. Our expert team collaborates closely with the clients to empower them with customised features and solutions that align with their unique business goals. We value transparency and open communication, building trust and long-term partnerships with our clients.",
       "Unlock the potential of innovation and discover the transformation with us.",
     ],
-  },
-  mission: {
-    label: "Our mission",
-    quote: "We help manage the most important asset of any company — its people.",
-    text: "By deploying tailored Oracle Fusion HCM solutions, we empower workforces and streamline complex human capital realities.",
   },
   drivingForce: {
     title: "Our driving force",
@@ -440,10 +346,6 @@ export const about = {
       { title: "Excellence", text: "Delivering unsurpassed technical quality." },
       { title: "Client-Centricity", text: "Your success is our ultimate goal." },
     ],
-  },
-  leadership: {
-    title: "Our leadership",
-    subtitle: "The architects behind our global Oracle Fusion HCM delivery model.",
   },
   /** About-page FAQ (also published as FAQPage structured data). Facts only from this file. */
   faq: {
@@ -479,13 +381,7 @@ export const about = {
 
 /** Careers page copy: from https://cloudvan-ui.onrender.com/careers (owner instruction, 2026-11-20). */
 export const careers = {
-  title: "Join our team",
   description: "Build the future of Oracle Fusion HCM enterprise solutions with us.",
-  heading: "Why Cloud Vantage Solutions?",
-  body: [
-    "We are always looking for passionate Oracle Fusion HCM functional consultants, technical developers, and Redwood UI specialists to join our global delivery teams in Chennai and Madurai.",
-  ],
-  openingsTitle: "Open positions",
   // "Apply now" opens the on-site application form (POST /api/v1/careers/apply, CV attached),
   // with opening slugs matching the API's careers.jobs.<slug>.
   applyCta: "Apply now",
@@ -496,7 +392,6 @@ export const careers = {
     email: "Email",
     phone: "Phone (optional)",
     linkedin: "LinkedIn profile (optional)",
-    linkedinHint: "https://www.linkedin.com/in/…",
     notes: "Anything you’d like us to know (optional)",
     resume: "CV",
     resumeHint: "PDF or Word (.docx), up to 5 MB",
@@ -524,8 +419,6 @@ export const careers = {
     { category: "Redwood UI", slug: "redwood-vbs-specialist", title: "Redwood UI & VBS Specialist (Oracle HCM Extensions)", location: "Madurai, India", type: "Full-Time" },
     { category: "Functional", slug: "orc-talent-specialist", title: "Oracle Recruiting Cloud (ORC) & Talent Specialist", location: "Madurai, India", type: "Full-Time" },
   ],
-  locationsTitle: "Where we work",
-  emailCta: "Ask about careers",
   emailSubject: "Careers inquiry",
 } as const;
 
@@ -561,7 +454,7 @@ export type Entry = {
   sections: { title?: string; text: string }[];
 };
 
-export type Collection = { title: string; description: string; eyebrow?: string; entries: Entry[] };
+export type Collection = { title: string; description: string; entries: Entry[] };
 
 /** Entries that have body text get a detail page; the rest are listed on the index only. */
 export const hasDetailPage = (entry: Entry) => entry.sections.length > 0;
@@ -573,7 +466,6 @@ export const collections = {
    */
   services: {
     title: "Precision-engineered cloud architecture.",
-    eyebrow: "Enterprise Oracle practice",
     description: "Comprehensive enterprise solutions tailored exclusively for Oracle Fusion HCM Cloud.",
     entries: [
       {
@@ -892,7 +784,6 @@ export const collections = {
 
 
 export const collectionLabels = {
-  outputLabel: "Output",
   exploreAction: "Explore",
   allServices: "All services",
   allIndustries: "All industries",
@@ -904,7 +795,6 @@ export const collectionLabels = {
   otherInsightsTitle: "Other insights",
   /** Services detail pages (wording from the onrender services page). */
   capabilitiesTitle: "Key capabilities",
-  jumpToLabel: "Jump to",
   consultCta: "Consult with our experts",
   /** Badge shown on every case study (plan §8.1: keep the illustrative label visible). */
   illustrativeBadge: "Illustrative",
@@ -1143,7 +1033,7 @@ export const aboutPage = {
   storyLead: "Dedicated exclusively to Oracle Fusion HCM, we build long-term partnerships on expertise, transparency and a commitment to customer success.",
   storyMore: "Read our full story",
   timelineLabel: "Who we are",
-  // Facts from about.story / home.why / offices, shown as an unordered set (no dates, no claimed order).
+  // Facts from about.story / offices and the owner's onrender copy, shown as an unordered set (no dates, no claimed order).
   // [CONTENT_PENDING: if the owner supplies dated milestones (the mockup showed 2006-2026), switch back to a dated timeline.]
   milestones: [
     { icon: "sprout", label: "Founded", text: "Founded by industry veterans." },
@@ -1174,15 +1064,8 @@ export const contactPage = {
   // Title and intro from https://cloudvan-ui.onrender.com/contact (owner instruction, 2026-11-20).
   title: "Contact us",
   description: "Let's discuss how our Oracle Fusion HCM expertise can transform your organization.",
-  eyebrow: brand.partnerLabel,
-  heading: home.contact.title,
   directContact: {
-    title: "Direct contact",
-    // DRAFT: needs owner approval before launch.
-    subtitle: "Email or call us directly.",
     emailLabel: "Email",
-    phoneLabel: "Phone",
-    officesTitle: "Delivery & development centers",
   },
   privacyNoticeVersion: "2026-11",
   // Values go to the inquiry API, which accepts at most 40 characters, so use the short titles.
@@ -1254,8 +1137,6 @@ export const contactPage = {
       message: "Thank you. We will reply to the email address you provided.",
       referenceLabel: "Reference ID",
       referenceNote: "Keep this reference for any follow-up regarding your project.",
-      testModeLabel: "Notice:",
-      testModeNote: "Test mode: this inquiry was not sent.",
       resetButton: "Send another inquiry",
     },
     retry: {
@@ -1365,27 +1246,11 @@ export const legalPages = {
 } satisfies Record<string, LegalPageContent>;
 
 /**
- * Motion copy and configuration tokens ("Your People. One Connected Record.").
- * All user-facing motion labels live here; no hardcoded sentences in components.
- * The Stage 10 sky, time-of-day clock and industries marquee were retired in Phase 1
- * (owner-approved plan, 2026-11-21).
- */
-export const motion = {
-  pinnedStack: {
-    progressLabel: "Why Cloud Vantage pillars progress",
-  },
-  receipt: {
-    successIcon: "Inquiry received successfully",
-  },
-} as const;
-
-/**
  * Interface strings that used to be hardcoded in components (i18n, 2026-11-26).
  * Arabic overrides live in content/site.ar.ts; components read both through getSite().
  */
 export const ui = {
   skipToContent: "Skip to content",
-  homeLinkLabel: "Cloud Vantage Solutions home",
   nav: {
     primaryLabel: "Primary",
     mobileLabel: "Mobile",
@@ -1420,8 +1285,6 @@ export const ui = {
   },
   footer: {
     socialLabel: "Connect with us on social media",
-    officesTitle: "Offices",
-    exploreTitle: "Explore",
     rights: "All rights reserved.",
     blurb: "An Oracle Partner helping enterprises modernize HR with Oracle Fusion HCM Cloud.",
     quickLinksTitle: "Quick Links",
@@ -1437,7 +1300,6 @@ export const ui = {
     home: "Back to home",
     contact: "Contact us",
   },
-  contactOptionsLabel: "Contact options",
   /** Inquiry form retry sentence: "… email X or call Y." */
   contactRetry: {
     email: "email",
