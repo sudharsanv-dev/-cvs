@@ -98,7 +98,7 @@ test.describe("Motion (Phase 1 foundation)", () => {
 
   test("4. Cards already on screen render at full opacity on load (no reveal flicker)", async ({ page }) => {
     await page.goto("/services", { waitUntil: "networkidle" });
-    const first = page.locator("#active-service");
+    const first = page.locator('[role="tabpanel"]:not([hidden])');
     await expect(first).toBeVisible();
     await page.waitForTimeout(300);
     const opacity = await first.evaluate((el) => Number(getComputedStyle(el).opacity));
@@ -118,37 +118,19 @@ test.describe("Motion (Phase 1 foundation)", () => {
     await expect(journey.locator('a[href="/services/talent"]')).toBeVisible();
   });
 
-  test("6. Route transitions: card title morphs into the detail heading; instant under reduced motion", async ({ browser }, testInfo) => {
-    test.skip(testInfo.project.name.includes("mobile"), "pointer navigation covered on desktop");
-    for (const reducedMotion of ["no-preference", "reduce"] as const) {
-      const ctx = await browser.newContext({ reducedMotion });
-      await ctx.addInitScript(() => {
-        const w = window as unknown as { __vt: string[][] };
-        w.__vt = [];
-        const start = document.startViewTransition?.bind(document);
-        if (!start) return;
-        document.startViewTransition = ((arg: Parameters<typeof start>[0]) => {
-          const t = start(arg);
-          t.ready.then(() =>
-            w.__vt.push(document.getAnimations().map((a) => `${(a.effect as KeyframeEffect).pseudoElement}|${a.effect?.getComputedTiming().endTime}`)),
-          );
-          return t;
-        }) as typeof document.startViewTransition;
-      });
-      const page = await ctx.newPage();
-      await page.goto("/services", { waitUntil: "networkidle" });
-      await page.getByRole("button", { name: /Payroll & Compensation/ }).click();
-      await page.locator('#active-service a[href="/services/payroll"]').click();
-      await page.waitForURL("**/services/payroll");
-      await expect(page.locator("h1")).toHaveText("Oracle Fusion Payroll & Compensation");
-      const anims = await expect
-        .poll(() => page.evaluate(() => (window as unknown as { __vt: string[][] }).__vt.at(-1) ?? []))
-        .toContainEqual(expect.stringContaining("::view-transition-group(entry-services-payroll)"))
-        .then(() => page.evaluate(() => (window as unknown as { __vt: string[][] }).__vt.at(-1)!));
-      const vt = anims.filter((a) => a.startsWith("::view-transition"));
-      expect(vt.some((a) => a.includes("(site-header)"))).toBe(false); // header never animates
-      if (reducedMotion === "reduce") expect(vt.every((a) => a.endsWith("|0"))).toBe(true);
-      await ctx.close();
-    }
+  test("6. Expertise tabs: a tab swaps the panel in place and updates the URL; keyboard arrows move between tabs", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name.includes("mobile"), "pointer + keyboard covered on desktop");
+    await page.goto("/services", { waitUntil: "networkidle" });
+    const tabs = page.getByRole("tablist");
+    await expect(tabs.getByRole("tab", { selected: true })).toHaveCount(1);
+    await tabs.getByRole("tab", { name: /Payroll/ }).click();
+    await page.waitForURL("**/services/payroll");
+    await expect(page.getByRole("tabpanel").getByRole("heading", { level: 2 })).toHaveText("Oracle Fusion Payroll & Compensation");
+    await page.keyboard.press("ArrowRight");
+    await expect(tabs.getByRole("tab", { selected: true })).toBeFocused();
+    await expect(page).not.toHaveURL(/services\/payroll$/);
+    // Deep link pre-selects the tab (server-rendered).
+    await page.goto("/industries/logistics", { waitUntil: "networkidle" });
+    await expect(page.getByRole("tab", { selected: true })).toHaveText("Logistics");
   });
 });

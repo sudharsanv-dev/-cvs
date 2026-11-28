@@ -387,37 +387,9 @@ main [id]:focus { outline: none; }
 /* Language toggle: Arabic label in the Arabic font even on the English site. */
 .lang-toggle [lang="ar"], .lang-toggle:lang(ar) { font-family: var(--font-arabic), var(--font-sans); }
 
-.sector-explorer {
-  background: linear-gradient(145deg, #132341, var(--color-raised) 72%);
-  border: 1px solid var(--color-hairline);
-}
-.sector-explorer { display: grid; border-radius: 1.4rem; overflow: hidden; }
-.sector-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 1.25rem; gap: .35rem; }
-.sector-choices button, .sector-picker select {
-  display: flex; align-items: center; gap: .65rem; min-height: 44px; padding: .65rem .85rem; border-radius: .65rem;
-  text-align: start; color: var(--color-ink-2); border: 1px solid transparent; font-size: .95rem;
-}
-.sector-choices button span { color: var(--color-link); }
-.sector-choices button:hover { background: var(--color-chrome); }
-.sector-choices button[aria-pressed="true"] { background: #1b335b; border-color: #496ea9; color: var(--color-ink); }
-.sector-detail { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: center; align-items: start; min-height: 15rem; padding: 2.25rem; padding-inline-end: 33%; background: radial-gradient(ellipse at 80% 60%, #193858, #0b182d 75%); }
-.sector-contact { display: inline-flex; align-items: center; gap: .75rem; min-height: 44px; margin-top: 1rem; padding-inline: 1.25rem; background: var(--color-action); border-radius: 99px; font-weight: 600; color: white; }
-.sector-contact:hover { background: var(--color-action-hover); }
-.sector-glyph { position: absolute; z-index: -1; inset-inline-end: 3%; top: 50%; transform: translateY(-50%); width: 27%; }
-.sector-glyph svg { width: 100%; height: auto; }
-.sector-picker { display: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .sector-glyph svg { animation: sector-appear .25s ease-out; }
+
   @keyframes sector-appear { from { opacity: .3; transform: translateY(.3rem); } }
-}
-@media (min-width: 768px) {
-  .sector-explorer { grid-template-columns: 5fr 7fr; }
-}
-@media (max-width: 767px) {
-  .sector-choices { display: none; }
-  .sector-picker { display: grid; gap: .45rem; padding: 1rem; color: var(--color-ink-2); font-size: .875rem; }
-  .sector-picker select { width: 100%; background: var(--color-chrome); border-color: var(--color-line); }
-  .sector-detail { min-height: 13rem; padding-block: 1.5rem; padding-inline-start: 1.3rem; }
 }
 
 /* Shared page layouts for the consulting practice. */
@@ -434,40 +406,13 @@ main [id]:focus { outline: none; }
   .practice-heading > :is(h1,h2):not(.split-heading) { animation: hero-lead-in .6s cubic-bezier(.16,1,.3,1) .2s both; }
   .practice-heading > .practice-lead { animation: hero-lead-in .6s cubic-bezier(.16,1,.3,1) .4s both; }
 }
-.practice-lead, .blueprint-copy p { color: var(--color-ink-2); line-height: 1.6; }
+.practice-lead{ color: var(--color-ink-2); line-height: 1.6; }
 .practice-lead { max-width: 66ch; font-size: clamp(1rem, 1.4vw, 1.2rem); }
-.practice-action { display: inline-flex; align-items: center; justify-content: center; gap: .7rem; min-height: 44px; padding: .55rem 1.25rem; background: var(--color-action); color: white; border-radius: 999px; font-weight: 600; }
-.practice-action:hover { background: var(--color-action-hover); }
-.blueprint-layout { display: grid; gap: 1rem; }
-.blueprint-menu, .blueprint-stage, .discovery-form {
+
+.discovery-form {
   min-width: 0; border: 1px solid #334457; border-radius: 1.05rem; background-color: #0b1626;
 }
-.blueprint-menu { display: flex; flex-direction: column; padding: .45rem; justify-content: center; }
-.blueprint-menu button { display: flex; align-items: center; text-align: start; gap: .65rem; padding: .85rem; min-height: 50px; border-block-end: 1px solid var(--color-hairline); color: var(--color-ink-2); border-inline-start: 3px solid transparent; }
-.blueprint-menu button:last-child { border-block-end: 0; }
-.blueprint-menu button svg { color: #9ccddf; }
-.blueprint-menu button[aria-pressed=true], .sector-choices button[aria-pressed=true] { background: linear-gradient(100deg,#163746,#101f33); color: white; border-inline-start-color: #77deea; }
-.blueprint-menu button:hover { color: #a5e9f1; }
-.blueprint-stage, .sector-detail {
-  background-color: #0a1726;
-  background-image: linear-gradient(#7db3d00f 1px,transparent 1px),linear-gradient(90deg,#7db3d00f 1px, transparent 1px),radial-gradient(ellipse at 65% 47%,#123142 0,transparent 70%);
-  background-size: 26px 26px,26px 26px,100% 100%;
-}
-.blueprint-stage { overflow: hidden; display: flex; flex-direction: column; }
-.blueprint-copy { padding: clamp(1.3rem, 2.6vw, 2.5rem); }
-.blueprint-copy h2 { font-size: clamp(1.55rem, 2.5vw, 2.6rem); line-height: 1.15; font-weight: 650; letter-spacing: -.035em; }
-.blueprint-copy p { margin-block-start: .75rem; }
-.node-field { position: relative; margin-block: auto; padding: 1rem 1.3rem 1.75rem; isolation: isolate; }
-.node-field svg { position: absolute; z-index: -1; top: 15%; height: 70%; width: 100%; inset-inline-start: 0; fill: none; stroke: #76d5e3; stroke-width: 2; filter: drop-shadow(0 0 4px #5ac5d0); }
-.node-field ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: .75rem; }
-.node-field li { align-self: start; padding: .75rem; border: 1px solid #497083; border-radius: .55rem; background: #152738; font-size: .83rem; line-height: 1.35; }
-.node-field li:nth-child(even) { margin-block-start: 2.2rem; }
-.node-field i { display: block; width: .48rem; height: .48rem; margin-bottom: .55rem; border-radius: 50%; background: #8ce6ee; box-shadow: 0 0 10px #66d3e9; }
-.blueprint-foot { padding: .8rem 1.4rem; display: flex; justify-content: flex-end; border-block-start: 1px solid var(--color-hairline); background: #101c2b; }
-.sector-explorer { border-radius: 1rem; }
-.sector-detail { padding-inline-end: 31%; }
-.sector-links { display: flex; flex-wrap: wrap; gap: .5rem; margin-block-start: 1rem; }
-.sector-links a { display: inline-flex; align-items: center; min-height: 44px; border: 1px solid #466774; padding: .35rem .7rem; border-radius: .55rem; background: #112331; color: #bde7f2; font-size: .82rem; }
+
 .office-links a:hover { text-decoration: underline; }
 .office-address,.office-hours { font-size: .9rem; color: var(--color-ink-2); }
 .discovery-layout { display: grid; gap: 1.75rem; align-items: start; }
@@ -488,14 +433,11 @@ main [id]:focus { outline: none; }
 [dir=rtl] .practice-heading > :is(h1,h2) { letter-spacing:normal; line-height:1.25; }
 [dir=rtl] .practice-label { font-family: var(--font-sans); font-size: .85rem; letter-spacing: normal; text-transform: none; }
 @media(min-width:800px){
- .blueprint-layout { grid-template-columns:minmax(15rem,.8fr) minmax(0,2fr); }
+
  .discovery-layout { grid-template-columns:1fr minmax(0,.95fr); gap:clamp(2rem,6vw,6rem); }
 }
 @media(max-width:799px){
- .blueprint-menu { display:grid; grid-template-columns:1fr 1fr; }
- .blueprint-menu button { font-size:.86rem; padding:.65rem; }
- .node-field ul { grid-template-columns:1fr 1fr; }
- .node-field li:nth-child(even) { margin-block-start:.65rem; }
+
  .discovery-intro { display:contents; }
  .discovery-layout > .discovery-intro > .practice-heading { order:-2; margin:0; }
  .discovery-form { order:-1; }
@@ -503,7 +445,7 @@ main [id]:focus { outline: none; }
  .office-hours { margin:0; }
 }
 @media(prefers-reduced-motion:no-preference){
- .node-field svg path { stroke-dasharray:1000; animation:sketch-route .55s ease-out; }
+
  @keyframes sketch-route { from { stroke-dashoffset:1000; } to { stroke-dashoffset:0; } }
 }
 
@@ -714,7 +656,6 @@ main [id]:focus { outline: none; }
 @keyframes robot-blink { 0%, 94%, 100% { scale: 1 1; } 96% { scale: 1 0.12; } }
 @keyframes robot-wake { 0% { scale: 1 1; } 40% { scale: 1.25 1.25; filter: brightness(1.4); } 100% { scale: 1 1; } }
 [data-motion-paused="true"] :is(.astro-orbiter, .robot-icon, .robot-eyes) { animation: none !important; }
-
 
 /* ---- Signature Blue: lower homepage sections (journey, delivery, contact, footer) ---- */
 .sig-eyebrow { display: inline-flex; align-items: center; gap: 0.75rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: rgb(234 242 255 / 0.9); }

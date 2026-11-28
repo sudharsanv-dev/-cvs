@@ -1,5 +1,6 @@
 import { brand, collections, hasDetailPage, offices, type Entry } from "@/content/site";
 import { localePath, type Locale } from "@/lib/i18n";
+import { industrySlugs } from "@/lib/industries";
 
 /**
  * Canonical site origin. Set SITE_URL in the deployment environment
@@ -24,7 +25,8 @@ export function publicPaths(): string[] {
   const dynamic = Object.entries(collections).flatMap(([key, collection]) => [
     `/${key}`,
     // Index-only entries (no body text) have no detail page.
-    ...collection.entries.filter(hasDetailPage).map((entry) => `/${key}/${entry.slug}`),
+    // Industries: every tab (detailed entries + merged sectors) has its own deep-link URL.
+    ...(key === "industries" ? industrySlugs.map((slug) => `/industries/${slug}`) : collection.entries.filter(hasDetailPage).map((entry) => `/${key}/${entry.slug}`)),
   ]);
   return [...fixed, ...dynamic];
 }

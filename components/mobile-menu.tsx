@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { stripLocale } from "@/lib/i18n";
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import type { NavItem } from "@/content/site";
-import type { NavDropdowns } from "./nav-links";
 import { EmployeeCorner, type EmployeeLinks } from "./employee-corner";
 
 export function MobileMenu({
@@ -13,29 +12,23 @@ export function MobileMenu({
   cta,
   labels,
   employee,
-  dropdowns,
 }: {
   items: NavItem[];
   cta: NavItem;
   employee: EmployeeLinks;
-  dropdowns?: NavDropdowns;
   labels: {
     openMenu: string;
     closeMenu: string;
     mobileLabel: string;
-    openSubmenu?: string;
-    closeSubmenu?: string;
   };
 }) {
   const [open, setOpen] = useState(false);
-  const [expandedSub, setExpandedSub] = useState<string | null>(null);
   const pathname = stripLocale(usePathname());
   const panelId = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     setOpen(false);
-    setExpandedSub(null);
   }, [pathname]);
 
   useEffect(() => {
@@ -75,8 +68,6 @@ export function MobileMenu({
           <ul>
             {items.map((item, index) => {
               const current = pathname === item.href || pathname.startsWith(item.href + "/");
-              const submenu = item.dropdown && dropdowns ? dropdowns[item.dropdown] : undefined;
-              const isExpanded = expandedSub === item.href;
 
               return (
                 <li
@@ -93,35 +84,7 @@ export function MobileMenu({
                     >
                       {item.label}
                     </Link>
-                    {submenu && (
-                      <button
-                        type="button"
-                        aria-expanded={isExpanded}
-                        aria-label={(isExpanded ? labels.closeSubmenu : labels.openSubmenu)?.replace("{label}", item.label) ?? item.label}
-                        onClick={() => setExpandedSub(isExpanded ? null : item.href)}
-                        className="inline-flex size-11 items-center justify-center rounded-full text-[#A9C2E3] hover:bg-white/10 hover:text-white"
-                      >
-                        <svg aria-hidden="true" viewBox="0 0 16 16" className={`size-4 transition-transform ${isExpanded ? "rotate-180 text-[#56B8FF]" : ""}`}>
-                          <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                      </button>
-                    )}
                   </div>
-                  {submenu && isExpanded && (
-                    <ul className="mb-3 space-y-1 ps-4">
-                      {submenu.map((sub) => (
-                        <li key={sub.href}>
-                          <Link
-                            href={sub.href}
-                            onClick={() => setOpen(false)}
-                            className="flex min-h-10 items-center text-sm text-[#A9C2E3] hover:text-white"
-                          >
-                            {sub.label}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
                 </li>
               );
             })}

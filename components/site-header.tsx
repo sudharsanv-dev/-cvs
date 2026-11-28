@@ -3,16 +3,18 @@ import Link from "@/components/localized-link";
 import { HeaderMotion } from "@/components/motion/header-motion";
 import { getLocale, getSite } from "@/lib/i18n-server";
 import { employeePortalUrl, hasDetailPage } from "@/content/site";
+import { industryTabs } from "@/lib/industries";
 import { LanguageToggle } from "./language-toggle";
 import { LiveClock } from "./live-clock";
 import { MobileMenu } from "./mobile-menu";
-import { NavLinks, type NavDropdowns } from "./nav-links";
+import { NavLinks } from "./nav-links";
 import { EmployeeCorner } from "./employee-corner";
 import { SearchDialog, type SearchEntryItem } from "./search-dialog";
 
 /** Signature Blue 3D full-width transparent -> dark glass sticky header. */
 export async function SiteHeader() {
-  const { brand, contactCta, primaryNav, home, collections, ui } = await getSite();
+  const site = await getSite();
+  const { brand, contactCta, primaryNav, home, collections, ui } = site;
   const locale = await getLocale();
 
   const employee = {
@@ -22,18 +24,6 @@ export async function SiteHeader() {
     portal: employeePortalUrl(),
   };
 
-  const dropdowns: NavDropdowns = {
-    expertise: home.expertise.areas.map((area) => ({
-      label: area.title,
-      href: `/services/${area.id}`,
-      description: area.text,
-    })),
-    industries: collections.industries.entries.map((ind) => ({
-      label: ind.title,
-      href: hasDetailPage(ind) ? `/industries/${ind.slug}` : `/industries#${ind.slug}`,
-      description: ind.description,
-    })),
-  };
 
   const searchItems: SearchEntryItem[] = [
     ...primaryNav.map((item) => ({
@@ -60,10 +50,10 @@ export async function SiteHeader() {
       href: `/services/${s.slug}`,
       category: "services" as const,
     })),
-    ...collections.industries.entries.map((ind) => ({
+    ...industryTabs(site).map((ind) => ({
       title: ind.title,
       description: ind.description,
-      href: hasDetailPage(ind) ? `/industries/${ind.slug}` : `/industries#${ind.slug}`,
+      href: `/industries/${ind.slug}`,
       category: "industries" as const,
     })),
     ...collections.insights.entries.map((ins) => ({
@@ -98,13 +88,7 @@ export async function SiteHeader() {
         </Link>
 
         <nav aria-label={ui.nav.primaryLabel} className="hidden xl:block">
-          <NavLinks
-            items={primaryNav}
-            dropdowns={dropdowns}
-            allLabelTemplate={ui.nav.allLabel}
-            openSubmenuTemplate={ui.nav.openSubmenu}
-            closeSubmenuTemplate={ui.nav.closeSubmenu}
-          />
+          <NavLinks items={primaryNav} />
         </nav>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -121,7 +105,7 @@ export async function SiteHeader() {
             <span>{contactCta.label}</span>
             <span aria-hidden="true" className="text-xs rtl:-scale-x-100">↗</span>
           </Link>
-          <MobileMenu items={primaryNav} cta={contactCta} labels={ui.nav} employee={employee} dropdowns={dropdowns} />
+          <MobileMenu items={primaryNav} cta={contactCta} labels={ui.nav} employee={employee} />
         </div>
       </HeaderMotion>
     </header>

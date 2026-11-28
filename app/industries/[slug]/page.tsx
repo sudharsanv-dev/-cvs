@@ -1,58 +1,27 @@
 import type { Metadata } from "next";
-import { metaDescription } from "@/lib/seo";
 import { notFound } from "next/navigation";
-import { EntryDetail } from "@/components/collection/entry-detail";
-import { collections as enCollections } from "@/content/site";
+import { metaDescription } from "@/lib/seo";
+import { CollectionTabsPage } from "@/components/collection/collection-tabs-page";
+import { industrySlugs, industryTabs } from "@/lib/industries";
 import { getSite, localeAlternates } from "@/lib/i18n-server";
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return enCollections.industries.entries.map((entry) => ({
-    slug: entry.slug,
-  }));
+  return industrySlugs.map((slug) => ({ slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const { collections, collectionLabels } = await getSite();
-  const entry = collections.industries.entries.find((e) => e.slug === slug);
-  if (!entry) return {};
-
-  return {
-    title: entry.title,
-    description: metaDescription(entry.description, (await getSite()).brand.positioning),
-    alternates: await localeAlternates(`/industries/${slug}`),
-  };
+  const site = await getSite();
+  const tab = industryTabs(site).find((t) => t.slug === slug);
+  if (!tab) return {};
+  return { title: tab.title, description: metaDescription(tab.description, site.brand.positioning), alternates: await localeAlternates(`/industries/${slug}`) };
 }
 
-export default async function IndustryDetailPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+/** An industry deep link: the Industries page with this tab pre-selected (self-canonical). */
+export default async function IndustryTabPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const { collections, collectionLabels } = await getSite();
-  const entry = collections.industries.entries.find((e) => e.slug === slug);
-
-  if (!entry) {
-    notFound();
-  }
-
-  const otherEntries = collections.industries.entries.filter((e) => e.slug !== slug);
-
-  return (
-    <EntryDetail
-      basePath="industries"
-      collectionTitle={collections.industries.title}
-      entry={entry}
-      otherEntries={otherEntries}
-      otherTitle={collectionLabels.otherIndustriesTitle}
-      allLabel={collectionLabels.allIndustries}
-    />
-  );
+  if (!industrySlugs.includes(slug)) notFound();
+  return <CollectionTabsPage base="industries" slug={slug} />;
 }

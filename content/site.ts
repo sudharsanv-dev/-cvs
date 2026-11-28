@@ -47,12 +47,12 @@ export const offices = [
   },
 ] as const;
 
-export type NavItem = { label: string; href: string; dropdown?: "expertise" | "industries" };
+export type NavItem = { label: string; href: string };
 
 /** The logo ("Cloud Vantage Solutions") is the home link, so Home is not repeated here. */
 export const primaryNav: NavItem[] = [
-  { label: "Expertise", href: "/services", dropdown: "expertise" },
-  { label: "Industries", href: "/industries", dropdown: "industries" },
+  { label: "Expertise", href: "/services" },
+  { label: "Industries", href: "/industries" },
   { label: "Case Studies", href: "/case-studies" },
   { label: "Insights", href: "/insights" },
   { label: "Careers", href: "/careers" },
@@ -206,47 +206,7 @@ export const home = {
     formTitle: "Project Discovery",
   },
   expertise: {
-    title: "Our Oracle Cloud expertise",
     intro: "Comprehensive fusion solutions tailored to elevate your enterprise architecture.",
-    cta: "Learn more",
-    areas: [
-      {
-        id: "core-hr",
-        title: "Core HR & Global Workforce",
-        text: "Establish enterprise workforce structures, person models, and automated employee journeys from hire to retire.",
-        items: ["Workforce Structures", "Position & Job Management", "Journeys & Onboarding", "Health & Safety"],
-      },
-      {
-        id: "payroll",
-        title: "Payroll & Compensation",
-        text: "Automate localized multi-country payroll calculations, retroactive pay runs, Fast Formulas, and total rewards.",
-        items: ["Global Payroll Processing", "Fast Formulas Architecture", "Salary Basis & Cycles", "Total Compensation Statements"],
-      },
-      {
-        id: "time-and-absence",
-        title: "Time & Absence Management",
-        text: "Simplify complex leave policies, shift scheduling, time card approvals, and automated accrual plan balances.",
-        items: ["Time Card Rule Templates", "Accrual & Donation Plans", "Shift & Roster Scheduling", "Absence Approvals & Delegation"],
-      },
-      {
-        id: "talent",
-        title: "Talent & Recruiting (ORC)",
-        text: "Attract top candidates with Oracle Recruiting Cloud, align employee goals, and optimize performance cycles.",
-        items: ["Oracle Recruiting Cloud (ORC)", "Goal & Performance Reviews", "Succession Planning", "Oracle Learning Cloud"],
-      },
-      {
-        id: "redwood",
-        title: "Redwood UI & VBS Extensions",
-        text: "Design bespoke employee experiences utilizing Oracle Visual Builder Studio (VBS), JavaScript chains, and Business Rules.",
-        items: ["Visual Builder Studio (VBS)", "Express & Advanced Business Rules", "Custom Guided Journeys", "Modern Redwood Pages"],
-      },
-      {
-        id: "integrations",
-        title: "HDL & BI Reporting",
-        text: "High-volume data migration with HDL/HSDL, scheduled HCM Extracts, REST APIs, and deep OTBI/BI Publisher reporting.",
-        items: ["HCM Data Loader (HDL)", "HCM Inbound/Outbound Extracts", "REST/SOAP API Integrations", "OTBI & BI Publisher Analytics"],
-      },
-    ],
   },
   industries: {
     title: "Architected for complex sectors.",
@@ -1262,9 +1222,6 @@ export const ui = {
     openMenu: "Open menu",
     closeMenu: "Close menu",
     menu: "Menu",
-    openSubmenu: "Open {label} menu",
-    closeSubmenu: "Close {label} menu",
-    allLabel: "View all {label}",
   },
   search: {
     openLabel: "Search website",
