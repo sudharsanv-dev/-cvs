@@ -44,8 +44,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
     "spring.flyway.enabled=true",
     "inquiry.outbox.enabled=false",
     "management.server.port=0",
-    // SSO "configured" so oauth2Login is active; discovery only happens on a real sign-in, never in these tests.
-    "staff.oidc.issuer-uri=http://127.0.0.1:9/test-idp",
+    // SSO "configured" so oauth2Login is active; the issuer is a tiny in-process discovery stub (see idp()).
     "staff.oidc.client-id=test-client",
     "staff.oidc.client-secret=test-secret"
 })
@@ -56,6 +55,35 @@ class StaffInboxIntegrationTest {
     @Autowired ObjectMapper json;
     @Autowired StaffInboxService inbox;
     @Autowired RateLimiter rateLimiter;
+
+    /** Serves only the OpenID discovery document, so "is the IdP reachable?" can succeed without a real IdP. */
+    static final com.sun.net.httpserver.HttpServer IDP = discoveryStub();
+
+    static com.sun.net.httpserver.HttpServer discoveryStub() {
+        try {
+            var server = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+            String issuer = "http://127.0.0.1:" + server.getAddress().getPort();
+            server.createContext("/.well-known/openid-configuration", exchange -> {
+                byte[] body = ("{\"issuer\":\"" + issuer + "\",\"authorization_endpoint\":\"" + issuer + "/authorize\","
+                    + "\"token_endpoint\":\"" + issuer + "/token\",\"jwks_uri\":\"" + issuer + "/jwks\","
+                    + "\"response_types_supported\":[\"code\"],\"subject_types_supported\":[\"public\"],"
+                    + "\"id_token_signing_alg_values_supported\":[\"RS256\"]}").getBytes(java.nio.charset.StandardCharsets.UTF_8);
+                exchange.getResponseHeaders().add("Content-Type", "application/json");
+                exchange.sendResponseHeaders(200, body.length);
+                exchange.getResponseBody().write(body);
+                exchange.close();
+            });
+            server.start();
+            return server;
+        } catch (java.io.IOException failure) {
+            throw new IllegalStateException(failure);
+        }
+    }
+
+    @org.springframework.test.context.DynamicPropertySource
+    static void identityProvider(org.springframework.test.context.DynamicPropertyRegistry props) {
+        props.add("staff.oidc.issuer-uri", () -> "http://127.0.0.1:" + IDP.getAddress().getPort());
+    }
 
     static final Staff ALICE = new Staff("alice-sub", "Alice Staff", "alice@example.com", false);
     static final Staff BOB = new Staff("bob-sub", "Bob Staff", "bob@example.com", false);

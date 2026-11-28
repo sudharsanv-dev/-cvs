@@ -1,5 +1,7 @@
 package com.corporate.inquiry.staff;
 
+import com.corporate.inquiry.admin.AdminPrincipal;
+import com.corporate.inquiry.admin.AdminRole;
 import com.corporate.inquiry.common.ApiFailure;
 import com.corporate.inquiry.staff.StaffDirectory.Staff;
 import com.corporate.inquiry.staff.StaffInboxService.Detail;
@@ -20,10 +22,14 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
 
-/** Private staff inbox API (/api/v1/admin) and the SSO entry point (/api/v1/auth/login). Responses are never cached. */
+/**
+ * Private staff inbox API (/api/v1/admin) and the company SSO entry point (/api/v1/auth/login).
+ * Password sign-in lives in admin.AdminAuthController. Responses are never cached.
+ */
 @RestController
 public class StaffInboxController {
-    public record Me(String subject, String name, String email, boolean manager) {}
+    /** role = STAFF | MANAGER | ADMIN; authSource = PASSWORD | SSO. */
+    public record Me(String subject, String name, String email, boolean manager, boolean admin, String role, String authSource) {}
     public record StatusChange(@NotNull Status status, @NotNull Integer version) {}
     public record Assignment(@Size(max = 255) String ownerSubject, @NotNull Integer version) {}
 
@@ -37,12 +43,19 @@ public class StaffInboxController {
         this.sso = sso;
     }
 
-    /** Starts company sign-in (the /admin page links here). */
+    /**
+     * Starts company sign-in (the "Sign in with company account" button on /admin/login links here).
+     * Every problem lands back on /admin/login with an error code the page explains.
+     */
     @GetMapping(StaffSecurityConfiguration.AUTH + "/login")
     public void login(HttpServletResponse response) throws IOException {
+        response.setHeader("Cache-Control", "no-store");
         if (!sso.configured()) {
-            response.setHeader("Cache-Control", "no-store");
             response.sendRedirect("/admin/login?error=setup");
+            return;
+        }
+        if (!sso.available()) {
+            response.sendRedirect("/admin/login?error=unavailable");
             return;
         }
         response.sendRedirect(StaffSecurityConfiguration.AUTH + "/oauth2/authorization/" + StaffSso.REGISTRATION_ID);
@@ -53,7 +66,9 @@ public class StaffInboxController {
     public ResponseEntity<Me> me(Authentication auth, CsrfToken csrf) {
         csrf.getToken();
         Staff me = StaffDirectory.current(auth);
-        return noStore(new Me(me.subject(), me.name(), me.email(), me.manager()));
+        var role = AdminRole.of(auth);
+        return noStore(new Me(me.subject(), me.name(), me.email(), me.manager(), me.admin(),
+            role == null ? null : role.name(), auth.getPrincipal() instanceof AdminPrincipal ? "PASSWORD" : "SSO"));
     }
 
     @GetMapping(StaffSecurityConfiguration.ADMIN + "/inquiries")

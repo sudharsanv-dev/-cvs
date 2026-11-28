@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext, type Browser, type Page } from "@playwright/test";
 import { siteFor } from "../../content";
+import { ADMIN_EMAIL, ADMIN_PASSWORD } from "./admin-account";
 
 /**
  * End-to-end journey on real services (playwright.staff.config.ts): a visitor sends a Payroll
@@ -26,6 +27,8 @@ async function signIn(browser: Browser, person: "Alice Staff" | "Bob Staff" | "M
   const context = await browser.newContext();
   const page = await context.newPage();
   await page.goto("/admin");
+  // Signed out: /admin forwards to /admin/login, which offers company sign-in next to email + password.
+  await page.waitForURL(/\/admin\/login/);
   await page.getByRole("link", { name: "Sign in with company account" }).click();
   await page.waitForURL(/localhost:9400\/authorize/);
   await page.getByRole("button", { name: new RegExp(`^${person}`) }).click();
@@ -170,10 +173,43 @@ test("Employee Corner links on desktop and mobile; manager can review an applica
   await row.locator("summary").click();
   await row.getByLabel("Application status").selectOption("REVIEWING");
   await expect(row.locator("summary")).toContainText("Reviewing");
+  // Status changes are audited with the actor and time.
+  await expect(row).toContainText("Maya Manager changed status from New to Reviewing");
   expect(await (await page.request.get(resume)).body()).toEqual(pdf);
   await page.reload();
   await page.getByRole("button", { name: "Career applications" }).click();
   await expect(row.locator("summary")).toContainText("Reviewing");
+});
+
+test("admin: email + password sign-in sees contact inquiries and career applications", async ({ browser }) => {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.goto("/admin");
+  await page.waitForURL(/\/admin\/login/);
+  const submit = page.getByRole("button", { name: "Sign in", exact: true });
+
+  // Wrong credentials: one generic message (never says whether the email exists), fields marked invalid.
+  await page.getByLabel("Email").fill("nobody@example.test");
+  await page.getByLabel("Password", { exact: true }).fill("not-the-password");
+  await submit.click();
+  await expect(page.getByRole("alert").filter({ hasText: "Email or password is incorrect." })).toBeVisible();
+  await expect(page.getByLabel("Email")).toHaveAttribute("aria-invalid", "true");
+
+  await page.getByLabel("Email").fill(ADMIN_EMAIL);
+  await page.getByLabel("Password", { exact: true }).fill(ADMIN_PASSWORD);
+  await submit.click();
+  await page.waitForURL(/\/admin$/);
+  await expect(page.getByRole("button", { name: "Contact inquiries" })).toBeVisible();
+  await page.getByRole("button", { name: "Career applications" }).click();
+  await expect(page.locator("details").first()).toBeVisible();
+
+  // Already signed in: the sign-in page forwards to the panel.
+  await page.goto("/admin/login");
+  await page.waitForURL(/\/admin$/);
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.waitForURL(/\/admin\/login/);
+  expect((await page.request.get("/api/v1/admin/me")).status()).toBe(401);
+  await context.close();
 });
 
 test("manager: Maya reassigns the inquiry to Bob, recorded in the history", async ({ browser }) => {

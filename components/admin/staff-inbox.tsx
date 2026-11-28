@@ -1,7 +1,13 @@
 "use client";
 
-import { api, ApiError, csrfToken } from "./client";
+import { api, ApiError, csrfToken, loginPath } from "./client";
 import { ApplicationInbox } from "./application-inbox";
+import { EMAIL_LABEL, formatTime, type EmailDelivery } from "./format";
+import { ProfileSettings, type Profile } from "./profile-settings";
+import { adminStrings } from "./strings";
+import { MailSettings } from "./mail-settings";
+import { UserAdmin } from "./user-admin";
+import type { Locale } from "@/lib/i18n";
 import { useEffect, useState, type FormEvent } from "react";
 
 /**
@@ -21,7 +27,7 @@ type Row = {
   receivedAt: string;
   owner: Owner;
   status: Status;
-  emailDelivery: "PENDING" | "SENT" | "FAILED" | "NONE";
+  emailDelivery: EmailDelivery;
   version: number;
 };
 type Activity = { actor: string; action: string; from: string | null; to: string | null; at: string };
@@ -34,7 +40,10 @@ type Detail = {
   sourcePath: string | null;
   activity: Activity[];
 };
-type Me = { subject: string; name: string; email: string | null; manager: boolean };
+type Me = {
+  subject: string; name: string; email: string | null; manager: boolean; admin: boolean;
+  role: "STAFF" | "MANAGER" | "ADMIN"; authSource: "PASSWORD" | "SSO";
+};
 type StaffMember = { subject: string; name: string; email: string | null; manager: boolean };
 type View = "unassigned" | "mine" | "all";
 
@@ -49,18 +58,17 @@ const NEXT_STATUS: Partial<Record<Status, { to: Status; label: string }>> = {
   NEW: { to: "CONTACTED", label: "Mark as contacted" },
   CONTACTED: { to: "CLOSED", label: "Close inquiry" },
 };
-const EMAIL_LABEL: Record<Row["emailDelivery"], string> = { PENDING: "Pending", SENT: "Sent", FAILED: "Failed", NONE: "None" };
 const ACTION_LABEL: Record<string, string> = { CLAIMED: "claimed it", REASSIGNED: "reassigned it", UNASSIGNED: "unassigned it", STATUS_CHANGED: "changed status" };
 
-const formatTime = (iso: string) =>
-  new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
+type Section = "inquiries" | "applications" | "profile" | "users" | "mail";
 
-export function StaffInbox({ serviceNames }: { serviceNames: Record<string, string> }) {
+export function StaffInbox({ serviceNames, locale = "en" }: { serviceNames: Record<string, string>; locale?: Locale }) {
+  const t = adminStrings[locale];
   const [me, setMe] = useState<Me | null>(null);
   const [auth, setAuth] = useState<"loading" | "signed-out" | "forbidden" | "unavailable" | "ok">("loading");
-  const [loginError, setLoginError] = useState<string | null>(null);
+  const [mustChangePassword, setMustChangePassword] = useState(false);
   const [view, setView] = useState<View>("unassigned");
-  const [section, setSection] = useState<"inquiries" | "applications">("inquiries");
+  const [section, setSection] = useState<Section>("inquiries");
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
@@ -75,15 +83,25 @@ export function StaffInbox({ serviceNames }: { serviceNames: Record<string, stri
   const service = (slug: string | null) => (slug ? (serviceNames[slug] ?? slug) : "—");
 
   useEffect(() => {
+    // Sign-in (and every sign-in error) is handled on /admin/login; old ?error= links are forwarded there.
     const error = new URLSearchParams(window.location.search).get("error");
-    if (error === "forbidden") setLoginError("Your company account is not in the staff inbox group. Ask a manager for access.");
-    else if (error) setLoginError("Sign-in did not complete. Please try again.");
+    if (error) {
+      window.location.replace(loginPath(error));
+      return;
+    }
     api<Me>("/me")
       .then((m) => {
         setMe(m);
         setAuth("ok");
+        // Temporary passwords (new users, bootstrap admin): remind until changed.
+        api<Profile>("/profile").then((p) => setMustChangePassword(p.mustChangePassword)).catch(() => null);
       })
-      .catch((e) => setAuth(e instanceof ApiError && e.status === 401 ? "signed-out" : e instanceof ApiError && e.status === 403 ? "forbidden" : "unavailable"));
+      .catch((e) => {
+        if (e instanceof ApiError && e.status === 401) {
+          setAuth("signed-out");
+          window.location.replace(loginPath(e.code === "signed_out" ? "signed_out" : undefined));
+        } else setAuth(e instanceof ApiError && e.status === 403 ? "forbidden" : "unavailable");
+      });
   }, []);
 
   useEffect(() => {
@@ -118,29 +136,16 @@ export function StaffInbox({ serviceNames }: { serviceNames: Record<string, stri
     </Shell>
   );
 
-  if (auth === "loading") return <Shell><p className="text-ink-2">Loading…</p></Shell>;
+  if (auth === "loading" || auth === "signed-out") return <Shell><p role="status" className="text-ink-2">Loading…</p></Shell>;
 
-  if (auth !== "ok") {
+  if (auth === "forbidden") {
     return (
       <Shell>
         <div className="glass squircle mx-auto max-w-lg rounded-card p-8 text-center">
-          <h2 className="text-xl font-semibold text-ink">{auth === "forbidden" ? "No access" : "Sign in to continue"}</h2>
-          <p className="mt-3 text-ink-2">
-            {auth === "forbidden"
-              ? "You are signed in, but your account doesn’t have staff access."
-              : "The staff inbox is private. Use your company account."}
-          </p>
-          {loginError && (
-            <p role="alert" className="mt-4 rounded-control border border-invalid bg-invalid/10 p-3 text-sm text-ink">
-              {loginError}
-            </p>
-          )}
-          {/* Full navigation (not client routing): the API redirects to the company identity provider. */}
-          <a
-            href="/api/v1/auth/login"
-            className="mt-6 inline-flex min-h-11 items-center rounded-full bg-action px-6 font-semibold text-white shadow-action hover:bg-action-hover"
-          >
-            Sign in with company account
+          <h2 className="text-xl font-semibold text-ink">No access</h2>
+          <p className="mt-3 text-ink-2">You are signed in, but your account doesn’t have staff access.</p>
+          <a href={loginPath()} className="mt-6 inline-flex min-h-11 items-center rounded-full bg-action px-6 font-semibold text-white shadow-action hover:bg-action-hover">
+            Back to sign-in
           </a>
         </div>
       </Shell>
@@ -155,9 +160,16 @@ export function StaffInbox({ serviceNames }: { serviceNames: Record<string, stri
     setSearch(query.trim());
   };
 
+  const sections: Section[] = [
+    "inquiries",
+    ...(me?.manager ? (["applications"] as const) : []),
+    "profile",
+    ...(me?.admin ? (["users", "mail"] as const) : []),
+  ];
+
   const signOut = async () => {
-    await fetch("/api/v1/auth/logout", { method: "POST", credentials: "same-origin", headers: { "X-XSRF-TOKEN": csrfToken() } });
-    window.location.assign("/admin");
+    await fetch("/api/v1/auth/logout", { method: "POST", credentials: "same-origin", headers: { "X-XSRF-TOKEN": csrfToken() } }).catch(() => null);
+    window.location.assign(loginPath());
   };
 
   return (
@@ -166,7 +178,7 @@ export function StaffInbox({ serviceNames }: { serviceNames: Record<string, stri
         <div className="flex flex-wrap items-center gap-3 text-sm text-ink-2">
           <span>
             Signed in as <strong className="text-ink">{me?.name}</strong>
-            {me?.manager && <span className="ms-2 rounded-full border border-hairline px-2 py-0.5 text-xs">Manager</span>}
+            {me?.manager && <span className="ms-2 rounded-full border border-hairline px-2 py-0.5 text-xs">{me.admin ? "Administrator" : "Manager"}</span>}
           </span>
           <button type="button" onClick={signOut} className="min-h-11 rounded-full border border-hairline px-4 hover:bg-white/5">
             Sign out
@@ -174,14 +186,25 @@ export function StaffInbox({ serviceNames }: { serviceNames: Record<string, stri
         </div>
       }
     >
-      {me?.manager && <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Dashboard sections">
-        {(["inquiries", "applications"] as const).map(key => <button key={key} type="button"
+      {mustChangePassword && section !== "profile" && (
+        <p role="status" lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}
+          className="mb-6 flex flex-wrap items-center gap-3 rounded-control border border-hairline bg-action/15 p-3 text-sm text-ink">
+          {t.panel.temporaryPassword}
+          <button type="button" className="link-inline min-h-11" onClick={() => { setReference(null); setSection("profile"); }}>{t.panel.changeNow}</button>
+        </p>
+      )}
+      <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label={t.panel.sections} lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
+        {sections.map(key => <button key={key} type="button"
           aria-pressed={section === key} onClick={() => { setReference(null); setSection(key); }}
           className="min-h-11 rounded-full border border-hairline px-4 font-semibold aria-pressed:bg-action aria-pressed:text-white">
-          {key === "inquiries" ? "Contact inquiries" : "Career applications"}
+          {t.panel[key]}
         </button>)}
-      </div>}
-      {section === "applications" && me?.manager ? <ApplicationInbox /> : <>
+      </div>
+      {section === "applications" && me?.manager ? <ApplicationInbox />
+        : section === "profile" ? <ProfileSettings locale={locale} onChange={(p) => setMustChangePassword(p.mustChangePassword)} />
+        : section === "users" && me?.admin ? <UserAdmin locale={locale} />
+        : section === "mail" && me?.admin ? <MailSettings locale={locale} />
+        : <>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div role="tablist" aria-label="Inbox views" className="inline-flex rounded-full border border-hairline bg-chrome/60 p-1">
           {VIEWS.map((v) => (

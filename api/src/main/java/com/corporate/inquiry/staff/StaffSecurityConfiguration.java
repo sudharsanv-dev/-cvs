@@ -1,11 +1,16 @@
 package com.corporate.inquiry.staff;
 
+import com.corporate.inquiry.admin.AdminAccounts;
+import com.corporate.inquiry.admin.AdminRole;
+import com.corporate.inquiry.admin.AdminSessionGuard;
+import com.corporate.inquiry.admin.StaffSessions;
 import com.corporate.inquiry.common.ProblemDetail;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -14,7 +19,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserService;
 import org.springframework.security.oauth2.client.userinfo.OAuth2UserService;
@@ -23,6 +27,7 @@ import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import tools.jackson.databind.ObjectMapper;
 
@@ -30,40 +35,54 @@ import tools.jackson.databind.ObjectMapper;
  * Private staff inbox security (checked first; the public, stateless chain in
  * common.SecurityConfiguration handles everything else, including POST /api/v1/inquiries).
  *
- * - Sign-in: OpenID Connect against the company IdP (StaffSso). Roles come from an IdP claim:
- *   ROLE_STAFF for staff, ROLE_STAFF + ROLE_MANAGER for managers; anyone else is refused at login.
- * - Every admin read and write requires ROLE_STAFF; reassigning and the staff list need ROLE_MANAGER.
+ * - Sign-in, two ways, both ending in the same CVS_STAFF_SESSION session:
+ *   email + password (admin_user, POST /api/v1/auth/password-login) and, when configured,
+ *   company SSO through OpenID Connect (StaffSso).
+ * - Roles (admin.AdminRole): ROLE_STAFF for staff; + ROLE_MANAGER for managers; + ROLE_ADMIN for
+ *   administrators. Password accounts take the role stored in admin_user; SSO accounts take it from
+ *   an IdP claim and anyone without a staff value is refused at sign-in.
+ * - Every admin read and write requires ROLE_STAFF; reassigning, the staff list and career
+ *   applications need ROLE_MANAGER (so ADMIN sees them too; ordinary STAFF never see CVs).
  *   Ownership rules (claim, status) are enforced again in StaffInboxService.
- * - Sessions: HttpOnly, SameSite=Lax cookie (application.properties). CSRF: double-submit token
- *   (XSRF-TOKEN cookie echoed in the X-XSRF-TOKEN header) on every state-changing request.
+ * - Sessions: HttpOnly, SameSite=Lax cookie (application.properties); AdminSessionGuard ends a
+ *   session at once when its account is deactivated. CSRF: double-submit token (XSRF-TOKEN cookie
+ *   echoed in the X-XSRF-TOKEN header) on every state-changing request, password sign-in included.
  * - Unauthenticated API calls get 401 JSON (never a login redirect); wrong role gets 403 JSON.
  */
 @Configuration
 public class StaffSecurityConfiguration {
+    private static final Logger log = LoggerFactory.getLogger(StaffSecurityConfiguration.class);
     public static final String ADMIN = "/api/v1/admin";
     public static final String AUTH = "/api/v1/auth";
 
     @Bean
     @Order(1)
-    public SecurityFilterChain staffInbox(HttpSecurity http, StaffSso sso, StaffDirectory directory, ObjectMapper json) throws Exception {
+    public SecurityFilterChain staffInbox(HttpSecurity http, StaffSso sso, StaffDirectory directory, AdminAccounts accounts,
+                                          StaffSessions sessions, ObjectMapper json) throws Exception {
         http.securityMatcher(ADMIN + "/**", AUTH + "/**")
             .csrf(csrf -> csrf.spa())
             .cors(cors -> cors.disable())
             .httpBasic(basic -> basic.disable())
             .formLogin(form -> form.disable())
             .requestCache(cache -> cache.disable())
+            .securityContext(context -> context.securityContextRepository(sessions.repository()))
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
             .authorizeHttpRequests(rules -> rules
-                .requestMatchers(HttpMethod.GET, AUTH + "/login").permitAll()
+                .requestMatchers(HttpMethod.GET, AUTH + "/login", AUTH + "/options").permitAll()
+                .requestMatchers(HttpMethod.POST, AUTH + "/password-login").permitAll()
                 .requestMatchers(AUTH + "/oauth2/**", AUTH + "/login/oauth2/**").permitAll()
                 .requestMatchers(HttpMethod.POST, AUTH + "/logout").authenticated()
                 .requestMatchers(HttpMethod.POST, ADMIN + "/inquiries/*/assign").hasRole("MANAGER")
                 .requestMatchers(HttpMethod.GET, ADMIN + "/staff").hasRole("MANAGER")
                 .requestMatchers(ADMIN + "/applications", ADMIN + "/applications/**").hasRole("MANAGER")
+                .requestMatchers(ADMIN + "/users", ADMIN + "/users/**").hasRole("ADMIN")
+                .requestMatchers(ADMIN + "/mail/**").hasRole("ADMIN")
+                .requestMatchers(ADMIN + "/content", ADMIN + "/content/**", ADMIN + "/media", ADMIN + "/media/**", ADMIN + "/audit").hasRole("ADMIN")
                 .requestMatchers(ADMIN + "/**").hasRole("STAFF")
                 .anyRequest().denyAll())
+            .addFilterBefore(new AdminSessionGuard(accounts, sessions, json), AuthorizationFilter.class)
             .exceptionHandling(e -> e
-                .authenticationEntryPoint((req, res, ex) -> problem(json, req, res, HttpStatus.UNAUTHORIZED, "Sign in with your company account."))
+                .authenticationEntryPoint((req, res, ex) -> problem(json, req, res, HttpStatus.UNAUTHORIZED, "Sign in to continue."))
                 .accessDeniedHandler((req, res, ex) -> problem(json, req, res, HttpStatus.FORBIDDEN, "You do not have permission for this action.")))
             .logout(logout -> logout
                 .logoutUrl(AUTH + "/logout")
@@ -78,33 +97,43 @@ public class StaffSecurityConfiguration {
                 .clientRegistrationRepository(sso.repository())
                 .authorizationEndpoint(a -> a.baseUri(AUTH + "/oauth2/authorization"))
                 .redirectionEndpoint(r -> r.baseUri(AUTH + "/login/oauth2/code/*"))
-                .userInfoEndpoint(u -> u.oidcUserService(staffUsers(sso)))
+                .userInfoEndpoint(u -> u.oidcUserService(staffUsers(sso, accounts)))
                 .successHandler((req, res, auth) -> {
-                    directory.recordLogin((OidcUser) auth.getPrincipal());
+                    var user = (OidcUser) auth.getPrincipal();
+                    directory.recordLogin(user);
+                    try {
+                        accounts.recordSsoLogin(user.getSubject(), user.getEmail(), StaffDirectory.displayName(user), AdminRole.of(auth));
+                    } catch (RuntimeException failure) {
+                        log.warn("ADMIN_SSO_RECORD_FAILED category={}", failure.getClass().getSimpleName());
+                    }
                     res.sendRedirect("/admin");
                 })
+                // One sign-in page explains every failure (/admin/login?error=forbidden|signin).
                 .failureHandler((req, res, ex) -> {
                     String code = ex instanceof OAuth2AuthenticationException oauth && "access_denied".equals(oauth.getError().getErrorCode())
                         ? "forbidden" : "signin";
-                    res.sendRedirect("/admin?error=" + code);
+                    res.sendRedirect("/admin/login?error=" + code);
                 }));
         }
         return http.build();
     }
 
-    /** Maps the IdP's role claim to ROLE_STAFF / ROLE_MANAGER and refuses everyone else. */
-    static OAuth2UserService<OidcUserRequest, OidcUser> staffUsers(StaffSso sso) {
+    /**
+     * Maps the IdP's role claim to ROLE_STAFF / ROLE_MANAGER / ROLE_ADMIN and refuses everyone else,
+     * including SSO accounts an administrator has deactivated in the panel.
+     */
+    static OAuth2UserService<OidcUserRequest, OidcUser> staffUsers(StaffSso sso, AdminAccounts accounts) {
         var delegate = new OidcUserService();
         return request -> {
             OidcUser user = delegate.loadUser(request);
-            var role = sso.roleFor(user.getClaims().get(sso.rolesClaim), user.getEmail());
-            if (role == StaffSso.Role.NONE) {
+            AdminRole role = sso.roleFor(user.getClaims().get(sso.rolesClaim), user.getEmail());
+            if (role == null) {
                 throw new OAuth2AuthenticationException(new OAuth2Error("access_denied", "Not a member of the staff inbox groups.", null));
             }
-            var authorities = new ArrayList<SimpleGrantedAuthority>();
-            authorities.add(new SimpleGrantedAuthority("ROLE_STAFF"));
-            if (role == StaffSso.Role.MANAGER) authorities.add(new SimpleGrantedAuthority("ROLE_MANAGER"));
-            return new DefaultOidcUser(authorities, user.getIdToken(), user.getUserInfo(), "sub");
+            if (accounts.ssoDeactivated(user.getSubject())) {
+                throw new OAuth2AuthenticationException(new OAuth2Error("access_denied", "This account has been deactivated.", null));
+            }
+            return new DefaultOidcUser(role.authorities(), user.getIdToken(), user.getUserInfo(), "sub");
         };
     }
 

@@ -104,6 +104,12 @@ All sensitive values must be injected securely via AWS Secrets Manager or AWS Sy
 | `SPRING_MAIL_PORT` | Yes | Runtime | SMTP port (`587`). |
 | `SPRING_MAIL_USERNAME` | Yes | Runtime | SMTP username (injected via secret store). |
 | `SPRING_MAIL_PASSWORD` | Yes | Runtime | SMTP password (injected via secret store). |
+| `SMTP_AUTH` | No | Runtime | SMTP AUTH (default `true`; automatically off when `SPRING_MAIL_USERNAME` is empty). See §11. |
+| `SMTP_STARTTLS` | No | Runtime | Use STARTTLS when the server offers it (default `true`). |
+| `SMTP_STARTTLS_REQUIRED` | Yes (prod) | Runtime | Default `false` (local sinks have no TLS). **Set `true` in production** (SES on 587). |
+| `CAREERS_MAIL_TO` | No | Runtime | Recruiting inbox for career applications; empty = `INQUIRY_MAIL_TO`. |
+| `ADMIN_BOOTSTRAP_EMAIL` / `ADMIN_BOOTSTRAP_PASSWORD` | First deploy | Runtime | Creates the first admin when none exists; remove after first sign-in. See §10. |
+| `CONTENT_EDITING_ENABLED` | No | Runtime | Phase 2 content draft API; default `false`. See §12. |
 | `CAPTCHA_SECRET` | No | Runtime | Optional secret key for turnstile/captcha verification in production. |
 
 ---
@@ -298,6 +304,9 @@ Therefore:
 
 ## 8. Staff inbox (/admin) — company SSO (OpenID Connect)
 
+> Since 2026-11-28 the panel's primary sign-in is **email + password** (§10). Company SSO below is
+> optional: when configured, `/admin/login` shows "Sign in with company account" as a second button.
+
 The private staff inbox is served by the website at `/admin`; sign-in, sessions, CSRF and every
 permission check live in the Spring Boot API (`api/.../staff`). The API acts as an OIDC client of the
 company identity provider. **MFA is enforced at the IdP.** No CRM or staff-identity integration existed
@@ -314,9 +323,10 @@ in the repository, so this is the integration (build plan D10 / §349).
 | `STAFF_OIDC_ROLES_CLAIM` | Entra: `roles` (app roles) or `groups` · Okta: `groups` | Claim that carries staff/manager membership (add it to the ID token at the IdP). |
 | `STAFF_OIDC_STAFF_VALUES` | `cvs-staff` | Comma-separated claim values that grant staff access. |
 | `STAFF_OIDC_MANAGER_VALUES` | `cvs-managers` | Values that grant manager access (reassigning). Managers are also staff. |
+| `STAFF_OIDC_ADMIN_VALUES` | `cvs-admins` | Optional (default empty). Values that grant the ADMIN role (users, email settings, content). |
 | `STAFF_OIDC_ALLOWED_EMAIL_DOMAINS` | `cloudvantagesolutions.com` | Optional extra gate on the `email` claim. |
 | `STAFF_OIDC_SCOPES` | `openid,profile,email` | Default is fine. |
-| `STAFF_COOKIE_SECURE` | `true` | Keep `true` in every HTTPS environment (default). `false` only for local http testing. |
+| `STAFF_COOKIE_SECURE` | `true` | Keep `true` in every HTTPS environment (default). `false` only for plain-http hosts (local, or an http preview host with `SITE_INDEXABLE=false`): browsers drop Secure cookies on http and sign-in loops back to `/admin/login`. The API logs a warning at startup when the value does not match the redirect URI's scheme. |
 | `STAFF_SESSION_TIMEOUT` | `8h` | Idle timeout of the staff session. |
 
 **IdP app registration:** web application, authorization code flow, redirect URI as above, ID token
@@ -368,3 +378,163 @@ Migration `V2__service_interest_and_staff_inbox.sql` adds nullable/defaulted col
   - CloudFront/ALB must allow request bodies up to 6 MB on `POST /api/v1/careers/apply`.
   - CVs are personal data stored in the database: agree a retention period and add it to the privacy notice.
 - **Site navigator ("Ask Cloud Vantage"):** answers come from `lib/assistant/site-navigator.ts` over the site's own content. No Gemini, no API key, no voice. `GEMINI_*` and `ASSISTANT_ENABLED` are no longer used; CSP `connect-src` is `'self'` and `Permissions-Policy` has `microphone=()`.
+
+---
+
+## 10. Admin sign-in: email + password (2026-11-28)
+
+Owner decision: the admin panel (`/admin`) uses its own accounts with email + password. Company SSO
+(§8) keeps working as an optional second button when it is configured. Both end in the same
+`CVS_STAFF_SESSION` session and the same roles.
+
+### Roles
+
+| Role | Sees | Can also |
+|---|---|---|
+| `STAFF` | Contact inquiries | Claim inquiries, move their own inquiries New → Contacted → Closed |
+| `MANAGER` | Contact inquiries **and** career applications (with CV download) | Reassign inquiries, update application status |
+| `ADMIN` | Everything a manager sees | Manage admin users, see SMTP status and send a test email, read content/media/audit (Phase 2) |
+
+Career applications contain CVs (personal data), so they stay **manager and admin only**: ordinary
+`STAFF` accounts never see them, also not by email notification.
+
+Application status changes are audited like inquiries: `V6__application_activity.sql` adds
+`application_activity` (actor, from, to, time; deleted together with its application), shown as
+"History" under each application and served by `GET /api/v1/admin/applications/{reference}/activity`.
+The application list also shows the email-notification status of each application.
+
+### Create the first administrator
+
+Set these on the API task (secret store for the password), deploy, sign in, then **remove them**:
+
+| Variable | Example | Notes |
+|---|---|---|
+| `ADMIN_BOOTSTRAP_EMAIL` | `owner@cloudvantagesolutions.com` | Used only when **no active ADMIN account exists**. |
+| `ADMIN_BOOTSTRAP_PASSWORD` | (secret) | 12+ characters, at most 72 bytes, three of: lower case / upper case / digit / symbol; must not contain the email name. Stored as a bcrypt hash, never logged. |
+| `ADMIN_BOOTSTRAP_NAME` | `Owner` | Optional display name (default `Administrator`). |
+
+At startup the API logs `ADMIN_BOOTSTRAP created the first administrator (o***@…)`, or why it skipped
+(already an admin, weak password, invalid email). The bootstrap account is flagged so the panel asks
+for a new password at first sign-in (Profile → Change password). Further users are added in the panel
+(Users, ADMIN only) with a temporary password.
+
+Recovery: if every administrator is deactivated or forgotten, set the two variables again with a new
+email and restart one API task.
+
+### Endpoints
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| `GET` | `/api/v1/auth/options` | anyone | `{password, sso, setupRequired}`; also issues the `XSRF-TOKEN` cookie |
+| `POST` | `/api/v1/auth/password-login` | anyone | JSON `{email, password}` + `X-XSRF-TOKEN`. `200 {redirect}`, `401 code=invalid`, `423 code=locked`, `429 code=rate_limited` |
+| `POST` | `/api/v1/auth/logout` | signed in | ends the session (`204`) |
+| `GET` | `/api/v1/auth/login` | anyone | starts company SSO; problems redirect to `/admin/login?error=setup` or `?error=unavailable` |
+| `GET` | `/api/v1/admin/me` | staff | now also returns `admin`, `role` and `authSource` (`PASSWORD`/`SSO`) |
+
+### Profile & settings, and user management
+
+In the panel, "Profile & settings" is available to every role and "Users" to administrators.
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| `GET` | `/api/v1/admin/profile` | staff | name, email, role, sign-in method, notification flags, `mustChangePassword` |
+| `PUT` | `/api/v1/admin/profile` | staff (password accounts) | `{displayName, email, currentPassword?}`; a new email needs the current password. SSO accounts: `422` (IdP-managed) |
+| `POST` | `/api/v1/admin/profile/password` | staff (password accounts) | `{currentPassword, newPassword}`; strength-checked; a wrong current password counts towards the lockout |
+| `PUT` | `/api/v1/admin/profile/notifications` | staff | `{notifyInquiries, notifyApplications}`; application emails (CVs) only for MANAGER/ADMIN |
+| `GET` | `/api/v1/admin/users` | ADMIN | everyone who can use the panel (password and SSO accounts) |
+| `POST` | `/api/v1/admin/users` | ADMIN | `{email, displayName, role, temporaryPassword}`; the person must change it at first sign-in |
+| `PUT` | `/api/v1/admin/users/{id}/role` | ADMIN | `{role}`; password accounts only (SSO roles follow the IdP) |
+| `POST` | `/api/v1/admin/users/{id}/deactivate` | ADMIN | ends access; open sessions end on their next request |
+| `POST` | `/api/v1/admin/users/{id}/activate` | ADMIN | restores access and clears a lockout |
+
+Safety rules: nobody changes their own role or deactivates themselves, and the last active
+administrator cannot be demoted or deactivated (`409`). Every change is written to `admin_audit_log`.
+All writes need the CSRF header.
+
+### Security behaviour
+
+- Passwords: bcrypt (`ADMIN_BCRYPT_STRENGTH`, default 12). Every attempt runs exactly one bcrypt
+  comparison, and unknown email, wrong password and deactivated account all return the same
+  `401 invalid`, so responses do not reveal which emails have accounts.
+- Lockout: after `ADMIN_LOGIN_MAX_FAILURES` (default 5) wrong passwords the account is locked for
+  `ADMIN_LOGIN_LOCKOUT_MINUTES` (default 15). Unknown emails are tracked the same way in memory, so
+  `423 locked` is not an account oracle either. An administrator can unlock by re-activating the user.
+- Rate limit: `ADMIN_LOGIN_RATE_PER_MINUTE` / `ADMIN_LOGIN_RATE_PER_HOUR` (default 10 / 60) per client
+  IP, using the same trusted-proxy rules as the contact form but a separate bucket.
+- CSRF: the sign-in POST is CSRF-protected with the same double-submit cookie as every staff write.
+- Session: new session id at sign-in (no fixation), CSRF token rotated, HttpOnly + SameSite=Lax +
+  Secure cookie (see `STAFF_COOKIE_SECURE` in §8). A deactivated account's open sessions end on their
+  next request (`401 code=signed_out`); role changes apply immediately.
+- Audit: sign-ins (succeeded, failed, locked, refused) are written to `admin_audit_log`; failed
+  attempts for unknown emails are not stored.
+- MFA: the `admin_user.totp_secret` column is reserved for a later TOTP step; it is not used yet.
+
+### One sign-in page
+
+`/admin/login` (and `/ar/admin/login`) explains every outcome: wrong credentials, locked, rate
+limited, session ended, company sign-in not configured (`setup`), API or identity provider
+unreachable (`unavailable`), not in the staff groups (`forbidden`), SSO error (`signin`). `/admin`
+forwards signed-out visitors there, and the sign-in page forwards signed-in visitors to `/admin`.
+
+### Database
+
+`V5__admin_user_and_audit_log.sql` (additive): `admin_user` (email unique per sign-in method, bcrypt
+`password_hash`, `role` ADMIN, MANAGER or STAFF, `active`, `failed_attempts`, `locked_until`,
+`last_login_at`, `must_change_password`, `notify_inquiries`, `notify_applications`, `totp_secret`,
+timestamps) and the append-only `admin_audit_log`. SSO users get an `admin_user` row (`auth_source =
+SSO`, no password) at their first company sign-in so they can set notification preferences and be
+deactivated; their name, email and role keep following the identity provider.
+
+---
+
+## 11. SMTP and notification emails (2026-11-28)
+
+### Required on the API task (Amazon SES on port 587)
+
+| Variable | Value | Notes |
+|---|---|---|
+| `INQUIRY_MAIL_ENABLED` | `true` | `false` = nothing is sent; outbox rows become `SKIPPED` and the panel shows "Not sent (mail disabled)". |
+| `SPRING_MAIL_HOST` | `email-smtp.<region>.amazonaws.com` | |
+| `SPRING_MAIL_PORT` | `587` | STARTTLS port. (465 = implicit TLS, not covered by these defaults.) |
+| `SPRING_MAIL_USERNAME` / `SPRING_MAIL_PASSWORD` | SES SMTP credentials | Secret store only. Never shown in the panel or logs. |
+| `SMTP_STARTTLS_REQUIRED` | `true` | Refuse to send without encryption. The API logs a warning in the `production` profile when it is not `true`. |
+| `SMTP_AUTH` | `true` (default) | Switched off automatically when no username is set (local capture sinks). |
+| `SMTP_STARTTLS` | `true` (default) | |
+| `INQUIRY_MAIL_FROM` | verified SES sender | e.g. `inquiries@cloudvantagesolutions.com` |
+| `INQUIRY_MAIL_TO` | company inbox for contact inquiries | Always receives inquiry emails. |
+| `CAREERS_MAIL_TO` | recruiting inbox | Always receives application emails (with CV); empty = `INQUIRY_MAIL_TO`. |
+
+Local development and CI capture sinks (`tools/smtp-sink.mjs`) need no change: no username means no
+AUTH, and STARTTLS is only used when the server offers it.
+
+### Behaviour
+
+- **Reply-To**: inquiry emails reply to the visitor (application emails already replied to the candidate).
+- **Opted-in admins**: active admin users who switched on "New contact inquiries" / "New career
+  applications" in Profile & settings receive the email as **Bcc**, in addition to the company inbox
+  (`To`). Application emails (CVs) only go to opted-in managers and administrators. If the opt-in
+  lookup fails, the company inbox is still notified.
+- **Honest status**: `outbox_event.status` gains `SKIPPED` (`V7__outbox_skipped_status.sql`) for
+  "mail disabled". It is never reported as `SENT`.
+- **Error categories** stored in `outbox_event.last_error` (never raw server text): `TLS_REQUIRED`
+  (new: `530 … STARTTLS`), `AUTHENTICATION_FAILED`, `CONNECTION_TIMEOUT`, `RECIPIENT_REJECTED`,
+  `RATE_LIMITED`, `MAIL_SERVER_UNAVAILABLE`, `DELIVERY_ERROR`.
+
+### Admin panel: Email delivery (ADMIN only)
+
+| Method | Path | Notes |
+|---|---|---|
+| `GET` | `/api/v1/admin/mail/status` | enabled, configured, host:port, STARTTLS / required, whether AUTH is used, From, company inboxes, queue counts (pending / failed / skipped), last success, last failure category. No username or password. |
+| `POST` | `/api/v1/admin/mail/test` | CSRF; sends one test email to the signed-in admin's own address; returns `{sent, category}`. 3 per minute per admin; audited as `MAIL_TEST`. |
+
+Last success / failure come from the outbox (all API tasks) plus this task's most recent test email.
+
+---
+
+## 12. Phase 2 readiness: content editing schema (2026-11-28)
+
+`V8__content_editing_phase2.sql` adds `site_content`, `site_content_revision` and `media_asset`
+(additive; nothing on the public site reads them). ADMIN-only endpoints under
+`/api/v1/admin/content`, `/api/v1/admin/media` and `/api/v1/admin/audit` read them; saving drafts
+(`PUT /api/v1/admin/content/{key}/draft`) is refused until `CONTENT_EDITING_ENABLED=true` (default
+`false`). Key mapping and rollout plan: `docs/production-readiness/phase-2-content-editing.md`.
