@@ -1,6 +1,6 @@
 "use client";
 
-import { api, ApiError, csrfToken } from "./client";
+import { api, ApiError, csrfToken, loginPath } from "./client";
 import { ApplicationInbox } from "./application-inbox";
 import { useEffect, useState, type FormEvent } from "react";
 
@@ -34,7 +34,10 @@ type Detail = {
   sourcePath: string | null;
   activity: Activity[];
 };
-type Me = { subject: string; name: string; email: string | null; manager: boolean };
+type Me = {
+  subject: string; name: string; email: string | null; manager: boolean; admin: boolean;
+  role: "STAFF" | "MANAGER" | "ADMIN"; authSource: "PASSWORD" | "SSO";
+};
 type StaffMember = { subject: string; name: string; email: string | null; manager: boolean };
 type View = "unassigned" | "mine" | "all";
 
@@ -58,7 +61,6 @@ const formatTime = (iso: string) =>
 export function StaffInbox({ serviceNames }: { serviceNames: Record<string, string> }) {
   const [me, setMe] = useState<Me | null>(null);
   const [auth, setAuth] = useState<"loading" | "signed-out" | "forbidden" | "unavailable" | "ok">("loading");
-  const [loginError, setLoginError] = useState<string | null>(null);
   const [view, setView] = useState<View>("unassigned");
   const [section, setSection] = useState<"inquiries" | "applications">("inquiries");
   const [query, setQuery] = useState("");
@@ -75,15 +77,23 @@ export function StaffInbox({ serviceNames }: { serviceNames: Record<string, stri
   const service = (slug: string | null) => (slug ? (serviceNames[slug] ?? slug) : "—");
 
   useEffect(() => {
+    // Sign-in (and every sign-in error) is handled on /admin/login; old ?error= links are forwarded there.
     const error = new URLSearchParams(window.location.search).get("error");
-    if (error === "forbidden") setLoginError("Your company account is not in the staff inbox group. Ask a manager for access.");
-    else if (error) setLoginError("Sign-in did not complete. Please try again.");
+    if (error) {
+      window.location.replace(loginPath(error));
+      return;
+    }
     api<Me>("/me")
       .then((m) => {
         setMe(m);
         setAuth("ok");
       })
-      .catch((e) => setAuth(e instanceof ApiError && e.status === 401 ? "signed-out" : e instanceof ApiError && e.status === 403 ? "forbidden" : "unavailable"));
+      .catch((e) => {
+        if (e instanceof ApiError && e.status === 401) {
+          setAuth("signed-out");
+          window.location.replace(loginPath(e.code === "signed_out" ? "signed_out" : undefined));
+        } else setAuth(e instanceof ApiError && e.status === 403 ? "forbidden" : "unavailable");
+      });
   }, []);
 
   useEffect(() => {
@@ -118,29 +128,16 @@ export function StaffInbox({ serviceNames }: { serviceNames: Record<string, stri
     </Shell>
   );
 
-  if (auth === "loading") return <Shell><p className="text-ink-2">Loading…</p></Shell>;
+  if (auth === "loading" || auth === "signed-out") return <Shell><p role="status" className="text-ink-2">Loading…</p></Shell>;
 
-  if (auth !== "ok") {
+  if (auth === "forbidden") {
     return (
       <Shell>
         <div className="glass squircle mx-auto max-w-lg rounded-card p-8 text-center">
-          <h2 className="text-xl font-semibold text-ink">{auth === "forbidden" ? "No access" : "Sign in to continue"}</h2>
-          <p className="mt-3 text-ink-2">
-            {auth === "forbidden"
-              ? "You are signed in, but your account doesn’t have staff access."
-              : "The staff inbox is private. Use your company account."}
-          </p>
-          {loginError && (
-            <p role="alert" className="mt-4 rounded-control border border-invalid bg-invalid/10 p-3 text-sm text-ink">
-              {loginError}
-            </p>
-          )}
-          {/* Full navigation (not client routing): the API redirects to the company identity provider. */}
-          <a
-            href="/api/v1/auth/login"
-            className="mt-6 inline-flex min-h-11 items-center rounded-full bg-action px-6 font-semibold text-white shadow-action hover:bg-action-hover"
-          >
-            Sign in with company account
+          <h2 className="text-xl font-semibold text-ink">No access</h2>
+          <p className="mt-3 text-ink-2">You are signed in, but your account doesn’t have staff access.</p>
+          <a href={loginPath()} className="mt-6 inline-flex min-h-11 items-center rounded-full bg-action px-6 font-semibold text-white shadow-action hover:bg-action-hover">
+            Back to sign-in
           </a>
         </div>
       </Shell>
@@ -156,8 +153,8 @@ export function StaffInbox({ serviceNames }: { serviceNames: Record<string, stri
   };
 
   const signOut = async () => {
-    await fetch("/api/v1/auth/logout", { method: "POST", credentials: "same-origin", headers: { "X-XSRF-TOKEN": csrfToken() } });
-    window.location.assign("/admin");
+    await fetch("/api/v1/auth/logout", { method: "POST", credentials: "same-origin", headers: { "X-XSRF-TOKEN": csrfToken() } }).catch(() => null);
+    window.location.assign(loginPath());
   };
 
   return (

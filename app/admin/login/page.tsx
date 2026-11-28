@@ -1,21 +1,18 @@
 import type { Metadata } from "next";
+import { AdminLoginForm } from "@/components/admin/login-form";
 import { getLocale } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Admin Login", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Admin Login", robots: { index: false, follow: false, nocache: true } };
+
+/** Error codes the API redirects back with (company sign-in) or the panel sends after a session ends. */
+const KNOWN_ERRORS = new Set(["setup", "unavailable", "forbidden", "signin", "locked", "signed_out"]);
 
 export default async function AdminLogin({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const ar = (await getLocale()) === "ar";
-  const needsSetup = (await searchParams).error === "setup";
-  return <section className="site-container flex justify-center py-20">
-    <div className="glass squircle w-full max-w-md rounded-card p-8">
-      <h1 className="type-section">{ar ? "دخول الإدارة" : "Admin Login"}</h1>
-      {needsSetup ? <p role="alert" className="my-5 text-ink-2">
-        {ar ? "لم يتم إعداد تسجيل الدخول بحساب الشركة بعد. تواصل مع مسؤول تقنية المعلومات لتفعيل الوصول." : "Company sign-in hasn’t been configured yet. Contact your IT administrator to enable access."}
-      </p> : <>
-      <p className="my-5 text-ink-2">{ar ? "استخدم حساب الشركة للوصول إلى لوحة الإدارة." : "Use your company account to access the staff dashboard."}</p>
-      <a className="inline-flex min-h-11 items-center rounded-full bg-action px-5 font-semibold text-white hover:bg-action-hover"
-        href="/api/v1/auth/login">{ar ? "الدخول بحساب الشركة" : "Sign in with company account"}</a>
-      </>}
-    </div>
-  </section>;
+  const locale = await getLocale();
+  const error = (await searchParams).error;
+  return (
+    <section className="site-container flex justify-center py-20">
+      <AdminLoginForm locale={locale} initialError={error && KNOWN_ERRORS.has(error) ? error : null} />
+    </section>
+  );
 }

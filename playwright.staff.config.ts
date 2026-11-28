@@ -1,4 +1,5 @@
 import { defineConfig } from "@playwright/test";
+import { ADMIN_EMAIL, ADMIN_PASSWORD } from "./tests/staff/admin-account";
 
 /**
  * Full staff-inbox journey against REAL services (no mocks):
@@ -8,7 +9,8 @@ import { defineConfig } from "@playwright/test";
  *   npx playwright test -c playwright.staff.config.ts
  *
  * Needs local MySQL with cvs_inquiry_test and api/.env.local DB credentials (see DEPLOYMENT.md).
- * Uses a test IdP, test database and a loopback SMTP capture service.
+ * Uses a test IdP, test database and a loopback SMTP capture service. A test-only first
+ * administrator (tests/staff/admin-account.ts) is bootstrapped for the email + password journey.
  */
 const SITE = "http://localhost:3100";
 // Own ports, so a locally running dev API on 8080/8081 is left alone.
@@ -61,6 +63,10 @@ export default defineConfig({
         STAFF_OIDC_STAFF_VALUES: "cvs-staff",
         STAFF_OIDC_MANAGER_VALUES: "cvs-managers",
         STAFF_COOKIE_SECURE: "false", // local http only
+        // First administrator for the email + password journey (test-only values, test database only).
+        ADMIN_BOOTSTRAP_EMAIL: ADMIN_EMAIL,
+        ADMIN_BOOTSTRAP_PASSWORD: ADMIN_PASSWORD,
+        ADMIN_BOOTSTRAP_NAME: "Ada Admin",
       },
     },
     {

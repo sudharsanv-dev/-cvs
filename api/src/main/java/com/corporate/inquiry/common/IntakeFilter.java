@@ -20,8 +20,7 @@ public final class IntakeFilter extends OncePerRequestFilter {
     private final ObjectMapper json;
     private final List<String> allowedOrigins;
     private final RateLimiter rateLimiter;
-    private final int proxyHops;
-    private final TrustedProxies trustedProxies;
+    private final ClientIpResolver clientIps;
 
     public IntakeFilter(ObjectMapper json, String rawOrigins, RateLimiter rateLimiter) {
         this(json, rawOrigins, rateLimiter, 0);
@@ -37,8 +36,7 @@ public final class IntakeFilter extends OncePerRequestFilter {
             ? Arrays.stream(rawOrigins.split(",")).map(String::trim).filter(s -> !s.isEmpty()).toList()
             : List.of("http://localhost:3050");
         this.rateLimiter = rateLimiter != null ? rateLimiter : new RateLimiter();
-        this.proxyHops = proxyHops;
-        this.trustedProxies = new TrustedProxies(trustedProxyCidrs);
+        this.clientIps = new ClientIpResolver(proxyHops, trustedProxyCidrs);
     }
 
     @Override
@@ -121,36 +119,9 @@ public final class IntakeFilter extends OncePerRequestFilter {
         chain.doFilter(new CachedRequest(req, bytes), res);
     }
 
+    /** Same resolution as {@link ClientIpResolver} (the filter keeps its own instance for its tests). */
     public String resolveClientIp(HttpServletRequest req) {
-        String remoteAddr = req.getRemoteAddr() != null ? req.getRemoteAddr().trim() : "unknown";
-        if (proxyHops <= 0) {
-            // hops=0: ignore X-Forwarded-For entirely and use getRemoteAddr()
-            return remoteAddr;
-        }
-
-        if (isLoopbackOrTrustedProxy(remoteAddr)) {
-            String xff = req.getHeader("X-Forwarded-For");
-            if (xff != null && !xff.isBlank()) {
-                List<String> entries = Arrays.stream(xff.split(","))
-                    .map(String::trim)
-                    .filter(s -> !s.isEmpty())
-                    .toList();
-                if (proxyHops <= entries.size()) {
-                    int targetIndex = entries.size() - proxyHops;
-                    String candidate = entries.get(targetIndex);
-                    String normalized = normalizeLiteralIp(candidate);
-                    if (normalized != null && !normalized.isBlank()) {
-                        return normalized;
-                    }
-                    // Malformed candidate IP falls back safely to remoteAddr
-                    return remoteAddr;
-                } else {
-                    // hops larger than the entry count falls back to remoteAddr (not entry 0)
-                    return remoteAddr;
-                }
-            }
-        }
-        return remoteAddr;
+        return clientIps.resolve(req);
     }
 
     public static String normalizeLiteralIp(String raw) {
@@ -257,10 +228,6 @@ public final class IntakeFilter extends OncePerRequestFilter {
         } catch (Exception e) {
             return s.toLowerCase();
         }
-    }
-
-    private boolean isLoopbackOrTrustedProxy(String addr) {
-        return trustedProxies.isTrusted(addr);
     }
 
     private void reject(HttpServletRequest req, HttpServletResponse res, HttpStatus status, String detail) throws IOException {

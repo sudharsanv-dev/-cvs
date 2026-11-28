@@ -1,5 +1,6 @@
 package com.corporate.inquiry.staff;
 
+import com.corporate.inquiry.admin.AdminRole;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
@@ -17,8 +18,8 @@ import org.springframework.stereotype.Component;
  * environment variables (see DEPLOYMENT.md, "Staff inbox SSO"), so any OIDC provider works:
  * Microsoft Entra ID, Okta, Google Workspace, Keycloak, or the local test provider in tools/test-idp.
  *
- * When STAFF_OIDC_ISSUER_URI / CLIENT_ID are not set, staff sign-in is simply unavailable and
- * every admin request is denied; the public inquiry API is unaffected.
+ * Company SSO is optional: when STAFF_OIDC_ISSUER_URI / CLIENT_ID are not set, /admin/login offers
+ * email + password sign-in only (admin package); the public inquiry API is unaffected.
  */
 @Component
 public class StaffSso {
@@ -32,6 +33,7 @@ public class StaffSso {
     final String rolesClaim;
     final Set<String> staffValues;
     final Set<String> managerValues;
+    final Set<String> adminValues;
     final Set<String> allowedEmailDomains;
     private volatile ClientRegistration registration;
 
@@ -44,6 +46,7 @@ public class StaffSso {
         @Value("${staff.oidc.roles-claim:groups}") String rolesClaim,
         @Value("${staff.oidc.staff-values:cvs-staff}") String staffValues,
         @Value("${staff.oidc.manager-values:cvs-managers}") String managerValues,
+        @Value("${staff.oidc.admin-values:}") String adminValues,
         @Value("${staff.oidc.allowed-email-domains:}") String allowedEmailDomains
     ) {
         this.issuerUri = issuerUri.trim();
@@ -54,11 +57,25 @@ public class StaffSso {
         this.rolesClaim = rolesClaim.trim();
         this.staffValues = split(staffValues);
         this.managerValues = split(managerValues);
+        this.adminValues = split(adminValues);
         this.allowedEmailDomains = split(allowedEmailDomains.toLowerCase(Locale.ROOT));
     }
 
     public boolean configured() {
         return !issuerUri.isEmpty() && !clientId.isEmpty();
+    }
+
+    /**
+     * True when the identity provider's discovery document can be loaded (cached after the first
+     * success). Checked before redirecting to the IdP, so an outage shows a friendly message, not a 500.
+     */
+    public boolean available() {
+        if (!configured()) return false;
+        try {
+            return registration() != null;
+        } catch (RuntimeException unreachable) {
+            return false;
+        }
     }
 
     /**
@@ -87,20 +104,19 @@ public class StaffSso {
         }
     }
 
-    /** Staff role from the configured claim: a string or a list of strings. */
-    Role roleFor(Object claim, String email) {
+    /** Admin-panel role from the configured claim (a string or a list of strings); null = no access. */
+    AdminRole roleFor(Object claim, String email) {
         Collection<?> values = claim instanceof Collection<?> c ? c : claim == null ? List.of() : List.of(claim);
         Set<String> have = values.stream().map(String::valueOf).collect(Collectors.toSet());
         if (!allowedEmailDomains.isEmpty()) {
             String domain = email == null ? "" : email.substring(email.lastIndexOf('@') + 1).toLowerCase(Locale.ROOT);
-            if (!allowedEmailDomains.contains(domain)) return Role.NONE;
+            if (!allowedEmailDomains.contains(domain)) return null;
         }
-        if (have.stream().anyMatch(managerValues::contains)) return Role.MANAGER;
-        if (have.stream().anyMatch(staffValues::contains)) return Role.STAFF;
-        return Role.NONE;
+        if (have.stream().anyMatch(adminValues::contains)) return AdminRole.ADMIN;
+        if (have.stream().anyMatch(managerValues::contains)) return AdminRole.MANAGER;
+        if (have.stream().anyMatch(staffValues::contains)) return AdminRole.STAFF;
+        return null;
     }
-
-    enum Role { NONE, STAFF, MANAGER }
 
     private static Set<String> split(String csv) {
         return Arrays.stream(csv.split(",")).map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toUnmodifiableSet());
