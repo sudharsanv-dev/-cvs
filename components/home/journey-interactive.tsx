@@ -47,13 +47,13 @@ export function JourneyInteractive({ eyebrow, title, intro, recordLabel, prevLab
               ))}
             </ol>
             <button type="button" onClick={() => go(-1)} aria-label={prevLabel} aria-controls="journey-detail" className="sig-round-btn">
-              <span aria-hidden="true" className="inline-block rtl:-scale-x-100">‹</span>
+              <span aria-hidden="true">‹</span>
             </button>
             <span className="rounded-full border border-[rgb(86_170_255/0.35)] px-3 py-1 text-xs font-semibold tabular-nums text-[#EAF2FF]">
               {String(activeIndex + 1).padStart(2, "0")} / {String(stages.length).padStart(2, "0")}
             </span>
             <button type="button" onClick={() => go(1)} aria-label={nextLabel} aria-controls="journey-detail" className="sig-round-btn">
-              <span aria-hidden="true" className="inline-block rtl:-scale-x-100">›</span>
+              <span aria-hidden="true">›</span>
             </button>
           </div>
 

@@ -1,3 +1,4 @@
+import { insightArticles } from "./insight-articles";
 /**
  * Cloud Vantage Solutions: single source of site content.
  * Real company details were taken from the existing staging repo
@@ -753,6 +754,51 @@ export const collections = {
     description: "Illustrative project scenarios showing how an engagement could unfold.",
     entries: [
       {
+        slug: "global-hr-payroll-consolidation",
+        title: "Global HR & Payroll Consolidation",
+        description: "Standardizing HR and payroll across multiple countries using Oracle Fusion HCM.",
+        sections: [
+          {
+            title: "The scenario",
+            text: "A manufacturer runs separate HR and payroll tools in each country. The team designs one Core HR model, then brings each country's payroll onto Oracle Fusion HCM in planned waves.",
+          },
+          {
+            title: "The approach",
+            text: "Each wave runs parallel payrolls against the legacy results, logs every difference and signs off country by country before the old system is switched off.",
+          },
+        ],
+      },
+      {
+        slug: "talent-transformation-global-workforce",
+        title: "Talent Transformation for a Global Workforce",
+        description: "Modernizing talent processes, performance and succession planning with Oracle Fusion HCM.",
+        sections: [
+          {
+            title: "The scenario",
+            text: "A logistics group with shore and fleet staff in several countries replaces spreadsheet reviews with Oracle Talent Management: one goal, performance and succession cycle for everyone.",
+          },
+          {
+            title: "The approach",
+            text: "The team pilots the cycle with one region, adjusts the review forms with line managers and then rolls it out with talent profiles that succession plans can draw on.",
+          },
+        ],
+      },
+      {
+        slug: "workforce-modernization-complex-industry",
+        title: "Workforce Modernization in a Complex Industry",
+        description: "Unifying HR, time & absence and reporting to improve workforce visibility and compliance.",
+        sections: [
+          {
+            title: "The scenario",
+            text: "An oil and gas operator tracks rotations, offshore shifts and absences in local tools. The team brings them into Oracle Time and Labor and Absence Management on one Core HR record.",
+          },
+          {
+            title: "The approach",
+            text: "Rotation patterns are modelled first, then tested against real rosters. Shared OTBI dashboards give HR and operations the same view of who is on site and who is due back.",
+          },
+        ],
+      },
+      {
         slug: "planning-a-global-hcm-rollout",
         title: "Planning a global HCM rollout",
         description: "An illustrative rollout spanning HR teams in multiple locations.",
@@ -777,14 +823,51 @@ export const collections = {
     ],
   },
   /**
-   * Insights: from https://cloudvan-ui.onrender.com/insights (owner instruction, 2026-11-20).
-   * The source has titles and summaries only, so these are listed on the index without
-   * detail pages. Add `sections` (article text) to an entry to publish its detail page.
+   * Insights: titles and summaries for the last three entries are from
+   * https://cloudvan-ui.onrender.com/insights (owner instruction, 2026-11-20); the first three and
+   * the migration title follow the approved Insights mockup (2026-11-28). Article text lives in
+   * content/insight-articles.ts (DRAFT: needs owner approval). Order = Insights page order.
    */
   insights: {
     title: "Latest insights",
     description: "Industry trends, Oracle updates, and technical deep-dives.",
     entries: [
+      {
+        slug: "whats-next-for-oracle-fusion-hcm",
+        date: "2026-10-20",
+        dateLabel: "October 20, 2026",
+        title: "What’s Next for Oracle Fusion HCM?",
+        description:
+          "Key trends, new capabilities, and innovation themes shaping the next phase of Oracle Fusion HCM.",
+        sections: insightArticles["whats-next-for-oracle-fusion-hcm"] ?? [],
+      },
+      {
+        slug: "designing-a-scalable-fusion-hcm-architecture",
+        date: "2026-10-12",
+        dateLabel: "October 12, 2026",
+        title: "Designing a Scalable Fusion HCM Architecture",
+        description:
+          "How to structure enterprise, legal entity, security and integration design so Oracle Fusion HCM keeps scaling as the organization grows.",
+        sections: insightArticles["designing-a-scalable-fusion-hcm-architecture"] ?? [],
+      },
+      {
+        slug: "migrating-legacy-hrms-to-oracle-fusion-hcm",
+        date: "2026-09-28",
+        dateLabel: "September 28, 2026",
+        title: "A Practical Roadmap for Migrating to Fusion HCM",
+        description:
+          "A comprehensive roadmap for enterprises transitioning from on-premise PeopleSoft / EBS HRMS systems to modern Oracle Cloud HCM.",
+        sections: insightArticles["migrating-legacy-hrms-to-oracle-fusion-hcm"] ?? [],
+      },
+      {
+        slug: "top-oracle-fusion-hcm-trends-2027",
+        date: "2026-10-05",
+        dateLabel: "October 5, 2026",
+        title: "Top Oracle Fusion HCM Trends to Watch in 2027",
+        description:
+          "The workforce, AI and employee-experience trends HR and IT leaders should plan for in their Oracle Fusion HCM roadmap.",
+        sections: insightArticles["top-oracle-fusion-hcm-trends-2027"] ?? [],
+      },
       {
         slug: "maximizing-roi-with-oracle-fusion-hcm",
         date: "2026-10-12",
@@ -792,16 +875,7 @@ export const collections = {
         title: "Maximizing ROI with Oracle Fusion HCM",
         description:
           "Discover proven strategies to optimize your human capital management deployment for long-term scalability and user adoption.",
-        sections: [],
-      },
-      {
-        slug: "migrating-legacy-hrms-to-oracle-fusion-hcm",
-        date: "2026-09-28",
-        dateLabel: "September 28, 2026",
-        title: "Migrating Legacy HRMS to Oracle Fusion HCM",
-        description:
-          "A comprehensive roadmap for enterprises transitioning from on-premise PeopleSoft / EBS HRMS systems to modern Oracle Cloud HCM.",
-        sections: [],
+        sections: insightArticles["maximizing-roi-with-oracle-fusion-hcm"] ?? [],
       },
       {
         slug: "modernizing-employee-journeys-with-redwood-ui",
@@ -810,7 +884,7 @@ export const collections = {
         title: "Modernizing Employee Journeys with Redwood UI",
         description:
           "How Oracle Redwood UI and Visual Builder Studio enable streamlined employee self-service and personalized workforce experiences.",
-        sections: [],
+        sections: insightArticles["modernizing-employee-journeys-with-redwood-ui"] ?? [],
       },
     ],
   },
@@ -845,6 +919,256 @@ export const collectionLabels = {
     cta: home.contact.cta,
   },
 } as const;
+
+/**
+ * Case studies index (approved mockup, 2026-11-28). The hero stats reuse home.trustStrip so the
+ * numbers stay in one place. Card metrics describe each illustrative scenario's scope only, never
+ * measured outcomes (see collectionLabels.illustrativeNote). `studies` matches collection slugs.
+ */
+export const caseStudiesPage = {
+  eyebrow: "Case studies",
+  // Mockup said "Real Transformation"; the scenarios are illustrative, so the headline makes no claim of real engagements.
+  titleWhite: "Enterprise Transformation",
+  titleJoin: "with",
+  titleAccent: "Oracle Fusion HCM",
+  lead: "Illustrative engagements across industries, showing how Oracle Fusion HCM standardizes HR, payroll and talent at enterprise scale.",
+  statsLabel: "Cloud Vantage at a glance",
+  filtersLabel: "Filter case studies by module",
+  filters: [
+    { id: "all", label: "All Case Studies", icon: "grid" },
+    { id: "core-hr", label: "Core HR", icon: "people" },
+    { id: "talent", label: "Talent", icon: "layers" },
+    { id: "time-absence", label: "Time & Absence", icon: "calendar" },
+    { id: "payroll", label: "Payroll", icon: "coins" },
+    { id: "transformation", label: "Transformation", icon: "gear" },
+  ],
+  industryLabel: "Industry:",
+  industries: [
+    { id: "all", label: "All Industries" },
+    { id: "manufacturing", label: "Manufacturing" },
+    { id: "logistics", label: "Logistics & Shipping" },
+    { id: "energy", label: "Oil & Gas" },
+    { id: "multi", label: "Multi-industry" },
+  ],
+  viewCta: "View Case Study",
+  slidesLabel: "Case study slides",
+  slideLabel: "Show case studies from",
+  empty: "No case studies match these filters yet.",
+  /** Screen-reader announcement after a filter change; "{n}" = number shown. */
+  results: "Case studies shown: {n}",
+  reset: "Show all case studies",
+  studies: [
+    {
+      slug: "global-hr-payroll-consolidation", industry: "manufacturing", icon: "factory", image: "manufacturing",
+      modules: ["core-hr", "payroll", "transformation"],
+      metrics: [
+        { icon: "people", value: "18,000+", label: "Employees" },
+        { icon: "globe", value: "6", label: "Countries" },
+        { icon: "chart", value: "3", label: "Rollout Waves" },
+      ],
+    },
+    {
+      slug: "talent-transformation-global-workforce", industry: "logistics", icon: "ship", image: "logistics",
+      modules: ["talent", "transformation"],
+      metrics: [
+        { icon: "people", value: "12,000+", label: "Employees" },
+        { icon: "globe", value: "8", label: "Countries" },
+        { icon: "chart", value: "4", label: "Talent Modules" },
+      ],
+    },
+    {
+      slug: "workforce-modernization-complex-industry", industry: "energy", icon: "rig", image: "energy",
+      modules: ["core-hr", "time-absence", "transformation"],
+      metrics: [
+        { icon: "people", value: "7,500+", label: "Employees" },
+        { icon: "globe", value: "4", label: "Regions" },
+        { icon: "chart", value: "24/7", label: "Shift Operations" },
+      ],
+    },
+    {
+      slug: "planning-a-global-hcm-rollout", industry: "multi", icon: "globe", image: "rollout",
+      modules: ["core-hr", "transformation"],
+      metrics: [
+        { icon: "people", value: "Pilot", label: "First Wave" },
+        { icon: "globe", value: "Multi", label: "Locations" },
+        { icon: "chart", value: "Phased", label: "Rollout" },
+      ],
+    },
+    {
+      slug: "reconciling-worker-records", industry: "multi", icon: "layers", image: "migration",
+      modules: ["core-hr", "transformation"],
+      metrics: [
+        { icon: "people", value: "Worker", label: "Records" },
+        { icon: "globe", value: "Local", label: "HR Sources" },
+        { icon: "chart", value: "Logged", label: "Exceptions" },
+      ],
+    },
+  ],
+};
+
+/**
+ * Insights index (approved mockup, 2026-11-28). `posts` adds the page-only data (topic, art) to
+ * collections.insights by slug. Read times are computed from the article text, never typed in.
+ */
+export const insightsPage = {
+  eyebrow: "Insights & Perspectives",
+  titleBefore: "Enterprise",
+  titleAccent: "Insights",
+  titleAfter: "& Deep Dives",
+  lead: "Trends, architecture, migration, and product innovation for Oracle Fusion HCM—practical insights to modernize HR, drive adoption, and create lasting business impact.",
+  topicsLabel: "Filter insights by topic",
+  topics: [
+    { id: "all", label: "All insights" },
+    { id: "trends", label: "Trends" },
+    { id: "architecture", label: "Architecture" },
+    { id: "migration", label: "Migration" },
+    { id: "innovation", label: "Innovation" },
+  ],
+  featuredSlug: "whats-next-for-oracle-fusion-hcm",
+  featuredLabel: "Featured insight",
+  featuredTopic: "Product innovation",
+  readCta: "Read the deep dive",
+  /** "{n}" is replaced with the computed minutes. */
+  readTime: "{n} min read",
+  publishedLabel: "Published",
+  readTimeLabel: "Reading time",
+  latestTitle: "Latest Insights",
+  latestLead: "In-depth articles, expert perspectives, and practical guidance on Oracle Fusion HCM.",
+  prevLabel: "Previous insights",
+  nextLabel: "Next insights",
+  empty: "No insights on this topic yet.",
+  /** Screen-reader announcement after a topic change; "{n}" = number shown. */
+  results: "Insights shown: {n}",
+  posts: [
+    { slug: "whats-next-for-oracle-fusion-hcm", topic: "innovation", image: "featured-tiles" },
+    { slug: "designing-a-scalable-fusion-hcm-architecture", topic: "architecture", image: "architecture" },
+    { slug: "migrating-legacy-hrms-to-oracle-fusion-hcm", topic: "migration", image: "migration" },
+    { slug: "top-oracle-fusion-hcm-trends-2027", topic: "trends", image: "trends" },
+    { slug: "maximizing-roi-with-oracle-fusion-hcm", topic: "trends", image: "roi" },
+    { slug: "modernizing-employee-journeys-with-redwood-ui", topic: "innovation", image: "redwood" },
+  ],
+  subscribe: {
+    title: "Stay Ahead with Fusion HCM Insights",
+    text: "Get the latest trends, product updates, and thought leadership—delivered to your inbox.",
+    explore: "Explore case studies",
+    cta: "Subscribe to updates",
+  },
+};
+
+/**
+ * Careers page (approved mockup, 2026-11-28). Roles, the apply form and offices come from `careers`
+ * and `offices`; this holds the page's own copy. Category keys match careers.openings.
+ */
+export const careersPage = {
+  eyebrow: "Careers at Cloud Vantage",
+  titleWhite: "Build Your Career in",
+  titleAccent: "Oracle Fusion HCM.",
+  lead: "Innovate, grow, and make an impact with a global team of Oracle Fusion HCM experts, Redwood UI specialists, and cloud talent.",
+  exploreCta: "Explore open positions",
+  lifeCta: "Life at Cloud Vantage",
+  hubsTitle: "Our Delivery Hubs",
+  /** Hub buttons filter the open positions to that city; "{city}" is replaced. */
+  hubAction: "Show open positions in {city}",
+  whyEyebrow: "Why join us",
+  whyTitle: "A great place to",
+  whyAccent: "learn, innovate and grow.",
+  perks: [
+    { art: "globe", icon: "globe", title: "Global Delivery", text: "Work on enterprise HCM programs for leading organizations across regions." },
+    { art: "layers", icon: "layers", title: "Technical Growth", text: "Continuously build expertise in Oracle Fusion HCM, integrations, AI, and cloud technologies." },
+    { art: "panel", icon: "grid", title: "Redwood UI Innovation", text: "Be at the forefront of modern employee experiences with Oracle Redwood UI & VBS." },
+    // [CONTENT_PENDING: owner to confirm the hybrid / flexible working policy before launch.]
+    { art: "wave", icon: "people", title: "Flexible Collaboration", text: "A people-first culture with hybrid ways of working, support, and work-life balance." },
+  ],
+  rolesEyebrow: "Open positions",
+  rolesTitleStart: "Explore",
+  rolesAccent: "opportunities",
+  rolesTitleEnd: "with us.",
+  rolesLead: "Find roles that match your skills and career goals in Oracle Fusion HCM and related technologies.",
+  search: "Search roles or cities",
+  allRoles: "All roles",
+  categories: { Functional: "Functional", Technical: "Technical", "Redwood UI": "Redwood UI" },
+  roleIcons: { "senior-hcm-functional-consultant": "people", "hcm-technical-developer": "code", "redwood-vbs-specialist": "layers", "orc-talent-specialist": "person" },
+  locationLabel: "Location",
+  typeLabel: "Employment type",
+  empty: "No matching roles. Try another city or role.",
+  /** Screen-reader announcement after a search/filter change; "{n}" = number shown. */
+  results: "Roles shown: {n}",
+  resultsFor: "Roles shown for {q}: {n}",
+  journeyEyebrow: "Our recruitment journey",
+  journeyTitle: "From application",
+  journeyAccent: "to onboarding.",
+  journeyLead: "A transparent, people-friendly hiring experience.",
+  steps: [
+    { icon: "doc", title: "Apply", text: "Submit your application for the desired role." },
+    { icon: "search", title: "Screen", text: "Our talent team reviews your profile." },
+    { icon: "people", title: "Interview", text: "Technical and functional discussions with our experts." },
+    { icon: "handshake", title: "Offer", text: "Receive and review your offer." },
+    { icon: "rocket", title: "Onboard & Grow", text: "Join the team and accelerate your career with us." },
+  ],
+  ask: {
+    title: "Ask about careers",
+    text: "Have questions about a role, the hiring process, or life at Cloud Vantage? Our recruitment team is here to help.",
+    emailLabel: "Email",
+    phoneLabel: "Phone",
+    hoursLabel: "Hours",
+    // [CONTENT_PENDING: owner to confirm the recruitment team's hours before launch.]
+    hours: "Mon – Fri, 9:00 AM – 6:00 PM IST",
+    cta: "Contact Recruitment Team",
+  },
+};
+
+/**
+ * About page (approved mockup, 2026-11-28). Values, story text, leaders, FAQ and stats reuse
+ * `about`, `leaders` and `home.trustStrip`. Mockup items that would be new factual claims were
+ * replaced with existing facts: locations (Middle East & USA clients, Chennai & Madurai delivery),
+ * the stats band, and the "Watch overview" video, which does not exist.
+ */
+export const aboutPage = {
+  eyebrow: "About Cloud Vantage",
+  titleWhite: "A Partner for Your",
+  titleAccent: "Oracle Fusion HCM Journey",
+  lead: "A specialized Oracle Fusion HCM consulting company delivering enterprise HR transformation for clients in the Middle East and USA, with delivery centres in Chennai and Madurai, India.",
+  storyCta: "Our Story",
+  teamCta: "Meet the Team",
+  // [CONTENT_PENDING: owner to approve these shorter vision/mission lines (mockup wording); the originals are about.drivingForce.]
+  vision: { title: "Our", accent: "Vision", text: "To be a globally preferred Oracle Fusion HCM partner, creating people-centric digital workplaces." },
+  mission: { title: "Our", accent: "Mission", text: "To empower organizations with innovative, reliable and scalable Oracle HCM solutions that drive business value and employee success." },
+  valuesTitle: "Our",
+  valuesAccent: "Values",
+  /** Icon per about.values item, same order (Innovation, Integrity, Excellence, Client-Centricity). */
+  valueIcons: ["bolt", "handshake", "shield", "people"],
+  storyEyebrow: "Our story",
+  storyTitle: "A Journey of",
+  storyAccent: "Growth & Trust",
+  storyLead: "Dedicated exclusively to Oracle Fusion HCM, we build long-term partnerships on expertise, transparency and a commitment to customer success.",
+  storyMore: "Read our full story",
+  timelineLabel: "Who we are",
+  // Facts from about.story / home.why / offices, shown as an unordered set (no dates, no claimed order).
+  // [CONTENT_PENDING: if the owner supplies dated milestones (the mockup showed 2006-2026), switch back to a dated timeline.]
+  milestones: [
+    { icon: "sprout", label: "Founded", text: "Founded by industry veterans." },
+    { icon: "people", label: "India delivery", text: "Registered office and delivery centres in Madurai and Chennai." },
+    { icon: "cloud", label: "Fusion HCM focus", text: "Dedicated exclusively to Oracle Fusion HCM." },
+    { icon: "globe", label: "Global reach", text: "Clients across the Middle East and USA." },
+    { icon: "rocket", label: "Today", text: "A trusted Oracle Fusion HCM partner for enterprise HR teams." },
+  ],
+  capsEyebrow: "What we do",
+  capsTitle: "Our Capabilities",
+  capsLead: "End-to-end Oracle Fusion HCM expertise to plan, implement, extend and support your HR transformation.",
+  capabilities: [
+    { image: "cap-consulting", title: "Consulting & Strategy", text: "Assess, plan and define the right HCM roadmap." },
+    { image: "cap-implementation", title: "Implementation", text: "Configure, build and deploy Oracle HCM." },
+    { image: "cap-integration", title: "Integration & Data", text: "Seamless integrations and secure data migration." },
+    { image: "cap-support", title: "Managed Support", text: "Ongoing enhancements and production support." },
+  ],
+  leadEyebrow: "Our leadership",
+  leadTitle: "The People",
+  leadAccent: "Behind the Impact",
+  leadLead: "Experienced leaders driving our vision, strategy and delivery excellence.",
+  statsLabel: "Cloud Vantage in numbers",
+  ctaTitle: "Let’s Build the Next Chapter Together",
+  ctaButton: "Contact Us",
+};
 
 export const contactPage = {
   // Title and intro from https://cloudvan-ui.onrender.com/contact (owner instruction, 2026-11-20).
@@ -1143,7 +1467,7 @@ export const ui = {
   },
   backToTop: "Back to top",
   /** readMoreAbout: accessible name, {name} = leader name; starts with the visible "Read more". */
-  leaders: { readMore: "Read more", readMoreAbout: "Read more about {name}", closeProfile: "Close profile", linkedin: "View {name} on LinkedIn" },
+  leaders: { readMore: "Read more", readMoreAbout: "Read more about {name}", viewProfile: "View Profile", viewProfileOf: "View Profile of {name}", closeProfile: "Close profile", linkedin: "View {name} on LinkedIn" },
   assistant: {
     launcher: "Ask Cloud Vantage",
     /** Accessible names start with the visible text (WCAG 2.5.3 label in name). */

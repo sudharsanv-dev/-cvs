@@ -1214,3 +1214,17 @@ main [id]:focus { outline: none; }
 .sig-footer { margin-top: 2rem; border-top: 1px solid rgb(86 170 255 / 0.2); background: linear-gradient(180deg, rgb(15 28 46 / 0.55), #081321); }
 .sig-social { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; border: 1px solid rgb(86 170 255 / 0.35); color: #EAF2FF; background: rgb(255 255 255 / 0.04); transition: border-color var(--dur-quick) var(--ease-out), color var(--dur-quick) var(--ease-out); }
 .sig-social:hover { border-color: #38A8FF; color: #56B8FF; }
+
+/* Signature Blue inner pages (case studies, insights, careers): the root carries .sig-page.
+   Paints the moving header bar (not the sticky wrapper) and widens it like the homepage. */
+body:has(.sig-page) { background: #021426; }
+body:has(.sig-page) > header > div { background: #021224; border-bottom: 1px solid #15334a; }
+body:has(.sig-page) > header .site-container { max-width: 1740px; height: clamp(4rem, 4.4vw, 5rem); padding-inline: clamp(1rem, 3vw, 4rem); }
+body:has(.sig-page) header .sig-cta-pill { color: white; border: 1px solid #42cfff; background: linear-gradient(175deg, #138cff, #005dcc 34%, #003d95 68%, #066bd8); box-shadow: inset 0 1px 4px #9deaffb5, inset 0 -3px 7px #008eff94, 0 3px 14px #003e8066; }
+
+/* Gradient headline text: a text-shadow shows through the transparent glyph fill and dims it. */
+.sig-page h1 .sig-h1-accent, .sig-page h2 .sig-h1-accent { text-shadow: none; }
+/* Pressed filter chips must stay distinguishable when forced colors drop backgrounds and shadows. */
+@media (forced-colors: active) {
+  .sig-page :is(.cs-filter, .ins-topic-btn, .car-cat)[aria-pressed="true"] { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; border-color: SelectedItem; }
+}

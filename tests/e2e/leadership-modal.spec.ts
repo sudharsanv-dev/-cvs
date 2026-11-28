@@ -51,7 +51,7 @@ test.describe("Leadership modal dialog interaction and styling consistency", () 
 
       // 1. Open each card one after another and verify dimensions & profile data
       for (const leader of leaders) {
-        const readMoreBtn = page.getByRole("button", { name: `Read more about ${leader.name}` });
+        const readMoreBtn = page.getByRole("button", { name: `View Profile of ${leader.name}` });
         await expect(readMoreBtn).toBeVisible();
 
         // Click "Read more"
@@ -118,7 +118,7 @@ test.describe("Leadership modal dialog interaction and styling consistency", () 
 
       // 2. Test closing via Escape key and focus return
       const firstLeader = leaders[0];
-      const firstBtn = page.getByRole("button", { name: `Read more about ${firstLeader.name}` });
+      const firstBtn = page.getByRole("button", { name: `View Profile of ${firstLeader.name}` });
       await firstBtn.click();
       const dialog = page.getByRole("dialog");
       await expect(dialog).toBeVisible();

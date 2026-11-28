@@ -1,33 +1,46 @@
 import type { Metadata } from "next";
 import { metaDescription } from "@/lib/seo";
-import { PracticeHeading } from "@/components/practice-heading";
-import { PracticeCollection } from "@/components/practice-collection";
 import { hasDetailPage } from "@/content/site";
-import { getSite, getLocale, localeAlternates } from "@/lib/i18n-server";
+import { getSite, localeAlternates } from "@/lib/i18n-server";
+import { TiltScope } from "@/components/home/tilt-scope";
+import { CaseHero } from "@/components/case-studies/case-hero";
+import { CaseExplorer, type CaseCard } from "@/components/case-studies/case-explorer";
+import "./case-studies.css";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const collection = (await getSite()).collections["case-studies"];
-  return { title: collection.title, description: metaDescription(collection.description, (await getSite()).brand.positioning), alternates: await localeAlternates("/case-studies") };
+  const site = await getSite();
+  const collection = site.collections["case-studies"];
+  return { title: collection.title, description: metaDescription(collection.description, site.brand.positioning), alternates: await localeAlternates("/case-studies") };
 }
 
-const topics: Record<string, [string, string, string]> = {
-  "planning-a-global-hcm-rollout": ["Global rollout", "التطبيق العالمي", "why-enterprise-visual.jpg"],
-  "reconciling-worker-records": ["Data migration", "ترحيل البيانات", "insight-migration.jpg"],
-};
 export default async function CaseStudiesPage() {
-  const { collections, collectionLabels } = await getSite();
-  const ar = (await getLocale()) === "ar";
-  const collection = collections["case-studies"];
-  const rows = collection.entries.map(entry => {
-    const topic = topics[entry.slug];
-    return { slug: entry.slug, title: entry.title, description: entry.description,
-      tag: topic?.[ar ? 1 : 0] ?? collection.title, image: "/images/" + (topic?.[2] ?? "architecture.webp"),
-      href: hasDetailPage(entry) ? `/case-studies/${entry.slug}` : undefined };
+  const { collections, collectionLabels, caseStudiesPage: page, home } = await getSite();
+  const entries = collections["case-studies"].entries;
+  const cards: CaseCard[] = page.studies.flatMap((s) => {
+    const entry = entries.find((e) => e.slug === s.slug);
+    if (!entry) return [];
+    return [{
+      ...s,
+      title: entry.title,
+      description: entry.description,
+      href: hasDetailPage(entry) ? `/case-studies/${entry.slug}` : undefined,
+      industryLabel: page.industries.find((o) => o.id === s.industry)?.label ?? s.industry,
+    }];
   });
-  const entries = rows;
-  return <div className="site-container practice-page">
-    <PracticeHeading page="case-studies" lead={collection.description} />
-    <PracticeCollection base="case-studies" entries={entries} all={collectionLabels.allCaseStudies} featured={collectionLabels.illustrativeBadge} action={collectionLabels.exploreAction} />
-    <p className="mt-5 max-w-prose text-sm text-ink-3">{collectionLabels.illustrativeNote}</p>
-  </div>;
+
+  return (
+    <TiltScope className="sig-page cs-page">
+      <svg className="cs-waves" aria-hidden="true" viewBox="0 0 1600 900" preserveAspectRatio="none" fill="none">
+        <path d="M-50 640C260 520 520 760 860 620S1380 420 1680 520" />
+        <path d="M-50 700C300 600 560 820 900 690S1400 500 1680 600" />
+        <path d="M-50 260C200 120 420 320 640 210" />
+      </svg>
+      <CaseHero eyebrow={page.eyebrow} titleWhite={page.titleWhite} titleJoin={page.titleJoin} titleAccent={page.titleAccent}
+        lead={page.lead} statsLabel={page.statsLabel} stats={home.trustStrip.stats} />
+      <CaseExplorer cards={cards} filters={page.filters} industries={page.industries}
+        labels={{ filters: page.filtersLabel, industry: page.industryLabel, view: page.viewCta, slides: page.slidesLabel,
+          slide: page.slideLabel, empty: page.empty, reset: page.reset, badge: collectionLabels.illustrativeBadge, results: page.results }} />
+      <p className="cs-note">{collectionLabels.illustrativeNote}</p>
+    </TiltScope>
+  );
 }

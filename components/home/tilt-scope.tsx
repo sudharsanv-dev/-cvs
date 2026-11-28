@@ -36,8 +36,9 @@ export function TiltScope({ className, children }: { className?: string; childre
     const layoutRect = (el: HTMLElement) => {
       const parent = el.offsetParent as HTMLElement | null;
       const pr = parent ? parent.getBoundingClientRect() : { left: 0, top: 0 };
-      const left = pr.left + (parent?.clientLeft ?? 0) + el.offsetLeft;
-      const top = pr.top + (parent?.clientTop ?? 0) + el.offsetTop;
+      // offsetLeft/Top ignore the parent's own scroll (e.g. a carousel track), so subtract it.
+      const left = pr.left + (parent?.clientLeft ?? 0) + el.offsetLeft - (parent?.scrollLeft ?? 0);
+      const top = pr.top + (parent?.clientTop ?? 0) + el.offsetTop - (parent?.scrollTop ?? 0);
       return { left, top, width: el.offsetWidth, height: el.offsetHeight };
     };
     const inside = (r: { left: number; top: number; width: number; height: number }, e: PointerEvent) =>
@@ -49,8 +50,11 @@ export function TiltScope({ className, children }: { className?: string; childre
       if (!e) return;
       let target = active && inside(layoutRect(active), e) ? active : null;
       if (!target) {
-        const hit = (e.target as Element | null)?.closest<HTMLElement>("[data-tilt]") ?? null;
-        target = hit && inside(layoutRect(hit), e) ? hit : null;
+        // Hit-test the current point, not e.target: after a scroll the stored event's target is
+        // whatever was under the cursor at the last pointermove.
+        const under = document.elementFromPoint(e.clientX, e.clientY);
+        const hit = under?.closest<HTMLElement>("[data-tilt]") ?? null;
+        target = hit && root.contains(hit) && inside(layoutRect(hit), e) ? hit : null;
       }
       if (target !== active) {
         reset(active);
@@ -76,11 +80,21 @@ export function TiltScope({ className, children }: { className?: string; childre
       active = null;
     };
 
+    // Content can scroll under a still pointer (page wheel, carousel swipe, keyboard), which fires
+    // no pointermove: re-run the hit test so the tilt follows whatever is under the cursor now.
+    const onScroll = () => {
+      if (last && !frame) frame = requestAnimationFrame(apply);
+    };
+
     root.addEventListener("pointermove", onMove, { passive: true });
     root.addEventListener("pointerleave", onLeave);
+    root.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       root.removeEventListener("pointermove", onMove);
       root.removeEventListener("pointerleave", onLeave);
+      root.removeEventListener("scroll", onScroll, { capture: true });
+      window.removeEventListener("scroll", onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
   }, []);

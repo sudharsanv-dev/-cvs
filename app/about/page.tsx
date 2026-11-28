@@ -1,113 +1,184 @@
 import type { Metadata } from "next";
-import { LeaderGrid } from "@/components/leader-grid";
-import { PracticeHeading } from "@/components/practice-heading";
-import { DeliveryNetwork } from "@/components/delivery-network";
-import { ButtonLink } from "@/components/ui";
-import { getSite, getLocale, localeAlternates } from "@/lib/i18n-server";
-import { Reveal } from "@/components/motion/reveal";
+import Link from "@/components/localized-link";
 import { headers } from "next/headers";
+import { LeaderGrid } from "@/components/leader-grid";
+import { TiltScope } from "@/components/home/tilt-scope";
+import { SigIcon } from "@/components/sig-icon";
+import { CountUp } from "@/components/motion/count-up";
+import { getSite, localeAlternates } from "@/lib/i18n-server";
 import { faqJsonLd, jsonLdString } from "@/lib/seo";
+import "./about.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { about, primaryNav } = await getSite();
   return { title: primaryNav.find((n) => n.href === "/about")?.label, description: about.description, alternates: await localeAlternates("/about") };
 }
 
-/** About (v3): content from https://cloudvan-ui.onrender.com/about via content/site.ts. */
-export default async function AboutPage() {
-  const { about, offices, home, leaders, ui } = await getSite();
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
-  return (
-    <>
-      <div className="site-container practice-top about-intro">
-        <PracticeHeading page="about" lead={about.lead} />
-        <DeliveryNetwork offices={offices} why={home.why} ar={(await getLocale()) === "ar"} />
-      </div>
+/**
+ * Wave behind the fact cards. It passes y=120 with a flat tangent at each column centre (x = 118,
+ * 339, 560, 781, 1002 of 1120, for 5 columns across 104% of the row), so every node, set at the
+ * same offset in about.css, sits on the line at any width and in RTL.
+ */
+const WAVE = "M0 126C50 126 80 120 118 120C200 120 260 102 339 120C420 138 480 136 560 120C640 104 700 100 781 120C860 140 930 134 1002 120C1050 111 1090 110 1120 112";
 
-      {/* Our story */}
-      <section aria-labelledby="story-title" className="site-container pb-10 md:pb-16">
-        <Reveal>
-          <div className="story-layout">
-            <h2 id="story-title" className="type-section text-ink">{about.story.title}</h2>
-            <div className="space-y-5 text-base leading-relaxed text-ink-2 md:text-lg">
-              <p>{about.story.paragraphs[0]}</p>
-              {about.story.paragraphs.length > 1 && (
-                <details className="story-more">
-                  <summary>{ui.leaders.readMore}<span aria-hidden="true" /></summary>
-                  {about.story.paragraphs.slice(1).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-                </details>
-              )}
+/** About (approved Signature Blue mockup, 2026-11-28). Copy: content/site.ts `aboutPage` + `about`. */
+export default async function AboutPage() {
+  const { about, aboutPage: page, home, leaders, ui } = await getSite();
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
+  const lastMilestone = page.milestones.length - 1;
+
+  return (
+    <TiltScope className="sig-page abt-page">
+      <svg className="abt-waves" aria-hidden="true" viewBox="0 0 1600 1000" preserveAspectRatio="none" fill="none">
+        <path d="M-50 270C300 200 600 330 940 250S1400 160 1680 230" />
+        <path d="M-50 880C320 820 640 940 980 860S1420 760 1680 820" />
+      </svg>
+
+      {/* Hero */}
+      <section className="abt-hero" data-tilt="hero" aria-labelledby="abt-title">
+        <div className="abt-hero-art" aria-hidden="true">
+          <div className="abt-hero-drift">
+            <div className="abt-hero-stage">
+              <img src="/images/about/hero.webp" width="700" height="246" alt="" fetchPriority="high" decoding="async" />
+              <span className="abt-cloud-glow" />
+              <span className="abt-arc"><i /></span>
+              <span className="abt-glint" />
             </div>
           </div>
-        </Reveal>
-      </section>
-
-
-
-      {/* Vision and mission */}
-      <section aria-labelledby="driving-force-title" className="site-container pb-10 md:pb-16">
-        <h2 id="driving-force-title" className="type-section text-ink">
-          {about.drivingForce.title}
-        </h2>
-        <Reveal stagger={0.1} className="mt-6 md:mt-8">
-          <div className="grid gap-4 lg:grid-cols-2 lg:gap-5">
-            {about.drivingForce.items.map((item) => (
-              <article key={item.title} data-reveal-item className="principle-panel">
-                <h3 className="text-2xl font-semibold tracking-tight text-ink">{item.title}</h3>
-                <p className="mt-4 text-base leading-relaxed text-ink-2">{item.text}</p>
-              </article>
-            ))}
+        </div>
+        <div className="abt-hero-copy">
+          <p className="abt-eyebrow abt-eyebrow-line">{page.eyebrow}</p>
+          <h1 id="abt-title">{page.titleWhite} <span className="sig-h1-accent">{page.titleAccent}</span></h1>
+          <p className="abt-lead">{page.lead}</p>
+          <div className="abt-hero-actions">
+            <a href="#our-story" className="abt-cta">{page.storyCta}<span aria-hidden="true" className="abt-chev">›</span></a>
+            <a href="#leadership" className="abt-ghost"><SigIcon name="people" />{page.teamCta}</a>
           </div>
-        </Reveal>
+        </div>
       </section>
 
-      {/* Core values */}
-      <section aria-labelledby="values-title" className="site-container pb-10 md:pb-16">
-        <h2 id="values-title" className="type-section text-ink">
-          {about.values.title}
-        </h2>
-        <Reveal stagger={0.08} className="mt-6 md:mt-8">
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-            {about.values.items.map((value) => (
-              <li key={value.title} data-reveal-item className="h-full">
-                <div className="h-full border-t border-hairline py-5 pe-4">
-                    <h3 className="text-xl font-semibold tracking-tight text-ink">{value.title}</h3>
-                    <p className="mt-2 text-base text-ink-2">{value.text}</p>
-                  </div>
-
+      {/* Vision / mission / values */}
+      <section className="abt-pillars" aria-label={`${page.vision.title} ${page.vision.accent}, ${page.mission.title} ${page.mission.accent}, ${page.valuesTitle} ${page.valuesAccent}`.trim()}>
+        <article className="abt-pillar" data-tilt="card">
+          <SigIcon name="target" className="abt-pillar-icon" />
+          <div>
+            <h2>{page.vision.title} <span className="sig-h1-accent">{page.vision.accent}</span></h2>
+            <p>{page.vision.text}</p>
+          </div>
+          <span className="abt-pillar-wave" aria-hidden="true" />
+        </article>
+        <article className="abt-pillar" data-tilt="card">
+          <SigIcon name="layers" className="abt-pillar-icon" />
+          <div>
+            <h2>{page.mission.title} <span className="sig-h1-accent">{page.mission.accent}</span></h2>
+            <p>{page.mission.text}</p>
+          </div>
+          <span className="abt-pillar-wave" aria-hidden="true" />
+        </article>
+        <article className="abt-pillar abt-values" data-tilt="card">
+          <div className="abt-values-head">
+            <SigIcon name="diamond" className="abt-pillar-icon" />
+            <h2>{page.valuesTitle} <span className="sig-h1-accent">{page.valuesAccent}</span></h2>
+          </div>
+          <ul>
+            {about.values.items.map((v, i) => (
+              <li key={v.title} className="abt-value">
+                <SigIcon name={page.valueIcons[i] ?? "shield"} />
+                <span>{v.title}</span>
+                <span className="sr-only">: {v.text}</span>
               </li>
             ))}
           </ul>
-        </Reveal>
+        </article>
       </section>
 
-      {/* Leadership */}
-      <section aria-labelledby="leadership-title" className="site-container pb-16 md:pb-24">
-        <h2 id="leadership-title" className="type-section text-ink">
-          {about.leadership.title}
-        </h2>
-        <p className="mt-4 max-w-[52ch] text-lg text-ink-2 md:text-xl">{about.leadership.subtitle}</p>
-        <Reveal stagger={0.08} className="mt-8"><LeaderGrid leaders={leaders} labels={ui.leaders} /></Reveal>
-      </section>
-
-      {/* FAQ: native disclosure widgets (keyboard and screen-reader friendly, no JS) */}
-      <section aria-labelledby="faq-title" className="site-container pb-16 md:pb-24">
-        <h2 id="faq-title" className="type-section text-ink">
-          {about.faq.title}
-        </h2>
-        <Reveal stagger={0.06} className="mt-6 md:mt-8">
-          <div className="faq-list">
-            {about.faq.items.map((item, i) => (
-              <details key={item.q} data-reveal-item className="faq-item" open={i === 0}>
-                <summary>
-                  <h3>{item.q}</h3>
-                  <span aria-hidden="true" />
-                </summary>
-                <p>{item.a}</p>
-              </details>
+      {/* Story + milestones */}
+      <section id="our-story" className="abt-band abt-story" aria-labelledby="abt-story-title">
+        <div className="abt-band-head">
+          <p className="abt-eyebrow abt-eyebrow-line">{page.storyEyebrow}</p>
+          <h2 id="abt-story-title" tabIndex={-1}>{page.storyTitle} <span className="sig-h1-accent">{page.storyAccent}</span></h2>
+          <p className="abt-band-lead">{page.storyLead}</p>
+          <details className="abt-more">
+            <summary>{page.storyMore}<span aria-hidden="true" /></summary>
+            {about.story.paragraphs.map((p) => <p key={p}>{p}</p>)}
+          </details>
+        </div>
+        <div className="abt-timeline">
+          <svg className="abt-timeline-wave" viewBox="0 0 1120 160" preserveAspectRatio="none" aria-hidden="true" fill="none">
+            <path className="abt-wave-base" d={WAVE} />
+            <path className="abt-wave-glow" d={WAVE} />
+          </svg>
+          <ul aria-label={page.timelineLabel}>
+            {page.milestones.map((m, i) => (
+              <li key={m.label} className={i === lastMilestone ? "abt-milestone is-now" : "abt-milestone"}>
+                <div className="abt-milestone-card" data-tilt="card">
+                  <SigIcon name={m.icon} />
+                  <h3>{m.label}</h3>
+                  <p>{m.text}</p>
+                </div>
+                <span className="abt-node" aria-hidden="true" />
+              </li>
             ))}
-          </div>
-        </Reveal>
+          </ul>
+        </div>
+      </section>
+
+      {/* Capabilities */}
+      <section className="abt-band abt-caps" aria-labelledby="abt-caps-title">
+        <div className="abt-band-head">
+          <p className="abt-eyebrow abt-eyebrow-line">{page.capsEyebrow}</p>
+          <h2 id="abt-caps-title">{page.capsTitle}</h2>
+          <p className="abt-band-lead">{page.capsLead}</p>
+        </div>
+        <ul className="abt-cap-list">
+          {page.capabilities.map((c) => (
+            <li key={c.title} className="abt-cap" data-tilt="card">
+              <img src={`/images/about/${c.image}.webp`} width="110" height="80" alt="" loading="lazy" decoding="async" className="abt-cap-art" />
+              <h3>{c.title}</h3>
+              <p>{c.text}</p>
+              <span className="abt-cap-shine" aria-hidden="true" />
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Leadership (id + aria-labelledby used by tests/e2e/leadership-modal.spec.ts) */}
+      <section id="leadership" className="abt-band abt-leaders" aria-labelledby="leadership-title">
+        <div className="abt-band-head">
+          <p className="abt-eyebrow abt-eyebrow-line">{page.leadEyebrow}</p>
+          <h2 id="leadership-title" tabIndex={-1}>{page.leadTitle} <span className="sig-h1-accent">{page.leadAccent}</span></h2>
+          <p className="abt-band-lead">{page.leadLead}</p>
+        </div>
+        <LeaderGrid leaders={leaders} labels={{ ...ui.leaders, readMore: ui.leaders.viewProfile, readMoreAbout: ui.leaders.viewProfileOf }} />
+      </section>
+
+      {/* Stats + CTA */}
+      <div className="abt-closing">
+        <ul className="abt-stats" aria-label={page.statsLabel}>
+          {home.trustStrip.stats.map((s) => (
+            <li key={s.label}>
+              <SigIcon name={s.icon} />
+              <p><strong><CountUp value={s.value} /></strong><span>{s.label}</span></p>
+            </li>
+          ))}
+        </ul>
+        <section className="abt-cta-card" aria-labelledby="abt-cta-title">
+          <h2 id="abt-cta-title">{page.ctaTitle}</h2>
+          <Link href="/contact" className="abt-cta">{page.ctaButton}<span aria-hidden="true" className="abt-chev abt-chev-flip">↗</span></Link>
+        </section>
+      </div>
+
+      {/* FAQ: native disclosure widgets (also published as FAQPage structured data) */}
+      <section className="abt-faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">{about.faq.title}</h2>
+        <div className="abt-faq-list">
+          {about.faq.items.map((item, i) => (
+            <details key={item.q} className="abt-faq-item" open={i === 0}>
+              <summary><h3>{item.q}</h3><span aria-hidden="true" /></summary>
+              <p>{item.a}</p>
+            </details>
+          ))}
+        </div>
         <script
           type="application/ld+json"
           nonce={nonce}
@@ -115,19 +186,6 @@ export default async function AboutPage() {
           dangerouslySetInnerHTML={{ __html: jsonLdString(faqJsonLd(about.faq.items)) }}
         />
       </section>
-
-      {/* Closing CTA */}
-      <section aria-labelledby="about-contact-title" className="haze-center pb-28 pt-4 md:pb-36">
-        <div className="site-container text-center">
-          <h2 id="about-contact-title" className="type-statement mx-auto max-w-[16ch] text-ink">
-            {home.contact.title}
-          </h2>
-          <p className="mx-auto mt-5 max-w-[42ch] text-lg text-ink-2 md:text-xl">{home.contact.text}</p>
-          <ButtonLink href="/contact" className="mt-9">
-            {home.contact.cta}
-          </ButtonLink>
-        </div>
-      </section>
-    </>
+    </TiltScope>
   );
 }

@@ -2,10 +2,11 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { Leader } from "@/content/site";
 
 /**
- * Leadership portraits on glass cards (About page).
+ * Leadership cards (About page): round portrait, name, role and a profile button (styles: app/about/about.css).
  * Clicking "Read more" opens a focused profile dialog styled to match the site's dark royal aesthetic.
  */
 export function LeaderGrid({
@@ -100,35 +101,34 @@ export function LeaderGrid({
 
   return (
     <>
-      <ul className={`grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-4 ${className}`}>
+      <ul className={`leader-cards ${className}`}>
         {leaders.map((leader) => (
-          <li key={leader.id} className="list-none" data-reveal-item>
-            <article className="leader-profile">
-              <div className="leader-portrait">
-                <Image src={leader.image} alt="" fill sizes="(min-width: 1024px) 295px, 47vw" className="object-cover object-top" />
-              </div>
-              <div className="flex flex-1 flex-col items-start p-4 sm:p-5">
-                <h3 dir="auto" className="text-lg font-semibold leading-tight text-ink">{leader.name}</h3>
-                <p className="mt-1 text-sm text-ink-2">{leader.role}</p>
-                <button
-                  type="button"
-                  ref={(el) => { triggerRefs.current[leader.id] = el; }}
-                  onClick={() => openModal(leader.id)}
-                  aria-haspopup="dialog"
-                  aria-expanded={selectedId === leader.id}
-                  aria-label={labels.readMoreAbout.replace("{name}", leader.name)}
-                  className="leader-trigger mt-auto inline-flex min-h-11 items-center gap-2 pt-3 text-sm font-semibold text-link"
-                >
-                  {labels.readMore} <span aria-hidden="true" className="rtl:-scale-x-100">→</span>
-                </button>
-              </div>
-            </article>
+          <li key={leader.id} className="leader-card" data-tilt="card">
+            <span className="leader-card-shine" aria-hidden="true" />
+            <div className="leader-card-photo">
+              <Image src={leader.image} alt="" fill sizes="(min-width: 1024px) 112px, 96px" className="object-cover object-top" />
+            </div>
+            <div className="leader-card-body">
+              <h3 dir="auto">{leader.name}</h3>
+              <p>{leader.role}</p>
+              <button
+                type="button"
+                ref={(el) => { triggerRefs.current[leader.id] = el; }}
+                onClick={() => openModal(leader.id)}
+                aria-haspopup="dialog"
+                aria-expanded={selectedId === leader.id}
+                aria-label={labels.readMoreAbout.replace("{name}", leader.name)}
+                className="leader-card-link"
+              >
+                {labels.readMore} <span aria-hidden="true" className="leader-card-arrow">↗</span>
+              </button>
+            </div>
           </li>
         ))}
       </ul>
 
-      {/* Modal Dialog */}
-      {selectedLeader && (
+      {/* Modal Dialog: portalled to <body> so no page stacking context (isolation, transforms) can put the header above its backdrop. */}
+      {selectedLeader && createPortal(
         <div
           role="presentation"
           onClick={handleBackdropClick}
@@ -222,7 +222,8 @@ export function LeaderGrid({
               )}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );
