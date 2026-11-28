@@ -30,9 +30,10 @@ public class OutboxDispatcher {
     public void dispatch() {
         var row = outbox.claimOne();
         while (row != null) {
+            SmtpConsumer.Delivery delivery;
             try {
-                if (OutboxRepository.JOB_APPLICATION_EMAIL.equals(row.eventType())) smtp.deliverApplication(row.aggregateId());
-                else smtp.deliver(row.aggregateId());
+                delivery = OutboxRepository.JOB_APPLICATION_EMAIL.equals(row.eventType())
+                    ? smtp.deliverApplication(row.aggregateId()) : smtp.deliver(row.aggregateId());
             } catch (RuntimeException deliveryFailure) {
                 String safeCategory = classifyError(deliveryFailure);
                 log.warn("Delivery failed for outbox event id={} aggregateId={}: category={}",
@@ -40,7 +41,10 @@ public class OutboxDispatcher {
                 outbox.failed(row, safeCategory);
                 return; // Stop on first failure to avoid masking persistent SMTP issues
             }
-            if (!outbox.sent(row)) {
+            if (delivery == SmtpConsumer.Delivery.SKIPPED) {
+                // Mail sending is off: record that honestly (the admin panel shows "Not sent (mail disabled)").
+                outbox.skipped(row);
+            } else if (!outbox.sent(row)) {
                 log.warn("Lease lost after successful delivery for event id={} aggregateId={} — " +
                     "at-least-once semantics: recipient may receive a duplicate.",
                     row.id(), row.aggregateId());
@@ -55,11 +59,26 @@ public class OutboxDispatcher {
      */
     public static String classifyError(Throwable t) {
         if (t == null) return "UNKNOWN_FAILURE";
-        String msg = t.getMessage() != null ? t.getMessage().toLowerCase() : "";
-        String cls = t.getClass().getName().toLowerCase();
+        // The whole cause chain: Spring wraps the SMTP server's reply inside MailSendException / MessagingException.
+        var msgs = new StringBuilder();
+        var classes = new StringBuilder();
+        for (Throwable c = t; c != null && msgs.length() < 4000; c = c.getCause() == c ? null : c.getCause()) {
+            if (c.getMessage() != null) msgs.append(c.getMessage()).append(' ');
+            classes.append(c.getClass().getName()).append(' ');
+        }
+        String msg = msgs.toString().toLowerCase();
+        String cls = classes.toString().toLowerCase();
 
-        if (cls.contains("authentication") || msg.contains("authentication") || msg.contains("535") || msg.contains("credential")) {
+        // Server requires an encrypted connection, e.g. Amazon SES: "530 Must issue a STARTTLS command first".
+        if (msg.contains("starttls") || (msg.contains("530") && !msg.contains("auth"))) {
+            return "TLS_REQUIRED";
+        }
+        if (cls.contains("authentication") || msg.contains("authentication") || msg.contains("535") || msg.contains("530")
+                || msg.contains("credential") || msg.contains("no password specified")) {
             return "AUTHENTICATION_FAILED";
+        }
+        if (msg.contains("connection refused") || cls.contains("unknownhostexception")) {
+            return "MAIL_SERVER_UNAVAILABLE";
         }
         if (cls.contains("sockettimeout") || cls.contains("connectexception") || msg.contains("timeout") || msg.contains("timed out")) {
             return "CONNECTION_TIMEOUT";

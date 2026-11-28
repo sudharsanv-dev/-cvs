@@ -104,6 +104,12 @@ All sensitive values must be injected securely via AWS Secrets Manager or AWS Sy
 | `SPRING_MAIL_PORT` | Yes | Runtime | SMTP port (`587`). |
 | `SPRING_MAIL_USERNAME` | Yes | Runtime | SMTP username (injected via secret store). |
 | `SPRING_MAIL_PASSWORD` | Yes | Runtime | SMTP password (injected via secret store). |
+| `SMTP_AUTH` | No | Runtime | SMTP AUTH (default `true`; automatically off when `SPRING_MAIL_USERNAME` is empty). See §11. |
+| `SMTP_STARTTLS` | No | Runtime | Use STARTTLS when the server offers it (default `true`). |
+| `SMTP_STARTTLS_REQUIRED` | Yes (prod) | Runtime | Default `false` (local sinks have no TLS). **Set `true` in production** (SES on 587). |
+| `CAREERS_MAIL_TO` | No | Runtime | Recruiting inbox for career applications; empty = `INQUIRY_MAIL_TO`. |
+| `ADMIN_BOOTSTRAP_EMAIL` / `ADMIN_BOOTSTRAP_PASSWORD` | First deploy | Runtime | Creates the first admin when none exists; remove after first sign-in. See §10. |
+| `CONTENT_EDITING_ENABLED` | No | Runtime | Phase 2 content draft API; default `false`. See §12. |
 | `CAPTCHA_SECRET` | No | Runtime | Optional secret key for turnstile/captcha verification in production. |
 
 ---
@@ -478,3 +484,47 @@ forwards signed-out visitors there, and the sign-in page forwards signed-in visi
 timestamps) and the append-only `admin_audit_log`. SSO users get an `admin_user` row (`auth_source =
 SSO`, no password) at their first company sign-in so they can set notification preferences and be
 deactivated; their name, email and role keep following the identity provider.
+
+---
+
+## 11. SMTP and notification emails (2026-11-28)
+
+### Required on the API task (Amazon SES on port 587)
+
+| Variable | Value | Notes |
+|---|---|---|
+| `INQUIRY_MAIL_ENABLED` | `true` | `false` = nothing is sent; outbox rows become `SKIPPED` and the panel shows "Not sent (mail disabled)". |
+| `SPRING_MAIL_HOST` | `email-smtp.<region>.amazonaws.com` | |
+| `SPRING_MAIL_PORT` | `587` | STARTTLS port. (465 = implicit TLS, not covered by these defaults.) |
+| `SPRING_MAIL_USERNAME` / `SPRING_MAIL_PASSWORD` | SES SMTP credentials | Secret store only. Never shown in the panel or logs. |
+| `SMTP_STARTTLS_REQUIRED` | `true` | Refuse to send without encryption. The API logs a warning in the `production` profile when it is not `true`. |
+| `SMTP_AUTH` | `true` (default) | Switched off automatically when no username is set (local capture sinks). |
+| `SMTP_STARTTLS` | `true` (default) | |
+| `INQUIRY_MAIL_FROM` | verified SES sender | e.g. `inquiries@cloudvantagesolutions.com` |
+| `INQUIRY_MAIL_TO` | company inbox for contact inquiries | Always receives inquiry emails. |
+| `CAREERS_MAIL_TO` | recruiting inbox | Always receives application emails (with CV); empty = `INQUIRY_MAIL_TO`. |
+
+Local development and CI capture sinks (`tools/smtp-sink.mjs`) need no change: no username means no
+AUTH, and STARTTLS is only used when the server offers it.
+
+### Behaviour
+
+- **Reply-To**: inquiry emails reply to the visitor (application emails already replied to the candidate).
+- **Opted-in admins**: active admin users who switched on "New contact inquiries" / "New career
+  applications" in Profile & settings receive the email as **Bcc**, in addition to the company inbox
+  (`To`). Application emails (CVs) only go to opted-in managers and administrators. If the opt-in
+  lookup fails, the company inbox is still notified.
+- **Honest status**: `outbox_event.status` gains `SKIPPED` (`V7__outbox_skipped_status.sql`) for
+  "mail disabled". It is never reported as `SENT`.
+- **Error categories** stored in `outbox_event.last_error` (never raw server text): `TLS_REQUIRED`
+  (new: `530 … STARTTLS`), `AUTHENTICATION_FAILED`, `CONNECTION_TIMEOUT`, `RECIPIENT_REJECTED`,
+  `RATE_LIMITED`, `MAIL_SERVER_UNAVAILABLE`, `DELIVERY_ERROR`.
+
+### Admin panel: Email delivery (ADMIN only)
+
+| Method | Path | Notes |
+|---|---|---|
+| `GET` | `/api/v1/admin/mail/status` | enabled, configured, host:port, STARTTLS / required, whether AUTH is used, From, company inboxes, queue counts (pending / failed / skipped), last success, last failure category. No username or password. |
+| `POST` | `/api/v1/admin/mail/test` | CSRF; sends one test email to the signed-in admin's own address; returns `{sent, category}`. 3 per minute per admin; audited as `MAIL_TEST`. |
+
+Last success / failure come from the outbox (all API tasks) plus this task's most recent test email.

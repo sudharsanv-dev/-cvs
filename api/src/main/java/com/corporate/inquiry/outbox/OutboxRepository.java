@@ -84,6 +84,37 @@ public class OutboxRepository {
         return true;
     }
 
+    /** Mail sending is switched off: the event is closed as SKIPPED (never reported as SENT). */
+    public boolean skipped(Claim row) {
+        return jdbc.update("""
+            UPDATE outbox_event SET status = 'SKIPPED', last_error = 'MAIL_DISABLED'
+            WHERE id = ? AND attempts = ? AND status = 'PENDING'
+            """, row.id(), row.attempts()) > 0;
+    }
+
+    /** Admin panel email readout: queue counts and the latest success / failure (category only). */
+    public record DeliverySummary(long pending, long failed, long skipped, java.time.Instant lastSentAt,
+                                  java.time.Instant lastFailureAt, String lastFailureCategory) {}
+
+    public DeliverySummary deliverySummary() {
+        var counts = jdbc.queryForMap("""
+            SELECT COALESCE(SUM(status = 'PENDING'), 0) AS pending, COALESCE(SUM(status = 'FAILED'), 0) AS failed,
+                   COALESCE(SUM(status = 'SKIPPED'), 0) AS skipped,
+                   (SELECT MAX(updated_at) FROM outbox_event WHERE status = 'SENT') AS last_sent
+            FROM outbox_event
+            """);
+        var failure = jdbc.query("""
+            SELECT updated_at, last_error FROM outbox_event
+            WHERE status IN ('PENDING','FAILED') AND last_error IS NOT NULL
+            ORDER BY updated_at DESC, id DESC LIMIT 1
+            """, (rs, i) -> new Object[] { rs.getTimestamp(1), rs.getString(2) });
+        var lastSent = (java.sql.Timestamp) counts.get("last_sent");
+        return new DeliverySummary(((Number) counts.get("pending")).longValue(), ((Number) counts.get("failed")).longValue(),
+            ((Number) counts.get("skipped")).longValue(), lastSent == null ? null : lastSent.toInstant(),
+            failure.isEmpty() ? null : ((java.sql.Timestamp) failure.get(0)[0]).toInstant(),
+            failure.isEmpty() ? null : (String) failure.get(0)[1]);
+    }
+
     public record OutboxStats(long pendingCount, long oldestPendingAgeSeconds, long failedCount, int maxAttempts) {}
 
     public OutboxStats stats() {
