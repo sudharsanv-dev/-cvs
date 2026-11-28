@@ -3,6 +3,10 @@
 import { api, ApiError, csrfToken, loginPath } from "./client";
 import { ApplicationInbox } from "./application-inbox";
 import { EMAIL_LABEL, formatTime, type EmailDelivery } from "./format";
+import { ProfileSettings, type Profile } from "./profile-settings";
+import { adminStrings } from "./strings";
+import { UserAdmin } from "./user-admin";
+import type { Locale } from "@/lib/i18n";
 import { useEffect, useState, type FormEvent } from "react";
 
 /**
@@ -55,11 +59,15 @@ const NEXT_STATUS: Partial<Record<Status, { to: Status; label: string }>> = {
 };
 const ACTION_LABEL: Record<string, string> = { CLAIMED: "claimed it", REASSIGNED: "reassigned it", UNASSIGNED: "unassigned it", STATUS_CHANGED: "changed status" };
 
-export function StaffInbox({ serviceNames }: { serviceNames: Record<string, string> }) {
+type Section = "inquiries" | "applications" | "profile" | "users";
+
+export function StaffInbox({ serviceNames, locale = "en" }: { serviceNames: Record<string, string>; locale?: Locale }) {
+  const t = adminStrings[locale];
   const [me, setMe] = useState<Me | null>(null);
   const [auth, setAuth] = useState<"loading" | "signed-out" | "forbidden" | "unavailable" | "ok">("loading");
+  const [mustChangePassword, setMustChangePassword] = useState(false);
   const [view, setView] = useState<View>("unassigned");
-  const [section, setSection] = useState<"inquiries" | "applications">("inquiries");
+  const [section, setSection] = useState<Section>("inquiries");
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
@@ -84,6 +92,8 @@ export function StaffInbox({ serviceNames }: { serviceNames: Record<string, stri
       .then((m) => {
         setMe(m);
         setAuth("ok");
+        // Temporary passwords (new users, bootstrap admin): remind until changed.
+        api<Profile>("/profile").then((p) => setMustChangePassword(p.mustChangePassword)).catch(() => null);
       })
       .catch((e) => {
         if (e instanceof ApiError && e.status === 401) {
@@ -149,6 +159,13 @@ export function StaffInbox({ serviceNames }: { serviceNames: Record<string, stri
     setSearch(query.trim());
   };
 
+  const sections: Section[] = [
+    "inquiries",
+    ...(me?.manager ? (["applications"] as const) : []),
+    "profile",
+    ...(me?.admin ? (["users"] as const) : []),
+  ];
+
   const signOut = async () => {
     await fetch("/api/v1/auth/logout", { method: "POST", credentials: "same-origin", headers: { "X-XSRF-TOKEN": csrfToken() } }).catch(() => null);
     window.location.assign(loginPath());
@@ -160,7 +177,7 @@ export function StaffInbox({ serviceNames }: { serviceNames: Record<string, stri
         <div className="flex flex-wrap items-center gap-3 text-sm text-ink-2">
           <span>
             Signed in as <strong className="text-ink">{me?.name}</strong>
-            {me?.manager && <span className="ms-2 rounded-full border border-hairline px-2 py-0.5 text-xs">Manager</span>}
+            {me?.manager && <span className="ms-2 rounded-full border border-hairline px-2 py-0.5 text-xs">{me.admin ? "Administrator" : "Manager"}</span>}
           </span>
           <button type="button" onClick={signOut} className="min-h-11 rounded-full border border-hairline px-4 hover:bg-white/5">
             Sign out
@@ -168,14 +185,24 @@ export function StaffInbox({ serviceNames }: { serviceNames: Record<string, stri
         </div>
       }
     >
-      {me?.manager && <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Dashboard sections">
-        {(["inquiries", "applications"] as const).map(key => <button key={key} type="button"
+      {mustChangePassword && section !== "profile" && (
+        <p role="status" lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}
+          className="mb-6 flex flex-wrap items-center gap-3 rounded-control border border-hairline bg-action/15 p-3 text-sm text-ink">
+          {t.panel.temporaryPassword}
+          <button type="button" className="link-inline min-h-11" onClick={() => { setReference(null); setSection("profile"); }}>{t.panel.changeNow}</button>
+        </p>
+      )}
+      <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label={t.panel.sections} lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
+        {sections.map(key => <button key={key} type="button"
           aria-pressed={section === key} onClick={() => { setReference(null); setSection(key); }}
           className="min-h-11 rounded-full border border-hairline px-4 font-semibold aria-pressed:bg-action aria-pressed:text-white">
-          {key === "inquiries" ? "Contact inquiries" : "Career applications"}
+          {t.panel[key]}
         </button>)}
-      </div>}
-      {section === "applications" && me?.manager ? <ApplicationInbox /> : <>
+      </div>
+      {section === "applications" && me?.manager ? <ApplicationInbox />
+        : section === "profile" ? <ProfileSettings locale={locale} onChange={(p) => setMustChangePassword(p.mustChangePassword)} />
+        : section === "users" && me?.admin ? <UserAdmin locale={locale} />
+        : <>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div role="tablist" aria-label="Inbox views" className="inline-flex rounded-full border border-hairline bg-chrome/60 p-1">
           {VIEWS.map((v) => (

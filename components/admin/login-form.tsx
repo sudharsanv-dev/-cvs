@@ -58,8 +58,7 @@ export function AdminLoginForm({ locale, initialError }: { locale: Locale; initi
       if (!cancelled) await loadOptions();
     })();
     return () => { cancelled = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, []); // once on mount
 
   useEffect(() => {
     if (error && phase === "ready") alertRef.current?.focus();

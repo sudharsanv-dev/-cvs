@@ -425,6 +425,26 @@ email and restart one API task.
 | `GET` | `/api/v1/auth/login` | anyone | starts company SSO; problems redirect to `/admin/login?error=setup` or `?error=unavailable` |
 | `GET` | `/api/v1/admin/me` | staff | now also returns `admin`, `role` and `authSource` (`PASSWORD`/`SSO`) |
 
+### Profile & settings, and user management
+
+In the panel, "Profile & settings" is available to every role and "Users" to administrators.
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| `GET` | `/api/v1/admin/profile` | staff | name, email, role, sign-in method, notification flags, `mustChangePassword` |
+| `PUT` | `/api/v1/admin/profile` | staff (password accounts) | `{displayName, email, currentPassword?}`; a new email needs the current password. SSO accounts: `422` (IdP-managed) |
+| `POST` | `/api/v1/admin/profile/password` | staff (password accounts) | `{currentPassword, newPassword}`; strength-checked; a wrong current password counts towards the lockout |
+| `PUT` | `/api/v1/admin/profile/notifications` | staff | `{notifyInquiries, notifyApplications}`; application emails (CVs) only for MANAGER/ADMIN |
+| `GET` | `/api/v1/admin/users` | ADMIN | everyone who can use the panel (password and SSO accounts) |
+| `POST` | `/api/v1/admin/users` | ADMIN | `{email, displayName, role, temporaryPassword}`; the person must change it at first sign-in |
+| `PUT` | `/api/v1/admin/users/{id}/role` | ADMIN | `{role}`; password accounts only (SSO roles follow the IdP) |
+| `POST` | `/api/v1/admin/users/{id}/deactivate` | ADMIN | ends access; open sessions end on their next request |
+| `POST` | `/api/v1/admin/users/{id}/activate` | ADMIN | restores access and clears a lockout |
+
+Safety rules: nobody changes their own role or deactivates themselves, and the last active
+administrator cannot be demoted or deactivated (`409`). Every change is written to `admin_audit_log`.
+All writes need the CSRF header.
+
 ### Security behaviour
 
 - Passwords: bcrypt (`ADMIN_BCRYPT_STRENGTH`, default 12). Every attempt runs exactly one bcrypt
