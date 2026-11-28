@@ -77,6 +77,7 @@ public class StaffSecurityConfiguration {
                 .requestMatchers(ADMIN + "/applications", ADMIN + "/applications/**").hasRole("MANAGER")
                 .requestMatchers(ADMIN + "/users", ADMIN + "/users/**").hasRole("ADMIN")
                 .requestMatchers(ADMIN + "/mail/**").hasRole("ADMIN")
+                .requestMatchers(ADMIN + "/content", ADMIN + "/content/**", ADMIN + "/media", ADMIN + "/media/**", ADMIN + "/audit").hasRole("ADMIN")
                 .requestMatchers(ADMIN + "/**").hasRole("STAFF")
                 .anyRequest().denyAll())
             .addFilterBefore(new AdminSessionGuard(accounts, sessions, json), AuthorizationFilter.class)

@@ -528,3 +528,13 @@ AUTH, and STARTTLS is only used when the server offers it.
 | `POST` | `/api/v1/admin/mail/test` | CSRF; sends one test email to the signed-in admin's own address; returns `{sent, category}`. 3 per minute per admin; audited as `MAIL_TEST`. |
 
 Last success / failure come from the outbox (all API tasks) plus this task's most recent test email.
+
+---
+
+## 12. Phase 2 readiness: content editing schema (2026-11-28)
+
+`V8__content_editing_phase2.sql` adds `site_content`, `site_content_revision` and `media_asset`
+(additive; nothing on the public site reads them). ADMIN-only endpoints under
+`/api/v1/admin/content`, `/api/v1/admin/media` and `/api/v1/admin/audit` read them; saving drafts
+(`PUT /api/v1/admin/content/{key}/draft`) is refused until `CONTENT_EDITING_ENABLED=true` (default
+`false`). Key mapping and rollout plan: `docs/production-readiness/phase-2-content-editing.md`.
