@@ -690,3 +690,9 @@ body:has(.sig-page) header .sig-cta-pill { color: white; border: 1px solid #42cf
 @media (forced-colors: active) {
   .sig-page :is(.cs-filter, .ins-topic-btn, .car-cat)[aria-pressed="true"] { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; border-color: SelectedItem; }
 }
+
+/* Footer live visitor counter */
+.visitor-counter { display: inline-flex; align-items: center; gap: .5rem; font-size: .8rem; color: rgb(234 242 255 / .72); }
+.visitor-dot { width: .5rem; height: .5rem; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 0 rgb(52 211 153 / .6); }
+@media (prefers-reduced-motion: no-preference) { .visitor-dot { animation: visitor-pulse 2.4s ease-out infinite; } }
+@keyframes visitor-pulse { 0% { box-shadow: 0 0 0 0 rgb(52 211 153 / .55); } 70%, 100% { box-shadow: 0 0 0 7px rgb(52 211 153 / 0); } }

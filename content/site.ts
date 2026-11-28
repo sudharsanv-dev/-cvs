@@ -1161,6 +1161,13 @@ export const legalPages = {
           "Marketing consent is optional. You can ask about your information or withdraw marketing consent through the contact form. Include your inquiry reference when available.",
         ],
       },
+      // [CONTENT_PENDING: owner/legal to review] Footer visitor counter (2026-11-29).
+      {
+        title: "Visitor counter",
+        paragraphs: [
+          "The footer shows how many people are on the site now and how many visited today. To count them without cookies, the server combines your IP address and browser type with a random value that changes every day and keeps only the resulting code in memory; only the daily total is stored. No profile is built. If your browser sends Global Privacy Control or Do Not Track, you are not counted.",
+        ],
+      },
     ],
     cta: { label: `Contact ${brand.name}`, href: "/contact" },
   },
@@ -1247,6 +1254,9 @@ export const ui = {
   footer: {
     socialLabel: "Connect with us on social media",
     rights: "All rights reserved.",
+    /** Live visitor counter (cookieless; see privacy notice). {live}/{today} are numbers. */
+    visitorsLabel: "Site visitors",
+    visitors: "{live} online now · {today} visits today",
     blurb: "An Oracle Partner helping enterprises modernize HR with Oracle Fusion HCM Cloud.",
     quickLinksTitle: "Quick Links",
     companyTitle: "Company",

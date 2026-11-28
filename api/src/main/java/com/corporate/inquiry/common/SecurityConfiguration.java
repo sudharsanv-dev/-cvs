@@ -54,6 +54,7 @@ public class SecurityConfiguration {
             .authorizeHttpRequests(rules -> {
                 rules.requestMatchers(HttpMethod.POST, InquiryController.INQUIRIES).permitAll()
                     .requestMatchers(HttpMethod.POST, com.corporate.inquiry.careers.CareersController.APPLY).permitAll()
+                    .requestMatchers(HttpMethod.POST, com.corporate.inquiry.visitors.VisitorController.PING).permitAll()
                     .requestMatchers(HttpMethod.GET, InquiryController.HEALTH).permitAll()
                     .requestMatchers(EndpointRequest.to(HealthEndpoint.class)).permitAll();
                 if (environment.acceptsProfiles(Profiles.of("contract"))) {

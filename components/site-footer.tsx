@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "@/components/localized-link";
-import { getSite } from "@/lib/i18n-server";
+import { getLocale, getSite } from "@/lib/i18n-server";
+import { VisitorCounter } from "./visitor-counter";
 import { BackToTop } from "./back-to-top";
 
 const SOCIAL_ICONS: Record<string, React.ReactNode> = {
@@ -67,7 +68,10 @@ export async function SiteFooter() {
 
       <div className="border-t border-[rgb(86_170_255/0.16)]">
         <div className="site-container flex flex-col gap-3 pt-5 pb-20 text-sm text-[rgb(234_242_255/0.7)] lg:flex-row lg:items-center lg:justify-between">
-          <p>&copy; {brand.copyrightYear} {brand.name}. {f.rights}</p>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <p>&copy; {brand.copyrightYear} {brand.name}. {f.rights}</p>
+            <VisitorCounter locale={await getLocale()} label={f.visitorsLabel} template={f.visitors} />
+          </div>
           <ul className="flex flex-wrap items-center gap-x-3 sm:gap-x-6">
             <li><BackToTop label={ui.backToTop} /></li>
             {legalNav.map((item) => (
