@@ -173,6 +173,8 @@ test("Employee Corner links on desktop and mobile; manager can review an applica
   await row.locator("summary").click();
   await row.getByLabel("Application status").selectOption("REVIEWING");
   await expect(row.locator("summary")).toContainText("Reviewing");
+  // Status changes are audited with the actor and time.
+  await expect(row).toContainText("Maya Manager changed status from New to Reviewing");
   expect(await (await page.request.get(resume)).body()).toEqual(pdf);
   await page.reload();
   await page.getByRole("button", { name: "Career applications" }).click();

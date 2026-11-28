@@ -2,6 +2,7 @@
 
 import { api, ApiError, csrfToken, loginPath } from "./client";
 import { ApplicationInbox } from "./application-inbox";
+import { EMAIL_LABEL, formatTime, type EmailDelivery } from "./format";
 import { useEffect, useState, type FormEvent } from "react";
 
 /**
@@ -21,7 +22,7 @@ type Row = {
   receivedAt: string;
   owner: Owner;
   status: Status;
-  emailDelivery: "PENDING" | "SENT" | "FAILED" | "NONE";
+  emailDelivery: EmailDelivery;
   version: number;
 };
 type Activity = { actor: string; action: string; from: string | null; to: string | null; at: string };
@@ -52,11 +53,7 @@ const NEXT_STATUS: Partial<Record<Status, { to: Status; label: string }>> = {
   NEW: { to: "CONTACTED", label: "Mark as contacted" },
   CONTACTED: { to: "CLOSED", label: "Close inquiry" },
 };
-const EMAIL_LABEL: Record<Row["emailDelivery"], string> = { PENDING: "Pending", SENT: "Sent", FAILED: "Failed", NONE: "None" };
 const ACTION_LABEL: Record<string, string> = { CLAIMED: "claimed it", REASSIGNED: "reassigned it", UNASSIGNED: "unassigned it", STATUS_CHANGED: "changed status" };
-
-const formatTime = (iso: string) =>
-  new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
 
 export function StaffInbox({ serviceNames }: { serviceNames: Record<string, string> }) {
   const [me, setMe] = useState<Me | null>(null);

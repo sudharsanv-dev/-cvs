@@ -392,6 +392,11 @@ Owner decision: the admin panel (`/admin`) uses its own accounts with email + pa
 Career applications contain CVs (personal data), so they stay **manager and admin only**: ordinary
 `STAFF` accounts never see them, also not by email notification.
 
+Application status changes are audited like inquiries: `V6__application_activity.sql` adds
+`application_activity` (actor, from, to, time; deleted together with its application), shown as
+"History" under each application and served by `GET /api/v1/admin/applications/{reference}/activity`.
+The application list also shows the email-notification status of each application.
+
 ### Create the first administrator
 
 Set these on the API task (secret store for the password), deploy, sign in, then **remove them**:
