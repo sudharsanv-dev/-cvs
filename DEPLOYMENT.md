@@ -545,3 +545,10 @@ Last success / failure come from the outbox (all API tasks) plus this task's mos
 - Counting is cookieless: SHA-256 of IP + User-Agent with a random salt that rotates daily (never stored); only daily totals are persisted (`visitor_daily`, Flyway V9). GPC/DNT, signed-in staff and bots are not counted.
 - For correct per-visitor IPs the API must trust the web tier as a proxy: set `INQUIRY_TRUSTED_PROXIES_HOPS` / `INQUIRY_TRUSTED_PROXY_CIDRS` (properties `inquiry.trusted-proxies.*`) to cover the Next.js server; otherwise all visitors share the web server's IP and live counts are under-reported.
 - Optional: `VISITORS_TIME_ZONE` (property `visitors.time-zone`, default `Asia/Kolkata`) sets when the daily count resets.
+
+## Test hosting on Cloudflare Workers (2026-11-29)
+
+- The Next.js site deploys to Cloudflare Workers on the free `*.workers.dev` domain via the OpenNext adapter (`open-next.config.ts`, `wrangler.jsonc`, worker name `cloud-vantage-test`).
+- CI/CD: Cloudflare **Workers Builds** is connected to this GitHub repo. Every push to `main` builds and deploys automatically. Settings: build command `npx opennextjs-cloudflare build`, deploy command `npx wrangler deploy`, branch `main`.
+- Local: `npm run cf:build` (bundle check), `npm run cf:deploy` (manual deploy after `npx wrangler login`).
+- The test site is noindex (`SITE_INDEXABLE=false` in wrangler vars). The Spring Boot API and MySQL are not hosted on Cloudflare, so contact/careers submit, admin and the visitor counter stay inactive there until the API is hosted and `INQUIRY_API_URL` points at it.

@@ -1,6 +1,7 @@
 // Cloudflare Workers config for the website (test hosting on the free *.workers.dev domain).
-// Built by @opennextjs/cloudflare (npm run cf:build) and deployed by GitHub Actions on push to main
-// (.github/workflows/deploy-cloudflare.yml). The Spring Boot API is not hosted here; API-backed
+// CI/CD: Cloudflare Workers Builds (Git integration) builds and deploys on every push to main:
+//   build command  npx opennextjs-cloudflare build   ·   deploy command  npx wrangler deploy
+// The Spring Boot API is not hosted here; API-backed
 // features (contact/careers submit, admin, visitor counter) degrade gracefully until it is.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
