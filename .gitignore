@@ -24,3 +24,6 @@ playwright-report/
 .open-next/
 .wrangler/
 .dev.vars
+
+# Local DB backups (contain personal data; never commit)
+api/db-backups/

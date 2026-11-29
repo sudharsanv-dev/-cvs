@@ -6,6 +6,7 @@ import { EMAIL_LABEL, formatTime, type EmailDelivery } from "./format";
 import { ProfileSettings, type Profile } from "./profile-settings";
 import { adminStrings } from "./strings";
 import { MailSettings } from "./mail-settings";
+import { OpeningsAdmin } from "./openings-admin";
 import { UserAdmin } from "./user-admin";
 import type { Locale } from "@/lib/i18n";
 import { useEffect, useState, type FormEvent } from "react";
@@ -60,7 +61,7 @@ const NEXT_STATUS: Partial<Record<Status, { to: Status; label: string }>> = {
 };
 const ACTION_LABEL: Record<string, string> = { CLAIMED: "claimed it", REASSIGNED: "reassigned it", UNASSIGNED: "unassigned it", STATUS_CHANGED: "changed status" };
 
-type Section = "inquiries" | "applications" | "profile" | "users" | "mail";
+type Section = "inquiries" | "applications" | "profile" | "users" | "mail" | "openings";
 
 export function StaffInbox({ serviceNames, locale = "en" }: { serviceNames: Record<string, string>; locale?: Locale }) {
   const t = adminStrings[locale];
@@ -164,7 +165,7 @@ export function StaffInbox({ serviceNames, locale = "en" }: { serviceNames: Reco
     "inquiries",
     ...(me?.manager ? (["applications"] as const) : []),
     "profile",
-    ...(me?.admin ? (["users", "mail"] as const) : []),
+    ...(me?.admin ? (["openings", "users", "mail"] as const) : []),
   ];
 
   const signOut = async () => {
@@ -204,6 +205,7 @@ export function StaffInbox({ serviceNames, locale = "en" }: { serviceNames: Reco
         : section === "profile" ? <ProfileSettings locale={locale} onChange={(p) => setMustChangePassword(p.mustChangePassword)} />
         : section === "users" && me?.admin ? <UserAdmin locale={locale} />
         : section === "mail" && me?.admin ? <MailSettings locale={locale} />
+        : section === "openings" && me?.admin ? <OpeningsAdmin locale={locale} />
         : <>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div role="tablist" aria-label="Inbox views" className="inline-flex rounded-full border border-hairline bg-chrome/60 p-1">

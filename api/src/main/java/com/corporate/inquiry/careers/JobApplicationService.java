@@ -34,11 +34,13 @@ public class JobApplicationService {
     private final JdbcTemplate jdbc;
     private final TransactionTemplate tx;
     private final Environment environment;
+    private final JobOpenings openings;
 
-    public JobApplicationService(JdbcTemplate jdbc, TransactionTemplate tx, Environment environment) {
+    public JobApplicationService(JdbcTemplate jdbc, TransactionTemplate tx, Environment environment, JobOpenings openings) {
         this.jdbc = jdbc;
         this.tx = tx;
         this.environment = environment;
+        this.openings = openings;
     }
 
     public UUID submit(UUID key, ApplicationForm form, MultipartFile resume) {
@@ -47,7 +49,8 @@ public class JobApplicationService {
             log.info("Careers honeypot triggered; absorbed without persisting.");
             return UUID.randomUUID();
         }
-        String jobTitle = environment.getProperty("careers.jobs." + form.jobSlug());
+        // Openings managed in the admin panel (job_opening); careers.jobs.* properties stay as a fallback.
+        String jobTitle = openings.activeTitle(form.jobSlug()).orElseGet(() -> environment.getProperty("careers.jobs." + form.jobSlug()));
         if (jobTitle == null || jobTitle.isBlank()) throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, "Unknown position.");
 
         Resume cv = Resume.of(resume);

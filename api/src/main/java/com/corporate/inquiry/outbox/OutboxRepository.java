@@ -108,11 +108,19 @@ public class OutboxRepository {
             WHERE status IN ('PENDING','FAILED') AND last_error IS NOT NULL
             ORDER BY updated_at DESC, id DESC LIMIT 1
             """, (rs, i) -> new Object[] { rs.getTimestamp(1), rs.getString(2) });
-        var lastSent = (java.sql.Timestamp) counts.get("last_sent");
         return new DeliverySummary(((Number) counts.get("pending")).longValue(), ((Number) counts.get("failed")).longValue(),
-            ((Number) counts.get("skipped")).longValue(), lastSent == null ? null : lastSent.toInstant(),
+            ((Number) counts.get("skipped")).longValue(), toInstant(counts.get("last_sent")),
             failure.isEmpty() ? null : ((java.sql.Timestamp) failure.get(0)[0]).toInstant(),
             failure.isEmpty() ? null : (String) failure.get(0)[1]);
+    }
+
+    /** MySQL Connector/J returns DATETIME as LocalDateTime (session time zone), other drivers as Timestamp. */
+    private static java.time.Instant toInstant(Object value) {
+        if (value == null) return null;
+        if (value instanceof java.sql.Timestamp ts) return ts.toInstant();
+        if (value instanceof java.time.LocalDateTime ldt) return java.sql.Timestamp.valueOf(ldt).toInstant();
+        if (value instanceof java.time.OffsetDateTime odt) return odt.toInstant();
+        return (java.time.Instant) value;
     }
 
     public record OutboxStats(long pendingCount, long oldestPendingAgeSeconds, long failedCount, int maxAttempts) {}

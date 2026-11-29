@@ -4,7 +4,8 @@ import { CareerOpenings } from "@/components/career-openings";
 import { HubButton } from "@/components/careers/hub-button";
 import { TiltScope } from "@/components/home/tilt-scope";
 import { SigIcon } from "@/components/sig-icon";
-import { getSite, localeAlternates } from "@/lib/i18n-server";
+import { getLocale, getSite, localeAlternates } from "@/lib/i18n-server";
+import { liveOpenings } from "@/lib/careers-openings";
 import "./careers.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -40,6 +41,8 @@ function PerkArt({ kind }: { kind: string }) {
 /** Careers (approved Signature Blue mockup, 2026-11-28). Roles and the apply form: content/site.ts `careers`. */
 export default async function CareersPage() {
   const { brand, careers, careersPage: page, offices, contactPage } = await getSite();
+  // Openings come from the admin panel (falls back to content/site.ts when the API is down).
+  const openings = await liveOpenings(await getLocale(), careers.openings);
   const mailto = `mailto:${brand.email}?subject=${encodeURIComponent(careers.emailSubject)}`;
 
   return (
@@ -106,7 +109,7 @@ export default async function CareersPage() {
           <p className="car-band-lead">{page.rolesLead}</p>
         </div>
         <div className="car-open-body">
-          <CareerOpenings jobs={[...careers.openings]} search={page.search} all={page.allRoles} empty={page.empty} results={page.results} resultsFor={page.resultsFor}
+          <CareerOpenings jobs={openings} search={page.search} all={page.allRoles} empty={page.empty} results={page.results} resultsFor={page.resultsFor}
             apply={careers.applyCta} categories={page.categories} icons={page.roleIcons} locationLabel={page.locationLabel}
             typeLabel={page.typeLabel} filtersLabel={page.rolesEyebrow} applyStrings={careers.apply} privacyNoticeVersion={contactPage.privacyNoticeVersion} />
         </div>
