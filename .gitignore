@@ -19,3 +19,8 @@ playwright-report/
 .qa-evidence/
 .claude/settings.local.json
 .claude/worktrees/
+
+# Cloudflare (OpenNext / wrangler)
+.open-next/
+.wrangler/
+.dev.vars
