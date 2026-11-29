@@ -53,12 +53,8 @@ export function CredibilityRow({ data }: { data: CredibilityData }) {
       className="site-container border-b border-[rgb(86_170_255/0.14)] pt-2 pb-10 lg:pb-12"
     >
       <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-4 text-sm text-[rgb(234_242_255/0.84)] xl:justify-between xl:gap-x-4">
-        <span className="inline-flex items-center gap-2 text-base font-bold tracking-tight text-white">
-          <span aria-hidden="true" className="font-extrabold tracking-[0.12em] text-[#F2453D]">ORACLE</span>
-          <span aria-hidden="true" className="text-[#56B8FF]">·</span>
-          <span className="sr-only">{data.partner}</span>
-          <span aria-hidden="true">{data.partner.replace(/\s*Oracle\s*/i, " ").trim()}</span>
-        </span>
+        {/* Approved spec: "Oracle Partner" as bold plain text in site colours, no wordmark styling (audit R-05). */}
+        <span className="inline-flex items-center gap-2 text-base font-bold tracking-tight text-white">{data.partner}</span>
 
         {data.items.map((item) => (
           <div key={item.label} className="flex items-center gap-4">

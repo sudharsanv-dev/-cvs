@@ -12,7 +12,6 @@ import java.util.Locale;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.core.env.Environment;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -22,7 +21,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 /**
  * Stores a job application and its CV, and queues the recruiting email (outbox) in the same
- * transaction. Positions are configured as careers.jobs.&lt;slug&gt;=&lt;title&gt; (application.properties).
+ * transaction. Only openings that are active in the admin panel (job_opening) accept applications.
  */
 @Service
 public class JobApplicationService {
@@ -33,13 +32,11 @@ public class JobApplicationService {
 
     private final JdbcTemplate jdbc;
     private final TransactionTemplate tx;
-    private final Environment environment;
     private final JobOpenings openings;
 
-    public JobApplicationService(JdbcTemplate jdbc, TransactionTemplate tx, Environment environment, JobOpenings openings) {
+    public JobApplicationService(JdbcTemplate jdbc, TransactionTemplate tx, JobOpenings openings) {
         this.jdbc = jdbc;
         this.tx = tx;
-        this.environment = environment;
         this.openings = openings;
     }
 
@@ -49,8 +46,8 @@ public class JobApplicationService {
             log.info("Careers honeypot triggered; absorbed without persisting.");
             return UUID.randomUUID();
         }
-        // Openings managed in the admin panel (job_opening); careers.jobs.* properties stay as a fallback.
-        String jobTitle = openings.activeTitle(form.jobSlug()).orElseGet(() -> environment.getProperty("careers.jobs." + form.jobSlug()));
+        // Only active openings (admin panel, job_opening) accept applications; a closed or unknown slug is rejected (audit R-06).
+        String jobTitle = openings.activeTitle(form.jobSlug()).orElse(null);
         if (jobTitle == null || jobTitle.isBlank()) throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, "Unknown position.");
 
         Resume cv = Resume.of(resume);

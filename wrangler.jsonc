@@ -18,6 +18,10 @@
   "observability": { "enabled": true },
   "vars": {
     // Test site: keep search engines out (robots.txt disallow + noindex).
-    "SITE_INDEXABLE": "false"
+    "SITE_INDEXABLE": "false",
+    // Canonical origin used for canonical/hreflang/OG/JSON-LD at runtime. Also set
+    // SITE_URL as a Workers Builds *build* variable so the prerendered sitemap.xml,
+    // robots.txt and llms.txt match. Change both when a custom domain is attached.
+    "SITE_URL": "https://cloud-vantage-test.commonman3110.workers.dev"
   }
 }

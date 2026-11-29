@@ -55,8 +55,8 @@ Because Next.js 16 uses dynamic per-request rendering for nonce CSP while compil
 
 | Variable | Scope | Lifecycle Details |
 |---|:---:|---|
-| `INQUIRY_API_URL` | **BUILD-TIME** | **Fixed at build time.** Next.js compiles `next.config.ts` rewrites directly into `.next/routes-manifest.json` during `next build`. The standalone server reads this manifest at runtime. To route to an internal API host (e.g. `http://api.internal:8080`), you **must** supply `--build-arg INQUIRY_API_URL=...` during `docker build`. |
-| `SITE_URL` | **BUILD & RUNTIME** | **Must match in both.** At build time, it generates static `sitemap.xml` and `robots.txt`. At runtime, dynamic SSR reads `process.env.SITE_URL` for `metadataBase`, canonical links, and JSON-LD. If missing at runtime in production, dynamic rendering throws `TypeError: Invalid URL` (HTTP 500). A container startup guard validates that `SITE_URL` is set before starting. |
+| `INQUIRY_API_URL` | **BUILD & RUNTIME** | Next.js compiles the `next.config.ts` rewrites into `.next/routes-manifest.json` during `next build`, so you **must** supply `--build-arg INQUIRY_API_URL=...` during `docker build` (e.g. `http://api.internal:8080`). Server code also reads it at runtime: the careers openings fetch (`lib/careers-openings.ts`) and the visitor-counter bridge (`app/api/visitors/route.ts`). The runner stage sets it from the same build arg; a runtime `-e INQUIRY_API_URL=...` must use the same value. |
+| `SITE_URL` | **BUILD & RUNTIME** | **Must match in both.** At build time, it generates static `sitemap.xml` and `robots.txt`. At runtime, dynamic SSR reads `process.env.SITE_URL` for `metadataBase`, canonical links, and JSON-LD. If it is missing, `siteUrl()` (`lib/seo.ts`) falls back to `http://localhost:3050`, except when `SITE_INDEXABLE=true`: then it throws, so an indexable build fails instead of publishing localhost canonicals. The Docker entrypoint guard also checks `SITE_URL` before starting. On Cloudflare Workers, set it in `wrangler.jsonc` `vars` (runtime) **and** as a Workers Builds build variable (prerendered sitemap/robots). |
 | `SITE_INDEXABLE` | **BUILD & RUNTIME** | Controls search engine indexation (`robots.txt` and `<meta name="robots">`). Supply `true` for production launch; `false` for staging/preview. |
 | `NODE_ENV` | **RUNTIME** | Set to `production` in container runner stage. |
 | `PORT` | **RUNTIME** | Standalone server listening port (default `3050`). |
@@ -79,7 +79,7 @@ All sensitive values must be injected securely via AWS Secrets Manager or AWS Sy
 |---|:---:|:---:|---|
 | `SITE_URL` | Yes | Build & Runtime | Canonical site origin (e.g. `https://www.cloudvantagesolutions.com`). Must be an absolute URL starting with `https://` or `http://` without whitespace; validated at startup by container entrypoint guard. |
 | `SITE_INDEXABLE` | Yes | Build & Runtime | Search engine indexation toggle: `true` for production; `false` for staging/preview. |
-| `INQUIRY_API_URL` | Yes | Build | Upstream API destination for rewrites (e.g. `http://api.internal:8080`). Compiled into routes manifest. |
+| `INQUIRY_API_URL` | Yes | Build & Runtime | Upstream API destination (e.g. `http://api.internal:8080`). Compiled into the routes manifest, and read at runtime by the careers openings fetch and visitor counter. |
 | `PORT` | Yes | Runtime | HTTP listening port for standalone server (default `3050`). |
 | `HOSTNAME` | Yes | Runtime | Listening bind address (must be `0.0.0.0` inside containers). |
 | `EMPLOYEE_PORTAL_URL` | No | Runtime | HTTPS destination for Employee Corner → Internal Login. Defaults to https://example.com/ until the company supplies the URL. |

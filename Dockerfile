@@ -52,6 +52,10 @@ ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3050
 ENV HOSTNAME="0.0.0.0"
+# Also read at runtime by server code (lib/careers-openings.ts, app/api/visitors/route.ts),
+# not only by the build-time rewrites. Defaults to the same build arg (audit R-08).
+ARG INQUIRY_API_URL="http://localhost:8080"
+ENV INQUIRY_API_URL=${INQUIRY_API_URL}
 
 # Non-root service account
 RUN addgroup --system --gid 1001 nodejs && \

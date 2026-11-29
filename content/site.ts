@@ -374,6 +374,7 @@ export const careers = {
       resumeSize: "Your CV must be 5 MB or smaller.",
       linkedin: "Enter a LinkedIn profile address starting with https://, or leave it empty.",
       rateLimited: "Too many attempts. Please wait a few minutes and try again.",
+      positionClosed: "This position is no longer open. Please refresh the page to see current openings, or email us your CV.",
       server: "We couldn’t send your application. Please try again, or email us your CV.",
     },
   },

@@ -4,10 +4,17 @@ import { industrySlugs } from "@/lib/industries";
 
 /**
  * Canonical site origin. Set SITE_URL in the deployment environment
- * (e.g. https://www.cloudvantagesolutions.com). Defaults to local dev.
+ * (e.g. https://www.cloudvantagesolutions.com). Defaults to local dev, except
+ * on an indexable (production) build, where a missing SITE_URL is an error:
+ * otherwise every canonical, hreflang, OG and sitemap URL would point at
+ * localhost (audit R-03).
  */
 export function siteUrl(): string {
-  return (process.env.SITE_URL ?? "http://localhost:3050").replace(/\/+$/, "");
+  const configured = process.env.SITE_URL?.trim();
+  if (!configured && isIndexable()) {
+    throw new Error("SITE_URL must be set when SITE_INDEXABLE=true (canonical URLs would point at localhost).");
+  }
+  return (configured || "http://localhost:3050").replace(/\/+$/, "");
 }
 
 /**

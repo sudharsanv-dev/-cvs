@@ -88,8 +88,17 @@ export function ApplyDialog({
       }
       if (res.status === 429) setError(t.errors.rateLimited);
       else if (res.status === 413) showFieldErrors({ cv: t.errors.resumeSize });
-      else if (res.status === 422) showFieldErrors({ cv: t.errors.resumeType });
-      else setError(t.errors.server);
+      else if (res.status === 422) {
+        // The API answers 422 for three different reasons (problem+json detail): wrong CV type,
+        // a closed/unknown position, or an idempotency key reused for a changed form (audit R-07).
+        const detail = String(((await res.json().catch(() => null)) as { detail?: unknown } | null)?.detail ?? "");
+        if (/\bCV\b/.test(detail)) showFieldErrors({ cv: t.errors.resumeType });
+        else if (/unknown position/i.test(detail)) setError(t.errors.positionClosed);
+        else {
+          keyRef.current = null; // next attempt is a new submission
+          setError(t.errors.server);
+        }
+      } else setError(t.errors.server);
     } catch {
       setError(t.errors.server);
     } finally {

@@ -169,6 +169,19 @@ class CareersApplicationIntegrationTest {
     }
 
     @Test
+    void closedOpeningsNoLongerAcceptApplications() throws Exception {
+        // Audit R-06: a position deactivated in the admin panel must not fall back to careers.jobs.* properties.
+        sql.update("UPDATE job_opening SET active = 0 WHERE slug = ?", JOB);
+        try {
+            mvc.perform(apply(UUID.randomUUID().toString(), pdf())).andExpect(status().is(422));
+            assertThat(sql.queryForObject("SELECT COUNT(*) FROM job_application", Integer.class)).isZero();
+        } finally {
+            sql.update("UPDATE job_opening SET active = 1 WHERE slug = ?", JOB);
+        }
+        mvc.perform(apply(UUID.randomUUID().toString(), pdf())).andExpect(status().isCreated());
+    }
+
+    @Test
     void honeypotIsAbsorbedSilently() throws Exception {
         mvc.perform(apply(UUID.randomUUID().toString(), pdf(), java.util.Map.of("website", "http://spam.example"))).andExpect(status().isCreated());
         assertThat(sql.queryForObject("SELECT COUNT(*) FROM job_application", Integer.class)).isZero();
