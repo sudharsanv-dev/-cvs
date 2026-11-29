@@ -47,7 +47,7 @@
   transition: border-color .3s, background-color .3s, box-shadow .3s, translate .3s; }
 .ins-topic-btn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / .18) 50%, transparent 70%); transform: translateX(-120%); pointer-events: none; }
 .ins-topic-btn:hover { border-color: rgb(110 220 230 / .65); translate: 0 -2px; box-shadow: 0 6px 18px -8px rgb(0 190 220 / .6); }
-.ins-topic-btn:focus-visible { outline: 2px solid #56B8FF; outline-offset: 3px; }
+.ins-topic-btn:focus-visible { outline: 2px solid var(--sig-focus); outline-offset: 3px; }
 .ins-topic-btn[aria-pressed="true"] { border-color: rgb(110 225 225 / .85); background: linear-gradient(180deg, rgb(30 110 125 / .45), rgb(10 60 80 / .55)); box-shadow: inset 0 1px 6px rgb(160 255 250 / .2), 0 0 20px -6px rgb(60 220 220 / .7); }
 
 /* ---------- Featured ---------- */
@@ -76,11 +76,11 @@
 .ins-meta > span + span { padding-inline-start: 1rem; border-inline-start: 1px solid rgb(200 220 245 / .35); }
 .ins-meta svg { width: 1.05em; height: 1.05em; color: #cfe3ff; }
 .ins-cta, .ins-ghost { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; padding: .55rem 1.35rem; border-radius: 999px; font-weight: 600; font-size: clamp(.86rem, .95vw, 1rem); transition: box-shadow .3s, filter .3s, translate .3s, border-color .3s, background-color .3s; }
-.ins-cta { margin-block-start: clamp(.9rem, 1.4vw, 1.4rem); color: #fff; border: 1px solid #42cfff; background: linear-gradient(175deg, #138cff, #005dcc 34%, #003d95 68%, #066bd8); box-shadow: inset 0 1px 4px #9deaffb5, inset 0 -3px 7px #008eff94, 0 3px 14px #003e8066; }
-.ins-cta:hover { filter: brightness(1.1); translate: 0 -2px; box-shadow: inset 0 1px 4px #9deaffb5, 0 0 26px -2px rgb(0 139 255 / .85); }
+.ins-cta { margin-block-start: clamp(.9rem, 1.4vw, 1.4rem); color: #fff; border: 1px solid var(--sig-cta-border); background: var(--sig-cta-bg); box-shadow: var(--sig-cta-shadow); }
+.ins-cta:hover { filter: brightness(1.1); translate: 0 -2px; box-shadow: var(--sig-cta-shadow-hover); }
 .ins-ghost { color: #f0f7ff; border: 1px solid rgb(220 235 255 / .55); background: rgb(6 20 38 / .5); }
 .ins-ghost:hover { border-color: #8fd0ff; background: rgb(10 40 72 / .6); translate: 0 -2px; }
-.ins-cta:focus-visible, .ins-ghost:focus-visible { outline: 2px solid #56B8FF; outline-offset: 3px; }
+.ins-cta:focus-visible, .ins-ghost:focus-visible { outline: 2px solid var(--sig-focus); outline-offset: 3px; }
 .ins-cta-arrow { display: inline-block; transition: translate .3s; }
 [dir="rtl"] .ins-cta-arrow { transform: scaleX(-1); }
 .ins-cta:hover .ins-cta-arrow, .ins-ghost:hover .ins-cta-arrow { translate: 4px 0; }
@@ -97,7 +97,7 @@
 .ins-arrow svg { width: 1.05rem; height: 1.05rem; }
 .ins-arrow:hover:not([aria-disabled="true"]) { background: #0a63d8; border-color: #6cc4ff; box-shadow: 0 0 18px -2px rgb(0 139 255 / .8); }
 .ins-arrow[aria-disabled="true"] { opacity: .4; cursor: default; }
-.ins-arrow:focus-visible { outline: 2px solid #56B8FF; outline-offset: 2px; }
+.ins-arrow:focus-visible { outline: 2px solid var(--sig-focus); outline-offset: 2px; }
 
 .ins-track { --gap: clamp(.9rem, 1.3vw, 1.4rem); position: relative; display: flex; gap: var(--gap); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 26px 22px 34px; margin: -26px -22px -34px; scroll-padding-inline: 22px; }
 .ins-track::-webkit-scrollbar { display: none; }
@@ -125,7 +125,7 @@
 .ins-card-link { color: inherit; }
 .ins-card-link::after { content: ""; position: absolute; inset: 0; z-index: 4; border-radius: inherit; }
 .ins-card-link:focus-visible { outline: none; }
-.ins-card:has(.ins-card-link:focus-visible) { outline: 2px solid #56B8FF; outline-offset: 3px; }
+.ins-card:has(.ins-card-link:focus-visible) { outline: 2px solid var(--sig-focus); outline-offset: 3px; }
 .ins-card .ins-meta { margin-block-start: .6rem; font-size: clamp(.68rem, .74vw, .8rem); gap: .3rem .7rem; }
 .ins-card .ins-meta > span + span { padding-inline-start: .7rem; }
 .ins-empty { padding: 2.5rem 1rem; border: 1px dashed var(--edge); border-radius: 16px; text-align: center; color: rgb(234 242 255 / .8); }

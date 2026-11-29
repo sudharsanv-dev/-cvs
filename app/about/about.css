@@ -45,12 +45,12 @@
 .abt-lead { font-size: clamp(.82rem, .9vw, 1rem); line-height: 1.42; color: #dbe7f5; text-shadow: 0 1px 8px #001; }
 .abt-hero-actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-block-start: clamp(.9rem, 1.3vw, 1.3rem); }
 .abt-cta, .abt-ghost { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 44px; padding: .5rem 1.4rem; border-radius: 999px; font-weight: 600; font-size: clamp(.82rem, .86vw, .95rem); transition: filter .3s, translate .3s, box-shadow .3s, border-color .3s, background-color .3s; }
-.abt-cta { color: #fff; border: 1px solid #42cfff; background: linear-gradient(175deg, #138cff, #005dcc 34%, #003d95 68%, #066bd8); box-shadow: inset 0 1px 4px #9deaffb5, inset 0 -3px 7px #008eff94, 0 3px 14px #003e8066; }
-.abt-cta:hover { filter: brightness(1.1); translate: 0 -2px; box-shadow: inset 0 1px 4px #9deaffb5, 0 0 26px -2px rgb(0 139 255 / .85); }
+.abt-cta { color: #fff; border: 1px solid var(--sig-cta-border); background: var(--sig-cta-bg); box-shadow: var(--sig-cta-shadow); }
+.abt-cta:hover { filter: brightness(1.1); translate: 0 -2px; box-shadow: var(--sig-cta-shadow-hover); }
 .abt-ghost { color: #f0f7ff; border: 1px solid rgb(220 235 255 / .6); background: rgb(6 20 38 / .5); }
 .abt-ghost svg { width: 1.1rem; height: 1.1rem; }
 .abt-ghost:hover { border-color: #8fd0ff; background: rgb(10 40 72 / .6); translate: 0 -2px; }
-.abt-cta:focus-visible, .abt-ghost:focus-visible { outline: 2px solid #56B8FF; outline-offset: 3px; }
+.abt-cta:focus-visible, .abt-ghost:focus-visible { outline: 2px solid var(--sig-focus); outline-offset: 3px; }
 .abt-chev { display: inline-block; font-size: 1.15em; line-height: 1; transition: translate .3s; }
 /* "›" is mirrored by the bidi algorithm already; only the diagonal arrow needs flipping. */
 [dir="rtl"] .abt-chev-flip { transform: scaleX(-1); }
@@ -96,7 +96,7 @@
 .abt-more summary::-webkit-details-marker { display: none; }
 .abt-more summary span { width: .45rem; height: .45rem; border-inline-end: 2px solid currentColor; border-block-end: 2px solid currentColor; transform: rotate(45deg); transition: transform .3s; }
 .abt-more[open] summary span { transform: rotate(-135deg); }
-.abt-more summary:focus-visible { outline: 2px solid #56B8FF; outline-offset: 3px; }
+.abt-more summary:focus-visible { outline: 2px solid var(--sig-focus); outline-offset: 3px; }
 .abt-more p { margin-block-start: .6rem; line-height: 1.55; }
 
 /* ---------- Timeline ---------- */
@@ -138,7 +138,7 @@
 .leader-card-body > p { margin-block-start: .25rem; font-size: clamp(.72rem, .78vw, .86rem); color: rgb(234 242 255 / .78); }
 .leader-card-link { position: relative; z-index: 4; display: inline-flex; align-items: center; gap: .35rem; min-height: 32px; margin-block-start: .5rem; color: #3fb0ff; font-weight: 600; font-size: clamp(.76rem, .82vw, .9rem); text-decoration: underline; text-decoration-color: rgb(63 176 255 / .45); text-underline-offset: 3px; cursor: pointer; border-radius: 6px; }
 .leader-card-link:hover { color: #8fd0ff; text-decoration-color: currentColor; }
-.leader-card-link:focus-visible { outline: 2px solid #56B8FF; outline-offset: 3px; }
+.leader-card-link:focus-visible { outline: 2px solid var(--sig-focus); outline-offset: 3px; }
 .leader-card-arrow { display: inline-block; transition: translate .3s; }
 [dir="rtl"] .leader-card-arrow { transform: scaleX(-1); }
 .leader-card-link:hover .leader-card-arrow { translate: 2px -2px; }
@@ -171,7 +171,7 @@
 .abt-faq-item[open], .abt-faq-item:hover { border-color: rgb(86 190 255 / .7); }
 .abt-faq-item summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 48px; padding: .8rem 1.1rem; cursor: pointer; list-style: none; border-radius: 14px; }
 .abt-faq-item summary::-webkit-details-marker { display: none; }
-.abt-faq-item summary:focus-visible { outline: 2px solid #56B8FF; outline-offset: 2px; }
+.abt-faq-item summary:focus-visible { outline: 2px solid var(--sig-focus); outline-offset: 2px; }
 .abt-faq-item h3 { font-size: clamp(.88rem, .95vw, 1.02rem); font-weight: 600; color: #fff; }
 .abt-faq-item summary span { flex: none; width: .5rem; height: .5rem; border-inline-end: 2px solid #56B8FF; border-block-end: 2px solid #56B8FF; transform: rotate(45deg); transition: transform .3s; }
 .abt-faq-item[open] summary span { transform: rotate(-135deg); }

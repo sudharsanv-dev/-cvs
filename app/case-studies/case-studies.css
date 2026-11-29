@@ -60,7 +60,7 @@
 .cs-filter::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / .18) 50%, transparent 70%); transform: translateX(-120%); pointer-events: none; }
 .cs-filter:hover { border-color: rgb(86 190 255 / .7); translate: 0 -2px; box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 0 6px 18px -8px rgb(0 139 255 / .7); }
 .cs-filter:hover svg { transform: rotate(-8deg) scale(1.12); }
-.cs-filter:focus-visible, .cs-industry:focus-within { outline: 2px solid #56B8FF; outline-offset: 3px; }
+.cs-filter:focus-visible, .cs-industry:focus-within { outline: 2px solid var(--sig-focus); outline-offset: 3px; }
 .cs-filter[aria-pressed="true"] { border-color: #42b4ff; background: linear-gradient(180deg, rgb(12 92 190 / .55), rgb(4 46 104 / .7)); box-shadow: inset 0 1px 6px rgb(157 234 255 / .35), 0 0 0 1px rgb(66 180 255 / .35), 0 0 22px -4px rgb(0 139 255 / .8); }
 .cs-industry { padding-inline-end: 2.6rem; cursor: default; }
 .cs-industry span { white-space: nowrap; }
@@ -116,7 +116,7 @@
 .cs-metrics span { font-size: clamp(.66rem, .72vw, .78rem); color: rgb(234 242 255 / .75); overflow-wrap: anywhere; }
 
 .cs-card-link { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-block-start: clamp(.9rem, 1.3vw, 1.3rem); color: #3fb0ff; font-weight: 600; font-size: clamp(.9rem, 1vw, 1.08rem); border-radius: 12px; }
-.cs-card-link:focus-visible { outline: 2px solid #56B8FF; outline-offset: 4px; }
+.cs-card-link:focus-visible { outline: 2px solid var(--sig-focus); outline-offset: 4px; }
 .cs-card-cta { display: inline-flex; align-items: center; gap: .35rem; }
 .cs-cta-arrow { display: inline-block; transition: translate .3s; }
 [dir="rtl"] .cs-cta-arrow { transform: scaleX(-1); }
@@ -133,7 +133,7 @@
 .cs-dots button:hover::before { background: rgb(180 210 240 / .9); }
 .cs-dots button[aria-current="true"] { min-width: 34px; }
 .cs-dots button[aria-current="true"]::before { width: 28px; background: #1ea2ff; box-shadow: 0 0 12px 2px rgb(0 139 255 / .7); }
-.cs-dots button:focus-visible { outline: 2px solid #56B8FF; outline-offset: 1px; }
+.cs-dots button:focus-visible { outline: 2px solid var(--sig-focus); outline-offset: 1px; }
 
 .cs-empty { display: grid; justify-items: center; gap: 1rem; padding: 3rem 1rem; border: 1px dashed var(--edge); border-radius: 18px; text-align: center; color: rgb(234 242 255 / .8); }
 .cs-note { width: min(89.5%, 1500px); margin: 0 auto; padding-block: .5rem clamp(3rem, 5vw, 5rem); font-size: .82rem; color: rgb(234 242 255 / .55); text-align: center; }

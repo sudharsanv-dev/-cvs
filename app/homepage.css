@@ -20,8 +20,8 @@ body:has(.reference-home) > header .site-container { max-width: 1740px; height: 
 .skyline-actions a { display: inline-flex; align-items: center; gap: .55rem; min-height: 42px; padding: .62rem 1.2rem; font-weight: 600; font-size: .9rem; border-radius: 4rem; }
 .skyline-actions svg { width: 1rem; height: 1rem; }
 .reference-home .sig-cta-pill, body:has(.reference-home) header .sig-cta-pill, .reference-home .discovery-form button[type="submit"] {
-  color: white; border: 1px solid #42cfff; background: linear-gradient(175deg, #138cff, #005dcc 34%, #003d95 68%, #066bd8);
-  box-shadow: inset 0 1px 4px #9deaffb5, inset 0 -3px 7px #008eff94, 0 3px 14px #003e8066;
+  color: white; border: 1px solid var(--sig-cta-border); background: var(--sig-cta-bg);
+  box-shadow: var(--sig-cta-shadow);
 }
 [dir="rtl"] .skyline-art { inset-inline-start: 36%; overflow: hidden; }
 [dir="rtl"] .skyline-art img { object-position: 82% center; }
