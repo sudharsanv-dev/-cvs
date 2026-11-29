@@ -30,6 +30,12 @@ public class AdminBootstrap {
     private final boolean cookieSecure;
     private final String redirectUri;
 
+    /** Local development only (see bootstrap()); field-injected so existing constructor callers are unchanged. */
+    @Value("${admin.bootstrap.allow-weak-password:false}")
+    private boolean allowWeakPassword;
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private org.springframework.core.env.Environment environment;
+
     public AdminBootstrap(
         AdminAccounts accounts, AdminPasswords passwords, AdminAuditLog audit,
         @Value("${admin.bootstrap.email:}") String email,
@@ -70,6 +76,15 @@ public class AdminBootstrap {
             return false;
         }
         String problem = PasswordPolicy.problem(password, email);
+        // Local development only: a short temporary password may be accepted, because the account is
+        // created with must_change_password and the panel forces a policy-compliant password at first
+        // sign-in. Never honoured under the production profile.
+        boolean production = environment == null || environment.acceptsProfiles(org.springframework.core.env.Profiles.of("production"));
+        if (problem != null && allowWeakPassword && !production) {
+            log.warn("ADMIN_BOOTSTRAP: temporary password accepted although it does not meet the policy ({}); "
+                + "change it at first sign-in. ADMIN_BOOTSTRAP_ALLOW_WEAK_PASSWORD is ignored in production.", problem);
+            problem = null;
+        }
         if (problem != null) {
             log.error("ADMIN_BOOTSTRAP skipped: ADMIN_BOOTSTRAP_PASSWORD does not meet the password policy ({})", problem);
             return false;
