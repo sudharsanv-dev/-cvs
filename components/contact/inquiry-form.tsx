@@ -390,7 +390,7 @@ export function InquiryForm({
           )}
 
         {/* Inquiry Type */}
-        <div className="form-field-enter" style={{ "--field-i": 1 } as React.CSSProperties}>
+        <div className="form-field-enter form-field-enter-1">
           <label htmlFor="inquiryType" className="block text-sm font-semibold text-ink mb-1.5">
             {f.inquiryType.label} <span aria-hidden="true" className="text-invalid">*</span>
           </label>
@@ -425,7 +425,7 @@ export function InquiryForm({
         </div>
 
         {/* Interested in (optional): pre-selected when arriving from a service page */}
-        <div className="form-field-enter" style={{ "--field-i": 1 } as React.CSSProperties}>
+        <div className="form-field-enter form-field-enter-1">
           {chips ? <fieldset className="service-chips">
             <legend>{interest.label}</legend>
             {[{value: "", label: interest.none}, ...serviceOptions].map(option =>

@@ -3,7 +3,7 @@
 import Link from "@/components/localized-link";
 import { usePathname } from "next/navigation";
 import { stripLocale } from "@/lib/i18n";
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { NavItem } from "@/content/site";
 import { EmployeeCorner, type EmployeeLinks } from "./employee-corner";
 
@@ -73,7 +73,6 @@ export function MobileMenu({
                 <li
                   key={item.href}
                   className="menu-item border-b border-[rgb(86_170_255/0.16)] last:border-b-0"
-                  style={{ "--i": index } as CSSProperties}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <Link
@@ -90,11 +89,11 @@ export function MobileMenu({
             })}
           </ul>
           {open && (
-            <div className="menu-item" style={{ "--i": items.length } as CSSProperties}>
+            <div className="menu-item menu-item-tail">
               <EmployeeCorner links={employee} mobile onNavigate={() => setOpen(false)} />
             </div>
           )}
-          <div className="menu-item" style={{ "--i": items.length + 1 } as CSSProperties}>
+          <div className="menu-item menu-item-tail menu-item-last">
             <Link
               href={cta.href}
               onClick={() => setOpen(false)}

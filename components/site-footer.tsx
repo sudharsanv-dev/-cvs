@@ -1,4 +1,4 @@
-import Image from "next/image";
+// Plain <img>: next/image adds inline style attributes, which the strict CSP blocks.
 import Link from "@/components/localized-link";
 import { getLocale, getSite } from "@/lib/i18n-server";
 import { VisitorCounter } from "./visitor-counter";
@@ -37,7 +37,7 @@ export async function SiteFooter() {
       <div className="site-container grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1.1fr] lg:gap-8">
         <div className="lg:border-e lg:border-[rgb(86_170_255/0.16)] lg:pe-8">
           <Link href="/" className="inline-flex items-center gap-3 text-lg font-semibold leading-tight text-white">
-            <Image src={brand.logo.src} alt="" width={48} height={41} className="h-10 w-auto" />
+            <img src={brand.logo.src} alt="" width={48} height={41} loading="lazy" decoding="async" className="h-10 w-auto" />
             <span>{brand.name}</span>
           </Link>
           <p className="mt-4 max-w-[34ch] text-sm text-[rgb(234_242_255/0.72)]">{f.blurb}</p>

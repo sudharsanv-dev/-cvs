@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+// Plain <img>: next/image adds inline style attributes, which the strict CSP blocks.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Leader } from "@/content/site";
@@ -113,7 +113,7 @@ export function LeaderGrid({
           <li key={leader.id} className="leader-card" data-tilt="card">
             <span className="leader-card-shine" aria-hidden="true" />
             <div className="leader-card-photo">
-              <Image src={leader.image} alt="" fill sizes="(min-width: 1024px) 112px, 96px" className="object-cover object-top" />
+              <img src={leader.image} alt="" width="160" height="160" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover object-top" />
             </div>
             <div className="leader-card-body">
               <h3 dir="auto">{leader.name}</h3>
@@ -177,12 +177,12 @@ export function LeaderGrid({
             {/* Portrait Panel (left on desktop, top on mobile) */}
             <div className="w-full md:w-[260px] bg-chrome/40 border-b md:border-b-0 md:border-e border-hairline flex items-center justify-center p-4 sm:p-6 md:p-8 shrink-0">
               <div className="relative size-24 sm:size-28 md:size-36 rounded-full overflow-hidden ring-1 ring-hairline ring-offset-4 sm:ring-offset-[6px] ring-offset-chrome/60 bg-chrome shadow-panel">
-                <Image
+                <img
                   src={selectedLeader.image}
                   alt={selectedLeader.name}
-                  fill
-                  sizes="(min-width: 768px) 144px, 112px"
-                  className="object-cover"
+                  width="160"
+                  height="160"
+                  className="absolute inset-0 size-full object-cover"
                   loading="eager"
                 />
               </div>

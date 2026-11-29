@@ -21,7 +21,8 @@ const STORAGE_KEY = "cvs-clock-zone";
 const C = 150; // expanded dial centre (viewBox 300 x 300)
 const polar = (deg: number, r: number, c = C) => {
   const a = (deg * Math.PI) / 180;
-  return { x: c + r * Math.sin(a), y: c - r * Math.cos(a) };
+  // Rounded: raw floats differ in the last digit between Node and the browser (hydration mismatch).
+  return { x: Math.round((c + r * Math.sin(a)) * 100) / 100, y: Math.round((c - r * Math.cos(a)) * 100) / 100 };
 };
 /** Clockwise arc between two compass angles (0 = top). */
 const arc = (from: number, to: number, r: number, c = C) => {
@@ -143,7 +144,7 @@ export function LiveClock({ locale, t }: { locale: Locale; t: Strings }) {
           <circle cx="76" cy="50" r="4.5" className="astro-sunset-fill" />
           <circle cx="50" cy="76" r="4.5" className="astro-moon-fill" />
           <path d="M 25.5 46 a 5 5 0 1 0 4.5 8 a 4 4 0 1 1 -4.5 -8 Z" className="astro-moon-fill" />
-          <g className="astro-orbiter" style={{ transformOrigin: "50px 50px" }}>
+          <g className="astro-orbiter">
             <circle cx="50" cy="24" r="2.4" className="astro-light" />
           </g>
           <circle cx="50" cy="50" r="3" className="astro-hub" />
@@ -229,7 +230,7 @@ export function LiveClock({ locale, t }: { locale: Locale; t: Strings }) {
           <path d={arc(110, 160, 104)} stroke={`url(#${id}-sunsetArc)`} fill="none" strokeWidth="2" strokeLinecap="round" markerEnd={`url(#${id}-arrowMoon)`} />
           <path d={arc(200, 250, 104)} className="astro-arc-moon" fill="none" strokeWidth="2" strokeLinecap="round" markerEnd={`url(#${id}-arrowMoon)`} />
           <path d={arc(290, 340, 104)} stroke={`url(#${id}-dawnArc)`} fill="none" strokeWidth="2" strokeLinecap="round" markerEnd={`url(#${id}-arrowSun)`} />
-          <g className="astro-orbiter" style={{ transformOrigin: `${C}px ${C}px` }}>
+          <g className="astro-orbiter">
             <circle cx={C} cy={C - 104} r="3.4" className="astro-light" />
           </g>
 

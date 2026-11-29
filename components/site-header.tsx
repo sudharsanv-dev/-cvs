@@ -1,4 +1,4 @@
-import Image from "next/image";
+// Plain <img>: next/image adds inline style attributes, which the strict CSP blocks.
 import Link from "@/components/localized-link";
 import { HeaderMotion } from "@/components/motion/header-motion";
 import { getLocale, getSite } from "@/lib/i18n-server";
@@ -73,7 +73,7 @@ export async function SiteHeader() {
       <HeaderMotion>
         <Link href="/" className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-full">
           <span className="sr-only sm:hidden">{brand.name}</span>
-          <Image
+          <img
             src={brand.logo.src}
             width={brand.logo.width}
             height={brand.logo.height}

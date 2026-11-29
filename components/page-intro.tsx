@@ -41,7 +41,7 @@ export function PageIntro({
             <Fragment key={`${word}-${i}`}>
               {i > 0 && " "}
               <span className="word-mask">
-                <span className="word-rise" style={{ "--i": i } as React.CSSProperties}>
+                <span className="word-rise">
                   {word}
                 </span>
               </span>
