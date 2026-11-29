@@ -45,9 +45,11 @@ export function VisitorCounter({ locale, label, template }: { locale: string; la
   const fmt = new Intl.NumberFormat(locale === "ar" ? "ar" : "en");
   const text = template.replace("{live}", fmt.format(counts.live)).replace("{today}", fmt.format(counts.today));
   return (
-    <p className="visitor-counter" aria-label={`${label}: ${text}`}>
+    // No aria-label on <p> (prohibited on a generic element): a hidden prefix names it instead.
+    <p className="visitor-counter">
       <span className="visitor-dot" aria-hidden="true" />
-      <span aria-hidden="true">{text}</span>
+      <span className="sr-only">{label}: </span>
+      <span>{text}</span>
     </p>
   );
 }
