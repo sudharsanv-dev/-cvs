@@ -52,6 +52,8 @@
 /* ---------- Toolbar ---------- */
 .cs-explorer { width: min(89.5%, 1500px); margin: 0 auto; padding-block: clamp(.4rem, 1vw, 1rem) clamp(1rem, 2vw, 2rem); }
 .cs-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .9rem; margin-block-end: clamp(1.2rem, 2vw, 1.8rem); }
+.cs-scenarios-title { margin: 0 0 clamp(.75rem, 1.2vw, 1.1rem); font-size: clamp(1.15rem, 1.5vw, 1.55rem); font-weight: 650; letter-spacing: -.02em; color: #f4f8ff; }
+[dir="rtl"] .cs-scenarios-title { letter-spacing: 0; }
 .cs-filters { display: flex; flex-wrap: wrap; gap: clamp(.5rem, .9vw, 1rem); }
 .cs-filter, .cs-industry { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; padding: .55rem 1.3rem; border: 1px solid rgb(120 180 240 / .32); border-radius: 999px;
   background: linear-gradient(180deg, rgb(20 42 70 / .65), rgb(6 22 42 / .75)); color: #e8f2ff; font-size: clamp(.84rem, .92vw, .98rem); font-weight: 500; cursor: pointer;
@@ -103,8 +105,8 @@
 
 .cs-card-body { position: relative; z-index: 1; display: flex; flex: 1; flex-direction: column; padding: 0 clamp(1rem, 1.6vw, 1.75rem) clamp(1rem, 1.4vw, 1.5rem); margin-block-start: -1.1rem; }
 .cs-card-body::before { content: ""; width: 2.4rem; height: 2px; border-radius: 2px; background: rgb(56 168 255 / .55); margin-block-end: .9rem; }
-.cs-card h2 { max-width: 22ch; font-size: clamp(1.2rem, 1.55vw, 1.7rem); font-weight: 650; line-height: 1.15; letter-spacing: -.025em; color: #f4f8ff; }
-[dir="rtl"] .cs-card h2 { letter-spacing: 0; line-height: 1.35; }
+.cs-card h3 { max-width: 22ch; font-size: clamp(1.2rem, 1.55vw, 1.7rem); font-weight: 650; line-height: 1.15; letter-spacing: -.025em; color: #f4f8ff; }
+[dir="rtl"] .cs-card h3 { letter-spacing: 0; line-height: 1.35; }
 .cs-card-text { margin-block: .55rem 1rem; font-size: clamp(.84rem, .94vw, 1rem); line-height: 1.45; color: rgb(234 242 255 / .8); }
 .cs-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block-start: auto; padding: clamp(.7rem, 1vw, 1rem) .4rem; border: 1px solid rgb(86 170 255 / .2); border-radius: 12px; background: linear-gradient(180deg, rgb(12 34 60 / .7), rgb(4 18 34 / .75)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .06); }
 .cs-metrics li { display: flex; align-items: center; gap: .5rem; min-width: 0; padding-inline: clamp(.4rem, .8vw, .9rem); }

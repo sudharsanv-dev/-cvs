@@ -111,7 +111,7 @@ export default async function CareersPage() {
         <div className="car-open-body">
           <CareerOpenings jobs={openings} search={page.search} all={page.allRoles} empty={page.empty} results={page.results} resultsFor={page.resultsFor}
             apply={careers.applyCta} categories={page.categories} icons={page.roleIcons} locationLabel={page.locationLabel}
-            typeLabel={page.typeLabel} filtersLabel={page.rolesEyebrow} applyStrings={careers.apply} privacyNoticeVersion={contactPage.privacyNoticeVersion} />
+            typeLabel={page.typeLabel} filtersLabel={page.rolesEyebrow} cityLabel={page.cityLabel} removeFilter={page.removeFilter} clearFilters={page.clearFilters} applyStrings={careers.apply} privacyNoticeVersion={contactPage.privacyNoticeVersion} />
         </div>
       </section>
 

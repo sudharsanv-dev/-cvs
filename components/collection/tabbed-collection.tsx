@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { usePathname } from "next/navigation";
 import Link from "@/components/localized-link";
 import "./tabbed-collection.css";
 
@@ -22,7 +23,8 @@ export type TabItem = {
 /**
  * Single-page collection with WAI-ARIA tabs (Expertise and Industries). Every panel is in the
  * HTML (SEO, no-JS); tabs are real links to /<base>/<slug>, so they work without JS and deep
- * links pre-select a tab. With JS, a tab click swaps panels in place and replaces the URL.
+ * links pre-select a tab. With JS, a tab click swaps panels in place and pushes a same-document
+ * history entry (no scroll, no remount); Back/Forward re-select the tab from the URL.
  */
 export function TabbedCollection({ base, items, initial, listLabel, linksLabel }: {
   base: string;
@@ -33,14 +35,21 @@ export function TabbedCollection({ base, items, initial, listLabel, linksLabel }
 }) {
   const [active, setActive] = useState(initial);
   const tabs = useRef<(HTMLAnchorElement | null)[]>([]);
+  // Next syncs native pushState/popstate with usePathname, so the URL is the source of truth.
+  const pathname = usePathname();
+  useEffect(() => {
+    const slug = pathname.split("/").filter(Boolean).at(-1);
+    const i = items.findIndex((item) => item.slug === slug);
+    setActive(i >= 0 ? i : initial);
+  }, [pathname, items, initial]);
 
   const select = (i: number, focus = false) => {
     setActive(i);
     const el = tabs.current[i];
     if (!el) return;
     if (focus) el.focus();
-    // Same document, new address: back/forward and sharing keep the chosen tab.
-    window.history.replaceState(window.history.state, "", el.href);
+    // Same document, new history entry: Back/Forward step through tabs and sharing keeps the choice.
+    if (el.href !== window.location.href) window.history.pushState(null, "", el.href);
   };
 
   const onKey = (e: KeyboardEvent<HTMLAnchorElement>, i: number) => {

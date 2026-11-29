@@ -54,9 +54,12 @@ export function InsightsBoard({ posts, featured, topics, labels }: {
   labels: Labels;
 }) {
   const [topic, setTopic] = useState("all");
+  // A topic filters the feature too: the featured story shows only when it matches, and the list
+  // never repeats it, so every matching article appears exactly once.
+  const featureVisible = !!featured && (topic === "all" || featured.topic === topic);
   const shown = useMemo(
-    () => (topic === "all" ? posts.filter((p) => p.slug !== featured?.slug) : posts.filter((p) => p.topic === topic)),
-    [posts, featured, topic],
+    () => posts.filter((p) => (topic === "all" || p.topic === topic) && !(featureVisible && p.slug === featured?.slug)),
+    [posts, featured, topic, featureVisible],
   );
   // The track remounts per topic (replays the entrance), so the hook re-binds per topic.
   const { track, active, positions, goTo } = useCarousel<HTMLUListElement>(shown.length, topic);
@@ -93,7 +96,7 @@ export function InsightsBoard({ posts, featured, topics, labels }: {
         </div>
       </section>
 
-      {featured && (
+      {featured && featureVisible && (
         <article id={featured.slug} className="ins-feature" aria-labelledby="ins-feature-title">
           <div className="ins-feature-art" data-tilt="scene" aria-hidden="true">
             <div className="ins-feature-stage">

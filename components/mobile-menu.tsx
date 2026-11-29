@@ -44,7 +44,13 @@ export function MobileMenu({
   }, [open]);
 
   return (
-    <div className="xl:hidden">
+    <div
+      className="xl:hidden"
+      onBlur={(e) => {
+        // Focus moved to a control outside the menu (e.g. Tab past the last link): close it.
+        if (open && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false);
+      }}
+    >
       <button
         ref={buttonRef}
         type="button"

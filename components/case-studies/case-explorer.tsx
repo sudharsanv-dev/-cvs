@@ -24,7 +24,7 @@ export function CaseExplorer({ cards, filters, industries, labels }: {
   cards: CaseCard[];
   filters: readonly Option[];
   industries: readonly Option[];
-  labels: { filters: string; industry: string; view: string; slides: string; slide: string; empty: string; reset: string; badge: string; results: string };
+  labels: { title: string; filters: string; industry: string; view: string; slides: string; slide: string; empty: string; reset: string; badge: string; results: string };
 }) {
   const [moduleId, setModuleId] = useState("all");
   const [industry, setIndustry] = useState("all");
@@ -44,7 +44,8 @@ export function CaseExplorer({ cards, filters, industries, labels }: {
   };
 
   return (
-    <section className="cs-explorer" aria-label={labels.slides}>
+    <section className="cs-explorer" aria-labelledby="cs-scenarios-title">
+      <h2 id="cs-scenarios-title" className="cs-scenarios-title">{labels.title}</h2>
       <div className="cs-toolbar">
         <div className="cs-filters" role="group" aria-label={labels.filters}>
           {filters.map((f) => (
@@ -84,7 +85,7 @@ export function CaseExplorer({ cards, filters, industries, labels }: {
               <p className="cs-chip"><SigIcon name={c.icon} /><span>{c.industryLabel}</span></p>
               <span className="cs-badge">{labels.badge}</span>
               <div className="cs-card-body">
-                <h2>{c.title}</h2>
+                <h3>{c.title}</h3>
                 <p className="cs-card-text">{c.description}</p>
                 <ul className="cs-metrics">
                   {c.metrics.map((m) => (

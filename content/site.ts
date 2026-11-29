@@ -355,6 +355,7 @@ export const careers = {
     resumeHint: "PDF or Word (.docx), up to 5 MB",
     consentBefore: "I agree to the",
     consentLink: "privacy notice",
+    newTabHint: "(opens in a new tab)",
     consentAfter: "and to Cloud Vantage storing my application to assess it for this and similar roles.",
     submit: "Send application",
     sending: "Sending…",
@@ -363,7 +364,12 @@ export const careers = {
     success: "Thank you. We’ve received your application and will contact you by email.",
     referenceLabel: "Your reference",
     errors: {
-      required: "Please enter your name, a valid email, attach your CV and accept the privacy notice.",
+      summaryTitle: "There is a problem with your application",
+      summaryDescription: "Please correct the following and submit again:",
+      name: "Enter your full name.",
+      email: "Enter a valid email address, like name@example.com.",
+      resume: "Attach your CV as a PDF or Word (.docx) file.",
+      privacy: "Accept the privacy notice to continue.",
       resumeType: "Your CV must be a PDF or Word (.docx) file.",
       resumeSize: "Your CV must be 5 MB or smaller.",
       linkedin: "Enter a LinkedIn profile address starting with https://, or leave it empty.",
@@ -787,6 +793,7 @@ export const caseStudiesPage = {
   titleAccent: "Oracle Fusion HCM",
   lead: "Illustrative engagements across industries, showing how Oracle Fusion HCM standardizes HR, payroll and talent at enterprise scale.",
   statsLabel: "Cloud Vantage at a glance",
+  scenariosTitle: "Example implementation scenarios",
   filtersLabel: "Filter case studies by module",
   filters: [
     { id: "all", label: "All Case Studies", icon: "grid" },
@@ -903,9 +910,9 @@ export const insightsPage = {
   ],
   subscribe: {
     title: "Stay Ahead with Fusion HCM Insights",
-    text: "Get the latest trends, product updates, and thought leadership—delivered to your inbox.",
+    text: "Have a question about one of these topics? Talk to our Fusion HCM team about your roadmap.",
     explore: "Explore case studies",
-    cta: "Subscribe to updates",
+    cta: "Contact our team",
   },
 };
 
@@ -944,6 +951,9 @@ export const careersPage = {
   roleIcons: { "senior-hcm-functional-consultant": "people", "hcm-technical-developer": "code", "redwood-vbs-specialist": "layers", "orc-talent-specialist": "person" },
   locationLabel: "Location",
   typeLabel: "Employment type",
+  cityLabel: "Location",
+  removeFilter: "Remove filter",
+  clearFilters: "Clear filters",
   empty: "No matching roles. Try another city or role.",
   /** Screen-reader announcement after a search/filter change; "{n}" = number shown. */
   results: "Roles shown: {n}",
@@ -1079,6 +1089,8 @@ export const contactPage = {
     privacyAccepted: {
       labelPrefix: "I accept the",
       privacyLinkText: "privacy policy",
+      /** Screen-reader note: the policy opens in a new tab so the form keeps what was typed. */
+      newTabHint: "(opens in a new tab)",
       // DRAFT: legal/owner approval required.
       labelSuffix: "and consent to Cloud Vantage Solutions processing my details to respond to this inquiry.",
       errorRequired: "You must accept the privacy policy to submit an inquiry.",

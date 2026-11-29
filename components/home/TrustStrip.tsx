@@ -64,9 +64,9 @@ export function TrustStrip({ data }: { data: TrustStripData }) {
     <section aria-labelledby="trust-strip-heading" className="site-container pb-6">
       <div
         id="hero-stats"
-        className="sig-trust-band reveal-group flex flex-col gap-6 px-6 py-5 lg:flex-row lg:items-center lg:justify-between lg:px-8"
+        className="sig-trust-band reveal-group flex flex-col gap-6 px-6 py-5 xl:flex-row xl:items-center xl:justify-between xl:px-8"
       >
-        <div className="shrink-0 lg:max-w-[26ch]">
+        <div className="shrink-0 xl:max-w-[26ch]">
           <h2
             id="trust-strip-heading"
             className="text-lg font-semibold leading-snug text-[#EAF2FF] sm:text-xl"
@@ -77,21 +77,23 @@ export function TrustStrip({ data }: { data: TrustStripData }) {
 
         <span
           aria-hidden="true"
-          className="hidden h-14 w-px shrink-0 bg-[rgb(86_170_255/0.25)] lg:block"
+          className="hidden h-14 w-px shrink-0 bg-[rgb(86_170_255/0.25)] xl:block"
         />
 
-        <ul className="grid flex-1 grid-cols-2 gap-x-4 gap-y-5 lg:grid-cols-4 lg:gap-0">
+        {/* One column under 360px and 2×2 below 1280px, so long single words ("Implementations") never clip. */}
+        <ul className="grid flex-1 grid-cols-2 gap-x-4 gap-y-5 max-[359px]:grid-cols-1 xl:grid-cols-4 xl:gap-0">
           {data.stats.map((stat, idx) => (
             <li
               key={stat.label}
               data-reveal-item
-              className={`flex items-center gap-3.5 ${
-                idx > 0 ? "lg:border-s lg:border-[rgb(86_170_255/0.2)] lg:ps-6" : ""
+              className={`flex items-center gap-3.5 [&>svg]:shrink-0 ${
+                idx > 0 ? "xl:border-s xl:border-[rgb(86_170_255/0.2)] xl:ps-6" : ""
               }`}
             >
               <StatIcon name={stat.icon} />
               <div className="flex min-w-0 flex-col-reverse">
-                <p className="truncate text-xs font-medium text-[rgb(234_242_255/0.78)] sm:text-[0.8125rem]">
+                {/* Labels wrap (never truncate) so each number stays readable next to its own metric. */}
+                <p className="text-pretty leading-snug text-xs font-medium text-[rgb(234_242_255/0.78)] sm:text-[0.8125rem]">
                   {stat.label}
                 </p>
                 <p className="text-2xl font-bold tracking-tight text-white tabular-nums sm:text-[1.75rem]">

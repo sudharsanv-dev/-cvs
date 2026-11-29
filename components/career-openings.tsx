@@ -18,7 +18,7 @@ function splitTitle(title: string) {
 /**
  * Open positions with search, category filter and on-site application intake.
  */
-export function CareerOpenings({ jobs, search, all, empty, results, resultsFor, apply, categories, icons, locationLabel, typeLabel, filtersLabel, applyStrings, privacyNoticeVersion }: {
+export function CareerOpenings({ jobs, search, all, empty, results, resultsFor, apply, categories, icons, locationLabel, typeLabel, filtersLabel, cityLabel, removeFilter, clearFilters, applyStrings, privacyNoticeVersion }: {
   jobs: Job[];
   search: string; all: string; empty: string; apply: string;
   /** Live-region text; "{n}" = count, "{q}" = active search/category (resultsFor), so Chennai → Madurai is announced even at equal counts. */
@@ -28,25 +28,31 @@ export function CareerOpenings({ jobs, search, all, empty, results, resultsFor, 
   /** Icon name per job slug. */
   icons: Record<string, string>;
   locationLabel: string; typeLabel: string; filtersLabel: string;
+  cityLabel: string; removeFilter: string; clearFilters: string;
   applyStrings: SiteContent["careers"]["apply"];
   privacyNoticeVersion: string;
 }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
+  // A delivery-hub city is its own filter, shown as a removable chip (not hidden inside the search box).
+  const [city, setCity] = useState("");
   const [applying, setApplying] = useState<Job | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     const onCity = (e: Event) => {
       setCategory("");
-      setQuery(String((e as CustomEvent<string>).detail ?? ""));
+      setQuery("");
+      setCity(String((e as CustomEvent<string>).detail ?? ""));
     };
     window.addEventListener(CITY_EVENT, onCity);
     return () => window.removeEventListener(CITY_EVENT, onCity);
   }, []);
 
   const term = query.trim().toLocaleLowerCase();
+  const cityTerm = city.toLocaleLowerCase();
   const visible = jobs.filter(job => (!category || category === job.category)
+    && (!cityTerm || job.location.toLocaleLowerCase().includes(cityTerm))
     && [job.title, job.type, job.location, job.category, categories[job.category] ?? ""].join(" ").toLocaleLowerCase().includes(term));
 
   return <>
@@ -58,15 +64,28 @@ export function CareerOpenings({ jobs, search, all, empty, results, resultsFor, 
       </label>
       <div className="car-cats" role="group" aria-label={filtersLabel}>
         {["", ...new Set(jobs.map(job => job.category))].map(cat => (
-          <button type="button" key={cat} className="car-cat" aria-pressed={category === cat} aria-controls="car-role-list" onClick={() => setCategory(cat)}>
+          <button type="button" key={cat} className="car-cat" aria-pressed={category === cat && (cat !== "" || !city)} aria-controls="car-role-list"
+            onClick={() => { setCategory(cat); if (!cat) setCity(""); }}>
             {cat ? categories[cat] ?? cat : all}
           </button>
         ))}
       </div>
     </div>
+    {(city || category || query.trim()) && (
+      <div className="car-active">
+        {city && (
+          <button type="button" className="car-chip" aria-controls="car-role-list" onClick={() => setCity("")}>
+            <span className="sr-only">{removeFilter}: {cityLabel} </span><SigIcon name="pin" />{city}<span aria-hidden="true" className="car-chip-x">×</span>
+          </button>
+        )}
+        <button type="button" className="car-clear" aria-controls="car-role-list" onClick={() => { setCity(""); setCategory(""); setQuery(""); }}>
+          {clearFilters}
+        </button>
+      </div>
+    )}
     {/* Always mounted, so screen readers announce every search/filter result change. */}
     <p className="sr-only" role="status">{!visible.length ? empty
-      : (query.trim() || category) ? resultsFor.replace("{q}", [category && (categories[category] ?? category), query.trim()].filter(Boolean).join(" · ")).replace("{n}", String(visible.length))
+      : (query.trim() || category || city) ? resultsFor.replace("{q}", [city, category && (categories[category] ?? category), query.trim()].filter(Boolean).join(" · ")).replace("{n}", String(visible.length))
       : results.replace("{n}", String(visible.length))}</p>
     <ul id="car-role-list" className="car-roles">{visible.map(job => {
       const [main, detail] = splitTitle(job.title);

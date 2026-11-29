@@ -65,7 +65,7 @@ export default async function InsightsPage() {
           </Link>
           <Link href={contactHref({ from: "/insights" })} className="ins-cta">
             {page.subscribe.cta}
-            <svg aria-hidden="true" className="ins-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 1.5h-15Z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></svg>
+            <span aria-hidden="true" className="ins-cta-arrow">→</span>
           </Link>
         </div>
       </section>

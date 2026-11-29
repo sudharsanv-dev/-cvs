@@ -44,6 +44,13 @@ export async function SiteHeader() {
       href: contactCta.href,
       category: "pages" as const,
     },
+    // Public staff sign-in landing page (reachable via Employee Corner); nothing behind it is indexed.
+    {
+      title: employee.admin,
+      description: employee.title,
+      href: "/admin/login",
+      category: "pages" as const,
+    },
     ...collections.services.entries.map((s) => ({
       title: s.title,
       description: s.description,
@@ -91,7 +98,7 @@ export async function SiteHeader() {
           <NavLinks items={primaryNav} />
         </nav>
 
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 xl:max-[1439px]:gap-1">
           <SearchDialog items={searchItems} strings={ui.search} />
           <LanguageToggle locale={locale} text={ui.language.switchText} label={ui.language.switchLabel} />
           <LiveClock locale={locale} t={ui.clock} />

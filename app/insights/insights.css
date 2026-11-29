@@ -205,7 +205,7 @@
   .ins-hero-art { position: relative; inset: auto; width: 100%; opacity: 1; order: -1; margin-block-start: .5rem; }
   .ins-hero-copy { padding-block-start: .5rem; }
   .ins-lead { max-width: none; }
-  .ins-topics { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -1rem; padding: 4px 1rem; }
+  .ins-topics { gap: .5rem; }
   .ins-topic-btn { flex: none; }
   .ins-feature { display: flex; flex-direction: column; align-items: stretch; }
   .ins-feature-art { position: relative; inset: auto; width: 100%; aspect-ratio: 856 / 229; opacity: 1; z-index: 0; }

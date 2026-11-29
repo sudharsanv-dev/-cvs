@@ -149,7 +149,7 @@ export function LiveClock({ locale, t }: { locale: Locale; t: Strings }) {
           </g>
           <circle cx="50" cy="50" r="3" className="astro-hub" />
         </svg>
-        <span className="hidden whitespace-nowrap text-xs font-medium text-[#EAF2FF] xl:inline">
+        <span className="hidden whitespace-nowrap text-xs font-medium text-[#EAF2FF] min-[1440px]:inline">
           {t.shortZone[zone]}
         </span>
       </button>

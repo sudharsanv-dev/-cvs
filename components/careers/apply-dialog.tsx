@@ -16,6 +16,9 @@ const LINKEDIN = /^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/\S*$/i;
  * stores it and emails recruiting with the CV attached. Retries reuse the idempotency key,
  * so a double submit never creates two applications.
  */
+const FIELDS = ["name", "email", "linkedin", "cv", "privacy"] as const;
+type Field = (typeof FIELDS)[number];
+
 export function ApplyDialog({
   job,
   strings: t,
@@ -31,6 +34,17 @@ export function ApplyDialog({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const keyRef = useRef<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Field-level problems, in form order; shown as a linked summary (same pattern as the Contact form).
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<Field, string>>>({});
+  const summaryRef = useRef<HTMLDivElement>(null);
+  const fid = (f: Field) => `${id}-${f}`;
+  const invalid = (f: Field) => (fieldErrors[f] ? { "aria-invalid": true, "aria-describedby": `${fid(f)}-error` } : {});
+  const fieldError = (f: Field) => fieldErrors[f] && <p id={`${fid(f)}-error`} className="mt-1 text-sm text-invalid">{fieldErrors[f]}</p>;
+  const showFieldErrors = (errs: Partial<Record<Field, string>>) => {
+    setError(null);
+    setFieldErrors(errs);
+    setTimeout(() => summaryRef.current?.focus(), 50);
+  };
   const [sending, setSending] = useState(false);
   const [reference, setReference] = useState<string | null>(null);
 
@@ -47,12 +61,16 @@ export function ApplyDialog({
     const name = String(data.get("candidateName") ?? "").trim();
     const email = String(data.get("email") ?? "").trim();
     const linkedin = String(data.get("linkedinUrl") ?? "").trim();
-    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !(cv instanceof File) || cv.size === 0 || data.get("privacy") !== "on") {
-      return setError(t.errors.required);
-    }
-    if (!/\.(pdf|docx)$/i.test(cv.name)) return setError(t.errors.resumeType);
-    if (cv.size > MAX_CV) return setError(t.errors.resumeSize);
-    if (linkedin && !LINKEDIN.test(linkedin)) return setError(t.errors.linkedin);
+    const errs: Partial<Record<Field, string>> = {};
+    if (!name) errs.name = t.errors.name;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errs.email = t.errors.email;
+    if (linkedin && !LINKEDIN.test(linkedin)) errs.linkedin = t.errors.linkedin;
+    if (!(cv instanceof File) || cv.size === 0) errs.cv = t.errors.resume;
+    else if (!/\.(pdf|docx)$/i.test(cv.name)) errs.cv = t.errors.resumeType;
+    else if (cv.size > MAX_CV) errs.cv = t.errors.resumeSize;
+    if (data.get("privacy") !== "on") errs.privacy = t.errors.privacy;
+    if (Object.keys(errs).length) return showFieldErrors(errs);
+    setFieldErrors({});
 
     data.delete("privacy");
     data.set("privacyAccepted", "true");
@@ -69,8 +87,8 @@ export function ApplyDialog({
         return;
       }
       if (res.status === 429) setError(t.errors.rateLimited);
-      else if (res.status === 413) setError(t.errors.resumeSize);
-      else if (res.status === 422) setError(t.errors.resumeType);
+      else if (res.status === 413) showFieldErrors({ cv: t.errors.resumeSize });
+      else if (res.status === 422) showFieldErrors({ cv: t.errors.resumeType });
       else setError(t.errors.server);
     } catch {
       setError(t.errors.server);
@@ -121,12 +139,14 @@ export function ApplyDialog({
           <p className="text-sm text-ink-2">{t.intro}</p>
           <div>
             <label htmlFor={`${id}-name`} className={label}>{t.name}</label>
-            <input id={`${id}-name`} name="candidateName" required maxLength={150} autoComplete="name" className={input} />
+            <input id={`${id}-name`} {...invalid("name")} name="candidateName" required maxLength={150} autoComplete="name" className={input} />
+            {fieldError("name")}
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor={`${id}-email`} className={label}>{t.email}</label>
-              <input id={`${id}-email`} name="email" type="email" required maxLength={254} autoComplete="email" dir="ltr" className={input} />
+              <input id={`${id}-email`} {...invalid("email")} name="email" type="email" required maxLength={254} autoComplete="email" dir="ltr" className={input} />
+              {fieldError("email")}
             </div>
             <div>
               <label htmlFor={`${id}-phone`} className={label}>{t.phone}</label>
@@ -135,7 +155,8 @@ export function ApplyDialog({
           </div>
           <div>
             <label htmlFor={`${id}-linkedin`} className={label}>{t.linkedin}</label>
-            <input id={`${id}-linkedin`} name="linkedinUrl" type="url" maxLength={255} dir="ltr" placeholder="https://www.linkedin.com/in/" className={input} />
+            <input id={`${id}-linkedin`} {...invalid("linkedin")} name="linkedinUrl" type="url" maxLength={255} dir="ltr" placeholder="https://www.linkedin.com/in/" className={input} />
+            {fieldError("linkedin")}
           </div>
           <div>
             <label htmlFor={`${id}-cv`} className={label}>{t.resume}</label>
@@ -145,9 +166,11 @@ export function ApplyDialog({
               type="file"
               required
               accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-              aria-describedby={`${id}-cv-hint`}
+              aria-invalid={fieldErrors.cv ? true : undefined}
+              aria-describedby={fieldErrors.cv ? `${id}-cv-error ${id}-cv-hint` : `${id}-cv-hint`}
               className="block w-full text-sm text-ink-2 file:me-3 file:min-h-11 file:rounded-full file:border-0 file:bg-chrome file:px-4 file:font-semibold file:text-ink hover:file:bg-white/10"
             />
+            {fieldError("cv")}
             <p id={`${id}-cv-hint`} className="mt-1 text-xs text-ink-3">{t.resumeHint}</p>
           </div>
           <div>
@@ -156,14 +179,36 @@ export function ApplyDialog({
           </div>
           {/* Honeypot: hidden from people, filled by bots */}
           <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
+          <div>
           <label className="flex items-start gap-2 text-sm text-ink-2">
-            <input type="checkbox" name="privacy" required className="mt-1 size-4 shrink-0 accent-[var(--color-action)]" />
+            <input id={fid("privacy")} {...invalid("privacy")} type="checkbox" name="privacy" required className="mt-1 size-4 shrink-0 accent-[var(--color-action)]" />
             <span>
               {t.consentBefore}{" "}
-              <Link href="/privacy" className="text-link underline hover:text-ink">{t.consentLink}</Link>{" "}
+              {/* New tab: the dialog, its fields and the chosen CV stay open while the notice is read. */}
+              <Link href="/privacy" target="_blank" rel="noopener" className="text-link underline hover:text-ink">
+                {t.consentLink}<span aria-hidden="true" className="ms-0.5 inline-block text-xs rtl:-scale-x-100">↗</span><span className="sr-only"> {t.newTabHint}</span>
+              </Link>{" "}
               {t.consentAfter}
             </span>
           </label>
+          {fieldError("privacy")}
+          </div>
+          {Object.keys(fieldErrors).length > 0 && (
+            <div ref={summaryRef} tabIndex={-1} role="alert" aria-labelledby={`${id}-summary-title`}
+              className="rounded-control border border-invalid bg-invalid/10 p-4 focus:outline-none focus:ring-2 focus:ring-invalid">
+              <h3 id={`${id}-summary-title`} className="text-base font-semibold text-invalid">{t.errors.summaryTitle}</h3>
+              <p className="mt-1 text-xs text-ink-2">{t.errors.summaryDescription}</p>
+              <ul className="mt-2 list-disc space-y-1 ps-5 text-sm text-invalid">
+                {FIELDS.filter((f) => fieldErrors[f]).map((f) => (
+                  <li key={f}>
+                    <a href={`#${fid(f)}`} className="underline hover:text-ink" onClick={(e) => { e.preventDefault(); document.getElementById(fid(f))?.focus(); }}>
+                      {fieldErrors[f]}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {error && (
             <p role="alert" className="rounded-control border border-invalid bg-invalid/10 p-3 text-sm text-ink">{error}</p>
           )}

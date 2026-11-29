@@ -629,8 +629,11 @@ export function InquiryForm({
               />
               <span className="text-sm text-ink-2 leading-snug">
                 {f.privacyAccepted.labelPrefix}{" "}
-                <Link href="/privacy" className="link-inline font-medium">
+                {/* New tab: the form (and anything typed) stays as it is while the policy is read. */}
+                <Link href="/privacy" target="_blank" rel="noopener" className="link-inline font-medium">
                   {f.privacyAccepted.privacyLinkText}
+                  <span aria-hidden="true" className="ms-0.5 inline-block text-xs rtl:-scale-x-100">↗</span>
+                  <span className="sr-only"> {f.privacyAccepted.newTabHint}</span>
                 </Link>{" "}
                 {f.privacyAccepted.labelSuffix}{" "}
                 <span aria-hidden="true" className="text-invalid">*</span>

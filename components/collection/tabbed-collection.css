@@ -70,6 +70,7 @@
 
 @media (max-width: 900px) { .tab-panel { grid-template-columns: 1fr; } }
 @media (max-width: 760px) {
-  .tab-strip { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(var(--gutter, 1rem) * -1); padding: 4px var(--gutter, 1rem) 1rem; }
-  .tab-btn { flex: none; }
+  /* Narrow screens: a fully visible wrapping list (no hidden horizontal strip). */
+  .tab-strip { gap: .45rem; }
+  .tab-btn { padding-inline: .9rem; }
 }

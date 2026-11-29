@@ -715,3 +715,9 @@ body:has(.sig-page) header .sig-cta-pill { color: white; border: 1px solid var(-
 .visitor-dot { width: .5rem; height: .5rem; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 0 rgb(52 211 153 / .6); }
 @media (prefers-reduced-motion: no-preference) { .visitor-dot { animation: visitor-pulse 2.4s ease-out infinite; } }
 @keyframes visitor-pulse { 0% { box-shadow: 0 0 0 0 rgb(52 211 153 / .55); } 70%, 100% { box-shadow: 0 0 0 7px rgb(52 211 153 / 0); } }
+
+/* Laptop header (1280–1439px): the full desktop header fits once side padding and gaps tighten;
+   larger screens are unchanged. (UX brief 2026-11-29, guardrail 2.) */
+@media (min-width: 1280px) and (max-width: 1439.98px) {
+  body > header .site-container { padding-inline: 1rem !important; gap: .5rem; }
+}

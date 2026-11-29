@@ -38,7 +38,7 @@ export default async function CaseStudiesPage() {
       <CaseHero eyebrow={page.eyebrow} titleWhite={page.titleWhite} titleJoin={page.titleJoin} titleAccent={page.titleAccent}
         lead={page.lead} statsLabel={page.statsLabel} stats={home.trustStrip.stats} />
       <CaseExplorer cards={cards} filters={page.filters} industries={page.industries}
-        labels={{ filters: page.filtersLabel, industry: page.industryLabel, view: page.viewCta, slides: page.slidesLabel,
+        labels={{ title: page.scenariosTitle, filters: page.filtersLabel, industry: page.industryLabel, view: page.viewCta, slides: page.slidesLabel,
           slide: page.slideLabel, empty: page.empty, reset: page.reset, badge: collectionLabels.illustrativeBadge, results: page.results }} />
       <p className="cs-note">{collectionLabels.illustrativeNote}</p>
     </TiltScope>

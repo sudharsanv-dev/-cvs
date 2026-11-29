@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "@/components/localized-link";
 
 export interface SearchEntryItem {
@@ -75,6 +76,17 @@ export function SearchDialog({
     setActiveIndex(-1);
     requestAnimationFrame(() => triggerRef.current?.focus());
   };
+
+  // Viewport-level modal: the dialog is portalled to <body> (the header's transform would otherwise
+  // trap position:fixed inside the header) and everything else is inert until it closes.
+  useEffect(() => {
+    if (!open) return;
+    const dialog = document.getElementById(dialogId);
+    const others = Array.from(document.body.children).filter((el) => el !== dialog && !el.contains(dialog)) as HTMLElement[];
+    const changed = others.filter((el) => !el.inert);
+    changed.forEach((el) => { el.inert = true; });
+    return () => changed.forEach((el) => { el.inert = false; });
+  }, [open, dialogId]);
 
   useEffect(() => {
     if (!open) return;
@@ -173,7 +185,7 @@ export function SearchDialog({
         </svg>
       </button>
 
-      {open && (
+      {open && createPortal(
         <div
           id={dialogId}
           role="dialog"
@@ -291,7 +303,8 @@ export function SearchDialog({
               )}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );

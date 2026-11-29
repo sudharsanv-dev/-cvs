@@ -58,20 +58,22 @@ test("the form checks required fields, CV type and size before sending", async (
     return route.fulfill({ status: 201, body: "{}" });
   });
   const { dialog } = await openApply(page, 1);
+  // Linked error summary (same pattern as Contact): one entry per invalid field, focus on the summary.
   const alert = dialog.getByRole("alert");
   await dialog.getByRole("button", { name: en.apply.submit }).click();
-  await expect(alert).toHaveText(en.apply.errors.required);
+  await expect(alert).toBeFocused();
+  await expect(alert.getByRole("link")).toHaveText([en.apply.errors.name, en.apply.errors.email, en.apply.errors.resume, en.apply.errors.privacy]);
 
   await dialog.getByLabel(en.apply.name).fill("Test Candidate");
   await dialog.getByLabel(en.apply.email).fill("candidate@example.com");
   await dialog.getByRole("checkbox").check();
   await dialog.getByLabel(en.apply.resume, { exact: true }).setInputFiles({ name: "cv.exe", mimeType: "application/octet-stream", buffer: Buffer.from("MZ") });
   await dialog.getByRole("button", { name: en.apply.submit }).click();
-  await expect(alert).toHaveText(en.apply.errors.resumeType);
+  await expect(alert.getByRole("link")).toHaveText([en.apply.errors.resumeType]);
 
   await dialog.getByLabel(en.apply.resume, { exact: true }).setInputFiles({ name: "cv.pdf", mimeType: "application/pdf", buffer: Buffer.alloc(5 * 1024 * 1024 + 1) });
   await dialog.getByRole("button", { name: en.apply.submit }).click();
-  await expect(alert).toHaveText(en.apply.errors.resumeSize);
+  await expect(alert.getByRole("link")).toHaveText([en.apply.errors.resumeSize]);
   expect(calls).toBe(0);
 });
 
