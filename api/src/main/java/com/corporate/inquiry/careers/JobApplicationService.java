@@ -33,8 +33,10 @@ public class JobApplicationService {
     private final JdbcTemplate jdbc;
     private final TransactionTemplate tx;
     private final JobOpenings openings;
+    private final CvScanner scanner;
 
-    public JobApplicationService(JdbcTemplate jdbc, TransactionTemplate tx, JobOpenings openings) {
+    public JobApplicationService(JdbcTemplate jdbc, TransactionTemplate tx, JobOpenings openings, CvScanner scanner) {
+        this.scanner = scanner;
         this.jdbc = jdbc;
         this.tx = tx;
         this.openings = openings;
@@ -55,6 +57,7 @@ public class JobApplicationService {
 
         var existing = replay(key, hash);
         if (existing != null) return existing;
+        scanner.check(cv.bytes()); // optional ClamAV scan before anything is stored or emailed (audit R-20)
 
         UUID reference = UUID.randomUUID();
         try {

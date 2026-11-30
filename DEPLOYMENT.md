@@ -107,6 +107,8 @@ All sensitive values must be injected securely via AWS Secrets Manager or AWS Sy
 | `SMTP_AUTH` | No | Runtime | SMTP AUTH (default `true`; automatically off when `SPRING_MAIL_USERNAME` is empty). See §11. |
 | `SMTP_STARTTLS` | No | Runtime | Use STARTTLS when the server offers it (default `true`). |
 | `SMTP_STARTTLS_REQUIRED` | Yes (prod) | Runtime | Default `false` (local sinks have no TLS). **Must be `true` in production:** with the `production` profile and a mail host configured, the API now refuses to start otherwise (SES on 587). |
+| `RETENTION_ENABLED` | No | Runtime | Default `false`. When `true`, a daily job (03:15) **permanently deletes** data older than `RETENTION_INQUIRY_DAYS` (730), `RETENTION_APPLICATION_DAYS` (183, CVs included) and `RETENTION_AUDIT_DAYS` (730). Enable only after legal confirms the periods and the privacy notice states them (audit R-10). |
+| `CLAMAV_HOST` / `CLAMAV_PORT` | No | Runtime | Empty = CV malware scanning off. Set to a clamd sidecar (`clamav/clamav`, port 3310) to scan every CV before it is stored or emailed; fails closed (audit R-20). |
 | `CAREERS_MAIL_TO` | No | Runtime | Recruiting inbox for career applications; empty = `INQUIRY_MAIL_TO`. |
 | `ADMIN_BOOTSTRAP_EMAIL` / `ADMIN_BOOTSTRAP_PASSWORD` | First deploy | Runtime | Creates the first admin when none exists; remove after first sign-in. See §10. |
 | `CONTENT_EDITING_ENABLED` | No | Runtime | Phase 2 content draft API; default `false`. See §12. |
