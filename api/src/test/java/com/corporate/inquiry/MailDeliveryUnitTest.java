@@ -8,6 +8,7 @@ import java.net.ConnectException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mail.MailAuthenticationException;
 import org.springframework.mail.MailSendException;
@@ -16,6 +17,8 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -88,8 +91,33 @@ class MailDeliveryUnitTest {
         assertThat(ses.getJavaMailProperties().getProperty("mail.smtp.auth")).isEqualTo("true");
     }
 
+    /** Audit SEC-F06: the production profile refuses to start unless STARTTLS is required. */
+    @Test
+    void productionStartupFailsWhenStarttlsIsNotRequired() {
+        var plain = new JavaMailSenderImpl();
+        assertThatThrownBy(() -> apply(plain, true))
+            .isInstanceOf(IllegalStateException.class)
+            .hasMessageContaining("SMTP_STARTTLS_REQUIRED must be true");
+
+        var optional = new JavaMailSenderImpl();
+        optional.getJavaMailProperties().setProperty("mail.smtp.starttls.required", "false");
+        assertThatThrownBy(() -> apply(optional, true)).isInstanceOf(IllegalStateException.class);
+
+        var required = new JavaMailSenderImpl();
+        required.getJavaMailProperties().setProperty("mail.smtp.starttls.required", "true");
+        assertThatCode(() -> apply(required, true)).doesNotThrowAnyException();
+        // Local and test profiles keep working with a capture sink that has no STARTTLS.
+        assertThatCode(() -> apply(new JavaMailSenderImpl(), false)).doesNotThrowAnyException();
+    }
+
     private static void apply(JavaMailSenderImpl sender) throws Exception {
-        var settings = new com.corporate.inquiry.notification.MailSenderSettings(mock(Environment.class));
+        apply(sender, false);
+    }
+
+    private static void apply(JavaMailSenderImpl sender, boolean production) {
+        var environment = mock(Environment.class);
+        when(environment.acceptsProfiles(any(Profiles.class))).thenReturn(production);
+        var settings = new com.corporate.inquiry.notification.MailSenderSettings(environment);
         settings.postProcessAfterInitialization(sender, "mailSender");
     }
 }

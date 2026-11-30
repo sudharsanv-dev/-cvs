@@ -1,5 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { hasArPrefix, LOCALE_COOKIE, LOCALE_HEADER, localePath, stripLocale } from "@/lib/i18n";
+import { hasArPrefix, LOCALE_COOKIE, LOCALE_HEADER, stripLocale } from "@/lib/i18n";
+import { publicPaths } from "@/lib/seo";
+
+const COLLECTION_SLUG = /^\/(services|industries|case-studies|insights)\/[^/]+$/;
+const KNOWN_PATHS = new Set(publicPaths());
 
 /**
  * Nonce-based Content-Security-Policy (Build Plan §4.4.3, decision D5 — the alternative to
@@ -13,18 +17,28 @@ import { hasArPrefix, LOCALE_COOKIE, LOCALE_HEADER, localePath, stripLocale } fr
 export function proxy(request: NextRequest) {
   // Language routing: /ar/... is Arabic (rewritten onto the shared routes), unprefixed is English.
   const { pathname } = request.nextUrl;
-  const isArabicUrl = hasArPrefix(pathname);
+  // Metadata files have no Arabic copy: /ar/robots.txt, /ar/sitemap.xml and /ar/llms.txt are not
+  // rewritten onto the English files (they 404 instead of serving duplicates; SEO-F09).
+  const isArabicUrl = hasArPrefix(pathname) && !/\.(txt|xml)$/i.test(pathname);
   const isPrefetch =
     request.headers.has("next-router-prefetch") || request.headers.get("purpose") === "prefetch";
-  const savedLocale = request.cookies.get(LOCALE_COOKIE)?.value;
 
-  // A visitor who chose Arabic and opens an English URL (bookmark, old link) goes to the Arabic URL.
-  if (!isArabicUrl && !isPrefetch && savedLocale === "ar" && request.method === "GET") {
+  // English deep links always serve English (audit R-15 / UX-F01). Only the bare home "/" honours a
+  // saved Arabic choice; the cookie is written solely by an explicit language-toggle click, which
+  // replaces the history entry, so Back never lands on "/" just to be redirected again.
+  if (pathname === "/" && !isPrefetch && request.method === "GET" && request.cookies.get(LOCALE_COOKIE)?.value === "ar") {
     const target = request.nextUrl.clone();
-    target.pathname = localePath(pathname, "ar");
+    target.pathname = "/ar";
     return NextResponse.redirect(target, 307);
   }
-  const rewriteTo = isArabicUrl ? new URL(stripLocale(pathname) + request.nextUrl.search, request.url) : null;
+  // Unknown slugs under the 4 collection routes are sent to an unmatched path, so the root
+  // not-found renders inside the layout (lang, header, localized title) with HTTP 404. A notFound()
+  // thrown inside the [slug] page served an empty error shell instead (audit R-24 / SEO-F03).
+  const sharedPath = isArabicUrl ? stripLocale(pathname) : pathname;
+  const unknownSlug = COLLECTION_SLUG.test(sharedPath) && !KNOWN_PATHS.has(sharedPath);
+  const rewriteTo = unknownSlug
+    ? new URL("/__not-found", request.url)
+    : isArabicUrl ? new URL(sharedPath + request.nextUrl.search, request.url) : null;
 
   if (isPrefetch) {
     // Prefetches only need the language rewrite (no CSP nonce).
@@ -65,11 +79,6 @@ export function proxy(request: NextRequest) {
     ? NextResponse.rewrite(rewriteTo, { request: { headers: requestHeaders } })
     : NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", csp);
-  // Remember the language of the page being read (drives the redirect above on later visits).
-  const locale = isArabicUrl ? "ar" : "en";
-  if (savedLocale !== locale && (isArabicUrl || savedLocale)) {
-    response.cookies.set(LOCALE_COOKIE, locale, { path: "/", maxAge: 31536000, sameSite: "lax" });
-  }
   return response;
 }
 

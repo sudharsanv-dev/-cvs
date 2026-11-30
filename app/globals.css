@@ -308,11 +308,15 @@
     to { opacity: 1; transform: translateY(0); }
   }
 
-  /* Global motion pause state */
+  /* Global motion pause state (footer "Pause animations", WCAG 2.2.2). Same effect as the
+     reduced-motion rule below: looping animations stop, and one-shot entrance animations jump
+     to their end state. (play-state: paused would freeze entrances at 0% and hide content.)
+     Layered !important beats the unlayered page CSS (homepage.css, assistant.css). */
   [data-motion-paused="true"] *,
   [data-motion-paused="true"] *::before,
   [data-motion-paused="true"] *::after {
-    animation-play-state: paused !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
 
@@ -414,13 +418,13 @@ main [id]:focus { outline: none; }
 .practice-top { padding-block: clamp(2rem, 4vw, 4.2rem) 0; }
 .practice-heading { margin-block-end: clamp(1.4rem, 3vw, 2.6rem); }
 .practice-label { color: #a9d9e9; font: 600 .75rem/1.6 ui-monospace, monospace; letter-spacing: .07em; text-transform: uppercase; }
-.practice-heading > :is(h1,h2) { max-width: 23ch; margin-block: .75rem; font-size: clamp(2.5rem, 4.9vw, 4.9rem); font-weight: 700; line-height: 1.04; letter-spacing: -.048em; text-wrap: balance; }
-.practice-heading > :is(h1,h2) span { color: #90cfe7; }
+.practice-heading > :is(h1,h2,.practice-display) { max-width: 23ch; margin-block: .75rem; font-size: clamp(2.5rem, 4.9vw, 4.9rem); font-weight: 700; line-height: 1.04; letter-spacing: -.048em; text-wrap: balance; }
+.practice-heading > :is(h1,h2,.practice-display) span { color: #90cfe7; }
 .practice-heading > .split-heading span { color: inherit; }
 /* Shared entrance for the standard page intro (eyebrow -> heading -> lead, < 1 s). */
 @media (prefers-reduced-motion: no-preference) {
   .practice-heading > .practice-label { animation: hero-eyebrow-in .5s cubic-bezier(.16,1,.3,1) .1s both; }
-  .practice-heading > :is(h1,h2):not(.split-heading) { animation: hero-lead-in .6s cubic-bezier(.16,1,.3,1) .2s both; }
+  .practice-heading > :is(h1,h2,.practice-display):not(.split-heading) { animation: hero-lead-in .6s cubic-bezier(.16,1,.3,1) .2s both; }
   .practice-heading > .practice-lead { animation: hero-lead-in .6s cubic-bezier(.16,1,.3,1) .4s both; }
 }
 .practice-lead{ color: var(--color-ink-2); line-height: 1.6; }
@@ -447,7 +451,7 @@ main [id]:focus { outline: none; }
 .service-chips span { display:inline-flex; align-items:center; min-height:44px; padding:.35rem .65rem; border:1px solid #466074; border-radius:99px; font-size:.82rem; }
 .service-chips input:checked + span { border-color:#83dbe4; background:#183640; color:#b7ecf4; }
 .service-chips input:focus-visible + span { outline:2px solid var(--color-focus); outline-offset:2px; }
-[dir=rtl] .practice-heading > :is(h1,h2) { letter-spacing:normal; line-height:1.25; }
+[dir=rtl] .practice-heading > :is(h1,h2,.practice-display) { letter-spacing:normal; line-height:1.25; }
 [dir=rtl] .practice-label { font-family: var(--font-sans); font-size: .85rem; letter-spacing: normal; text-transform: none; }
 @media(min-width:800px){
 
@@ -467,9 +471,9 @@ main [id]:focus { outline: none; }
 }
 
 @media (min-width: 1000px) {
-  .practice-heading > h1 { font-size: clamp(3rem, 4.15vw, 4.2rem); }
-  .practice-heading:is([data-practice="about"],[data-practice="services"]) > h1 { max-width: none; }
-  .practice-heading[data-practice="industries"] h1 { max-width: 14ch; }
+  .practice-heading > :is(h1,.practice-display) { font-size: clamp(3rem, 4.15vw, 4.2rem); }
+  .practice-heading:is([data-practice="about"],[data-practice="services"]) > :is(h1,.practice-display) { max-width: none; }
+  .practice-heading[data-practice="industries"] :is(h1,.practice-display) { max-width: 14ch; }
 }
 
 /* =========================================================================
@@ -720,4 +724,11 @@ body:has(.sig-page) header .sig-cta-pill { color: white; border: 1px solid var(-
    larger screens are unchanged. (UX brief 2026-11-29, guardrail 2.) */
 @media (min-width: 1280px) and (max-width: 1439.98px) {
   body > header .site-container { padding-inline: 1rem !important; gap: .5rem; }
+}
+
+/* Very small phones (≤ 340px): the Arabic header row (logo + search, language, clock, menu) was
+   4–8px wider than 320px. Tighten the row gap here; the action group and language toggle tighten
+   in their components (max-[340px]:). Larger screens are unchanged. (Audit R-23 / A11Y-F09.) */
+@media (max-width: 340px) {
+  body > header .site-container { column-gap: .5rem; }
 }

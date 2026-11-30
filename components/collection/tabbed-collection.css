@@ -29,8 +29,8 @@
 
 .tab-panel-label { font-size: clamp(.66rem, .72vw, .8rem); font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #8fd0ff; }
 [dir="rtl"] .tab-panel-label { letter-spacing: 0; }
-.tab-panel h2 { margin-block: .45rem .6rem; font-size: clamp(1.45rem, 2.1vw, 2.35rem); font-weight: 700; line-height: 1.15; letter-spacing: -.02em; color: #fff; }
-[dir="rtl"] .tab-panel h2 { letter-spacing: 0; line-height: 1.35; }
+.tab-panel :is(h1,h2) { margin-block: .45rem .6rem; font-size: clamp(1.45rem, 2.1vw, 2.35rem); font-weight: 700; line-height: 1.15; letter-spacing: -.02em; color: #fff; }
+[dir="rtl"] .tab-panel :is(h1,h2) { letter-spacing: 0; line-height: 1.35; }
 .tab-panel-lead { max-width: 62ch; font-size: clamp(.95rem, 1.08vw, 1.15rem); line-height: 1.5; color: #dbe7f5; }
 .tab-panel-chip { display: inline-flex; align-items: center; gap: .5rem; margin-block-start: 1rem; padding: .3rem .8rem; border: 1px solid rgb(86 190 255 / .45); border-radius: 999px; background: rgb(6 30 58 / .6); font-size: .82rem; font-weight: 600; color: #eef6ff; }
 .tab-panel-chip span { width: .45rem; height: .45rem; border-radius: 50%; background: #38A8FF; box-shadow: 0 0 8px #0a8bff; }

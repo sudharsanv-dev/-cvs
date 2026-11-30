@@ -220,10 +220,12 @@ export function LeaderGrid({
                     href={linkedinHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={linkedinLabel}
+                    title={linkedinLabel}
                     className="inline-flex size-8 sm:size-9 items-center justify-center rounded-full bg-chrome text-ink-2 hover:bg-action hover:text-white border border-hairline transition-all duration-200 text-xs sm:text-sm font-bold shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                   >
-                    in
+                    {/* Visible "in" is the LinkedIn logo text; the full name is the sr-only label (WCAG 2.5.3). */}
+                    <span aria-hidden="true">in</span>
+                    <span className="sr-only">{linkedinLabel}</span>
                   </a>
                 </div>
               )}

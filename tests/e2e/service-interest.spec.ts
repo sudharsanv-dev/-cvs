@@ -73,7 +73,7 @@ test("direct visits to /contact work without a service, and bad parameters are i
 
 test("the Arabic contact form shows the pre-selected service in Arabic", async ({ page, context, baseURL }) => {
   await context.addCookies([{ name: LOCALE_COOKIE, value: "ar", url: baseURL ?? "http://localhost:3100" }]);
-  await page.goto("/contact?service=payroll&from=%2Fservices%2Fpayroll");
+  await page.goto("/ar/contact?service=payroll&from=%2Fservices%2Fpayroll");
   const interest = page.getByLabel(ar.ui.contactInterest.label);
   await expect(interest).toHaveValue("payroll");
   const arPayroll = ar.collections.services.entries.find((s) => s.slug === "payroll")!;

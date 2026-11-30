@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { metaDescription } from "@/lib/seo";
+import { metaDescription, openGraphFor } from "@/lib/seo";
 import { CareerOpenings } from "@/components/career-openings";
 import { HubButton } from "@/components/careers/hub-button";
 import { TiltScope } from "@/components/home/tilt-scope";
@@ -10,7 +10,7 @@ import "./careers.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { careers, primaryNav, brand } = await getSite();
-  return { title: primaryNav.find((n) => n.href === "/careers")?.label, description: metaDescription(careers.description, brand.positioning), alternates: await localeAlternates("/careers") };
+  return { title: primaryNav.find((n) => n.href === "/careers")?.label, description: metaDescription(careers.description, brand.positioning), alternates: await localeAlternates("/careers"), openGraph: openGraphFor(await getSite(), await getLocale(), "/careers") };
 }
 
 /** Decorative 3D-ish art in the corner of each "Why join us" card (SVG, animated in careers.css). */

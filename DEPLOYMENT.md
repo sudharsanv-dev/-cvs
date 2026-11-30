@@ -106,11 +106,11 @@ All sensitive values must be injected securely via AWS Secrets Manager or AWS Sy
 | `SPRING_MAIL_PASSWORD` | Yes | Runtime | SMTP password (injected via secret store). |
 | `SMTP_AUTH` | No | Runtime | SMTP AUTH (default `true`; automatically off when `SPRING_MAIL_USERNAME` is empty). See §11. |
 | `SMTP_STARTTLS` | No | Runtime | Use STARTTLS when the server offers it (default `true`). |
-| `SMTP_STARTTLS_REQUIRED` | Yes (prod) | Runtime | Default `false` (local sinks have no TLS). **Set `true` in production** (SES on 587). |
+| `SMTP_STARTTLS_REQUIRED` | Yes (prod) | Runtime | Default `false` (local sinks have no TLS). **Must be `true` in production:** with the `production` profile and a mail host configured, the API now refuses to start otherwise (SES on 587). |
 | `CAREERS_MAIL_TO` | No | Runtime | Recruiting inbox for career applications; empty = `INQUIRY_MAIL_TO`. |
 | `ADMIN_BOOTSTRAP_EMAIL` / `ADMIN_BOOTSTRAP_PASSWORD` | First deploy | Runtime | Creates the first admin when none exists; remove after first sign-in. See §10. |
 | `CONTENT_EDITING_ENABLED` | No | Runtime | Phase 2 content draft API; default `false`. See §12. |
-| `CAPTCHA_SECRET` | No | Runtime | Optional secret key for turnstile/captcha verification in production. |
+| `INQUIRY_CAPTCHA_URL` / `INQUIRY_CAPTCHA_SECRET` | No | Runtime | Property names `inquiry.captcha.url` / `inquiry.captcha.secret` (`CaptchaVerifier.java`); env names follow Spring relaxed binding. Set both or neither; URL must be HTTPS (the API refuses to start otherwise). **WARNING: do not set these yet.** When set, the API rejects every inquiry with 403 unless the request carries a CAPTCHA token, and the website form currently sends none, so enabling it blocks all inquiries until a client widget is built. (The old name `CAPTCHA_SECRET` is not read by any code.) |
 
 ---
 
@@ -497,7 +497,7 @@ deactivated; their name, email and role keep following the identity provider.
 | `SPRING_MAIL_HOST` | `email-smtp.<region>.amazonaws.com` | |
 | `SPRING_MAIL_PORT` | `587` | STARTTLS port. (465 = implicit TLS, not covered by these defaults.) |
 | `SPRING_MAIL_USERNAME` / `SPRING_MAIL_PASSWORD` | SES SMTP credentials | Secret store only. Never shown in the panel or logs. |
-| `SMTP_STARTTLS_REQUIRED` | `true` | Refuse to send without encryption. The API logs a warning in the `production` profile when it is not `true`. |
+| `SMTP_STARTTLS_REQUIRED` | `true` | Refuse to send without encryption. Under the `production` profile the API **fails to start** when this is not `true`. |
 | `SMTP_AUTH` | `true` (default) | Switched off automatically when no username is set (local capture sinks). |
 | `SMTP_STARTTLS` | `true` (default) | |
 | `INQUIRY_MAIL_FROM` | verified SES sender | e.g. `inquiries@cloudvantagesolutions.com` |
@@ -551,4 +551,35 @@ Last success / failure come from the outbox (all API tasks) plus this task's mos
 - The Next.js site deploys to Cloudflare Workers on the free `*.workers.dev` domain via the OpenNext adapter (`open-next.config.ts`, `wrangler.jsonc`, worker name `cloud-vantage-test`).
 - CI/CD: Cloudflare **Workers Builds** is connected to this GitHub repo. Every push to `main` builds and deploys automatically. Settings: build command `npx opennextjs-cloudflare build`, deploy command `npx wrangler deploy`, branch `main`.
 - Local: `npm run cf:build` (bundle check), `npm run cf:deploy` (manual deploy after `npx wrangler login`).
-- The test site is noindex (`SITE_INDEXABLE=false` in wrangler vars). The Spring Boot API and MySQL are not hosted on Cloudflare, so contact/careers submit, admin and the visitor counter stay inactive there until the API is hosted and `INQUIRY_API_URL` points at it.
+- The test site is noindex (`SITE_INDEXABLE=false` in wrangler vars). Whether the Spring Boot API and MySQL are reachable from the test site is **unverified**: nothing in this repo hosts them on Cloudflare. Verify that `INQUIRY_API_URL` points at a live API before relying on contact/careers submit, admin or the visitor counter there; otherwise they degrade gracefully.
+- **Static asset caching:** `public/_headers` sets long-lived caching for `/_next/static/*` (immutable) and `/images/*` (1 day + stale-while-revalidate 7 days). OpenNext copies `public/*` into `.open-next/assets` (confirmed in `@opennextjs/aws` `createAssets.js`), and Workers Static Assets document `_headers` support; that it takes effect on the deployed site is **unverified**, so after the next deploy run `curl -sI https://<host>/_next/static/<any chunk>` and check `cache-control`.
+- Route count: the site has 40 public paths x EN/AR = 80 URLs. Motion is CSS-only (no GSAP, Framer Motion, Motion, Lenis or Three.js).
+
+### Gating deploys on CI (R-21)
+
+Workers Builds deploys every push to `main` independently of GitHub Actions, so a failing CI run does not stop a deploy. Pick one fix (owner action in the GitHub / Cloudflare dashboards):
+
+- **Option A (simplest):** GitHub, Settings, Branches, add a protection rule for `main`: require a pull request and the required status checks "Web Quality & E2E Tests", "API Integration Tests" and "Docker Build & Smoke Tests". Nothing reaches `main` unless CI passed, so Workers Builds only ever deploys green code.
+- **Option B:** Cloudflare dashboard, Workers & Pages, `cloud-vantage-test`, Settings, Builds: disconnect the Git integration, then enable the commented `deploy` job at the bottom of `.github/workflows/ci.yml` (change `if: false` to `if: github.ref == 'refs/heads/main'`). It uses `needs:` on the test jobs. Add repository secrets `CLOUDFLARE_API_TOKEN` (Workers edit permission) and `CLOUDFLARE_ACCOUNT_ID`. Also provide `SITE_URL` to the build (it is a build variable today in the Cloudflare dashboard).
+
+---
+
+## 13. Operations runbook (owner decisions marked; nothing below is set up unless stated)
+
+Incident owner: `[OWNER: name]`, backup contact: `[OWNER: name]`.
+
+**Rollback**
+- Cloudflare Workers: `npx wrangler deployments list`, then `npx wrangler rollback <version-id>` (or the dashboard: Deployments, Rollback). Static assets and the worker roll back together.
+- Docker/ECS: keep every release tagged by git SHA (`cvs-web:<sha>`, `cvs-api:<sha>`, never only `latest`); roll back by redeploying the previous tag (new ECS task definition revision or `aws ecs update-service --task-definition <previous>`). Flyway migrations are forward-only: before rolling the API back across a migration, confirm the older image tolerates the newer schema, or restore from backup.
+
+**MySQL backup and restore drill** (placeholders only; use the secret store for credentials)
+1. Backup: `mysqldump --single-transaction --routines --set-gtid-purged=OFF -h <DB_HOST> -u <DB_USER> -p <DB_NAME> | gzip > cvs-<date>.sql.gz` (on RDS also enable automated backups and a retention period, owner decision).
+2. Restore into a scratch database, never straight over production: `mysql -h <SCRATCH_HOST> -u <USER> -p -e "CREATE DATABASE cvs_restore_check"` then `gunzip -c cvs-<date>.sql.gz | mysql -h <SCRATCH_HOST> -u <USER> -p cvs_restore_check`.
+3. Verify: row counts of `inquiry`, `job_application`, `outbox_event` and the newest `created_at` match expectations; start the API against the scratch DB if needed.
+4. Record the date, duration and result of the drill. Repeat on a schedule `[OWNER: frequency]`.
+
+**Uptime check** (owner decision, not configured): external probe of `https://<site>/` and the API's `GET /api/v1/public/health` (expects `{"status":"UP"}`), alerting to `[OWNER: channel]`. Options: Cloudflare Health Checks, UptimeRobot/Better Stack, AWS Route 53 health checks.
+
+**Error tracking** (owner decision, not configured): Workers observability is enabled in `wrangler.jsonc` (logs only). Options for exceptions and alerts: Sentry (web and API), Cloudflare Logpush/Tail workers, CloudWatch alarms on `/ecs/cvs-api` error patterns.
+
+**Failed notifications:** check `GET /api/v1/admin/mail/status` (queue counts) and the `outbox_event` table (`status` FAILED/SKIPPED).

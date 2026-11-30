@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -28,7 +29,9 @@ import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
+import org.springframework.security.web.util.matcher.AnyRequestMatcher;
 import tools.jackson.databind.ObjectMapper;
 
 /**
@@ -58,9 +61,10 @@ public class StaffSecurityConfiguration {
     @Bean
     @Order(1)
     public SecurityFilterChain staffInbox(HttpSecurity http, StaffSso sso, StaffDirectory directory, AdminAccounts accounts,
-                                          StaffSessions sessions, ObjectMapper json) throws Exception {
+                                          StaffSessions sessions, ObjectMapper json,
+                                          @Value("${server.servlet.session.cookie.secure:true}") boolean secureCookies) throws Exception {
         http.securityMatcher(ADMIN + "/**", AUTH + "/**")
-            .csrf(csrf -> csrf.spa())
+            .csrf(csrf -> csrf.spa().csrfTokenRepository(csrfCookies(secureCookies)))
             .cors(cors -> cors.disable())
             .httpBasic(basic -> basic.disable())
             .formLogin(form -> form.disable())
@@ -91,6 +95,11 @@ public class StaffSecurityConfiguration {
                 .logoutSuccessHandler((req, res, auth) -> res.setStatus(HttpServletResponse.SC_NO_CONTENT)))
             .headers(h -> h.referrerPolicy(p -> p.policy(ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
                 .contentSecurityPolicy(c -> c.policyDirectives("default-src 'none'; frame-ancestors 'none'"))
+                // Same as the public chain (audit SEC-F04): HSTS is forced because TLS terminates
+                // in front of the app, so it sees plain HTTP.
+                .httpStrictTransportSecurity(t -> t.includeSubDomains(true).maxAgeInSeconds(31536000)
+                    .requestMatcher(AnyRequestMatcher.INSTANCE))
+                .addHeaderWriter((req, res) -> res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()"))
                 .cacheControl(cache -> {}));
 
         if (sso.configured()) {
@@ -117,6 +126,16 @@ public class StaffSecurityConfiguration {
                 }));
         }
         return http.build();
+    }
+
+    /**
+     * The SPA double-submit XSRF-TOKEN cookie (readable by the inbox script, so not HttpOnly).
+     * Secure follows the session cookie (STAFF_COOKIE_SECURE) and SameSite=Lax matches it (audit SEC-F03).
+     */
+    static CookieCsrfTokenRepository csrfCookies(boolean secure) {
+        var repository = CookieCsrfTokenRepository.withHttpOnlyFalse();
+        repository.setCookieCustomizer(cookie -> cookie.secure(secure).sameSite("Lax"));
+        return repository;
     }
 
     /**

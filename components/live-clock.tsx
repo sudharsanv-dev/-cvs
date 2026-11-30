@@ -173,7 +173,7 @@ export function LiveClock({ locale, t }: { locale: Locale; t: Strings }) {
                 onClick={() => chooseZone(key)}
                 className={`min-h-9 rounded-full px-3 text-xs font-semibold transition-colors ${zone === key ? "bg-action text-white" : "text-ink-2 hover:text-ink"}`}
               >
-                {t[key]} <span className="opacity-70">{ZONES[key].abbr}</span>
+                {t[key]} <span>{ZONES[key].abbr}</span>
               </button>
             ))}
           </div>

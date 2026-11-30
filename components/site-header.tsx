@@ -98,7 +98,7 @@ export async function SiteHeader() {
           <NavLinks items={primaryNav} />
         </nav>
 
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 xl:max-[1439px]:gap-1">
+        <div className="flex shrink-0 items-center gap-1.5 max-[340px]:gap-1 sm:gap-2 xl:max-[1439px]:gap-1">
           <SearchDialog items={searchItems} strings={ui.search} />
           <LanguageToggle locale={locale} text={ui.language.switchText} label={ui.language.switchLabel} />
           <LiveClock locale={locale} t={ui.clock} />

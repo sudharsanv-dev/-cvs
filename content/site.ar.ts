@@ -197,6 +197,8 @@ export const ar: Translation<SiteContent> = {
       intro: "رحلة موظف مترابطة وحديثة على Oracle Fusion HCM، من التوظيف حتى التقاعد، في سجل واحد موحد.",
       recordLabel: "سجل الموظف",
       cta: "استكشف",
+      prevLabel: "المرحلة السابقة",
+      nextLabel: "المرحلة التالية",
       stages: [
         { step: "التوظيف", record: "مرشح", highlights: [undefined, "فرز المرشحين المؤتمت"] },
         {
@@ -793,6 +795,8 @@ export const ar: Translation<SiteContent> = {
     directContact: {
       emailLabel: "البريد الإلكتروني",
     },
+    formHeading: "استفسار حول مشروع",
+    localTimeLabel: "التوقيت المحلي لمكتبينا في الهند",
     // Labels only: the submitted `value` stays English so the inquiry backend receives a stable type.
     inquiryTypes: [{ label: "تنفيذ نظام جديد" }, { label: "تحسين نظام قائم" }, { label: "الدعم والصيانة" }, { label: "أمر آخر" }],
     form: {
@@ -987,7 +991,9 @@ export const ar: Translation<SiteContent> = {
       resourcesTitle: "الموارد",
       connectTitle: "ابقَ على تواصل",
       articles: "المقالات والرؤى",
-      clientStories: "قصص العملاء",
+      clientStories: "دراسات الحالة",
+      pauseMotion: "إيقاف الرسوم المتحركة مؤقتًا",
+      playMotion: "تشغيل الرسوم المتحركة",
     },
     notFound: {
       title: "تعذّر العثور على هذه الصفحة",
@@ -1001,6 +1007,9 @@ export const ar: Translation<SiteContent> = {
       call: "اتصلوا على",
       sendFailed: "تعذّر إرسال استفسارك. بياناتك محفوظة أدناه — يُرجى المحاولة مرة أخرى، أو",
       keyFailed: "تعذّر إنشاء مفتاح آمن للاستفسار في هذا المتصفح. بياناتك محفوظة أدناه — يُرجى المحاولة مرة أخرى، أو",
+      rateLimited: "أُرسل عدد كبير جدًا من الاستفسارات من هذا الاتصال. بياناتك محفوظة أدناه — يُرجى الانتظار بضع دقائق ثم المحاولة مرة أخرى، أو",
+      rateLimitedWait: "أُرسل عدد كبير جدًا من الاستفسارات من هذا الاتصال. بياناتك محفوظة أدناه — يُرجى الانتظار نحو {minutes} دقيقة ثم المحاولة مرة أخرى، أو",
+      fieldInvalid: "يُرجى التحقق من هذا الحقل: {label}.",
     },
     contactInterest: { label: "مهتم بـ", none: "لم أحدد بعد" },
     clock: {
@@ -1066,6 +1075,9 @@ export const ar: Translation<SiteContent> = {
         success: "شكرًا لك. تلقّى فريقنا بياناتك وهذه المحادثة، وسيتواصل معك عبر البريد الإلكتروني.",
         error: "تعذّر إرسال بياناتك. يُرجى المحاولة مرة أخرى أو استخدام صفحة التواصل.",
         required: "يُرجى إدخال اسمك وبريد إلكتروني صحيح والموافقة على إشعار الخصوصية.",
+        errorName: "أدخل اسمك الكامل.",
+        errorEmail: "أدخل بريدًا إلكترونيًا صحيحًا، مثل name@example.com.",
+        errorConsent: "وافق على إشعار الخصوصية للمتابعة.",
       },
     },
   },

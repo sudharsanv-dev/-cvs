@@ -29,7 +29,7 @@ for (const locale of ["en", "ar"] as const) {
     });
 
     test("service tabs create history: Back/Forward re-select the panel without scrolling", async ({ page }) => {
-      await page.goto("/services");
+      await page.goto(`${locale === "ar" ? "/ar" : ""}/services`);
       const strip = page.locator(".tab-strip");
       expect(await fullyInView(page, ".tab-strip [role=tab]"), "every tab visible (wrapping list)").toBe(true);
       await strip.scrollIntoViewIfNeeded();
@@ -53,7 +53,7 @@ for (const locale of ["en", "ar"] as const) {
 
     test("insight topics are all tappable and filter the feature and list once each", async ({ page }) => {
       const site = locale === "ar" ? ar : en;
-      await page.goto("/insights");
+      await page.goto(`${locale === "ar" ? "/ar" : ""}/insights`);
       expect(await fullyInView(page, ".ins-topic-btn"), "topic chips wrap inside the viewport").toBe(true);
       const cards = page.locator("#ins-latest-list > li");
       const allCount = await cards.count();
@@ -70,8 +70,8 @@ for (const locale of ["en", "ar"] as const) {
 
     test("search is a viewport modal: background inert, Escape restores the trigger", async ({ page }) => {
       const site = locale === "ar" ? ar : en;
-      await page.goto("/");
-      const trigger = page.locator("header [aria-haspopup=dialog][aria-controls]:visible").first();
+      await page.goto(`${locale === "ar" ? "/ar" : ""}/`);
+      const trigger = page.locator("header [aria-haspopup=dialog]:visible").first(); // aria-controls is set only while open (A11Y-F07)
       await trigger.click();
       const dialog = page.locator("[role=dialog][aria-modal=true]");
       await expect(dialog).toBeVisible();
@@ -92,7 +92,7 @@ for (const locale of ["en", "ar"] as const) {
     });
 
     test("careers: city chip is visible and removable; apply errors are linked and focused", async ({ page }) => {
-      await page.goto("/careers");
+      await page.goto(`${locale === "ar" ? "/ar" : ""}/careers`);
       const roles = page.locator("#car-role-list > li");
       const total = await roles.count();
       await page.locator(".car-hub").first().click();
@@ -123,7 +123,7 @@ for (const locale of ["en", "ar"] as const) {
     test("trust strip labels are never clipped", async ({ page }) => {
       for (const width of [320, 375, 1024, 1440]) {
         await page.setViewportSize({ width, height: 900 });
-        await page.goto("/");
+        await page.goto(`${locale === "ar" ? "/ar" : ""}/`);
         const clipped = await page.locator("#hero-stats li").evaluateAll((lis) => lis.filter((li) => {
           const label = li.querySelector("p")!;
           const l = label.getBoundingClientRect(), b = li.getBoundingClientRect();

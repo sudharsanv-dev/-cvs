@@ -19,14 +19,16 @@ const arabic: Record<keyof typeof titles, readonly string[]> = {
   contact: ["تواصل معنا", "خطط معنا", "لخطوتك السحابية التالية"],
 };
 
-export async function PracticeHeading({ page, lead, level = 1 }: {
+export async function PracticeHeading({ page, lead, level = 1, display = false }: {
   page: keyof typeof titles; lead: string; level?: 1 | 2;
+  /** Deep links (audit R-18): same look, but the selected entry title is the page h1. */
+  display?: boolean;
 }) {
   const words = (await getLocale()) === "ar" ? arabic[page] : titles[page];
-  const Tag = level === 1 ? "h1" : "h2";
+  const Tag = display ? "p" : level === 1 ? "h1" : "h2";
   return <header className="practice-heading" data-practice={page}>
     <p className="practice-label">{words[0]}</p>
-    <Tag id={page === "contact" && level === 2 ? "home-contact" : undefined}>{words[1]} <span>{words[2]}</span></Tag>
+    <Tag id={page === "contact" && level === 2 ? "home-contact" : undefined} className={display ? "practice-display" : undefined}>{words[1]} <span>{words[2]}</span></Tag>
     <p className="practice-lead">{lead}</p>
   </header>;
 }

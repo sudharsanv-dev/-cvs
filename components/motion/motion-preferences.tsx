@@ -102,6 +102,7 @@ export function MotionPreferencesProvider({ children }: { children: React.ReactN
     });
   };
 
+  // Same semantics for JS-driven motion: paused behaves like reduced motion.
   const isMotionReduced = reduced || paused;
 
   return (
@@ -115,5 +116,23 @@ export function MotionPreferencesProvider({ children }: { children: React.ReactN
     >
       {children}
     </MotionPreferencesContext.Provider>
+  );
+}
+
+/**
+ * "Pause animations" / "Play animations" (WCAG 2.2.2). Wires togglePause: sets
+ * data-motion-paused on <html> (globals.css stops the looping CSS animations) and is
+ * remembered in localStorage. Under OS reduced motion it still works; the OS setting
+ * keeps stopping animations either way. The label (not aria-pressed) says what a click does.
+ */
+export function MotionPauseToggle({ pauseLabel, playLabel, className = "" }: { pauseLabel: string; playLabel: string; className?: string }) {
+  const { paused, togglePause } = useMotionPreferences();
+  return (
+    <button type="button" onClick={togglePause} className={className}>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className="size-4 shrink-0">
+        {paused ? <path d="M8 5.5v13l10.5-6.5z" /> : <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />}
+      </svg>
+      <span>{paused ? playLabel : pauseLabel}</span>
+    </button>
   );
 }

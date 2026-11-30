@@ -24,7 +24,7 @@ Order of priority: correctness → security and privacy → data integrity → a
 | Layer | What exists | Notes |
 |---|---|---|
 | Web | Next.js **16** App Router, React 19, TypeScript strict, Tailwind CSS v4 | Next 16 has breaking changes. **Before changing Next.js code, read the relevant guide in `node_modules/next/dist/docs/`** (see `AGENTS.md`). Middleware is `proxy.ts` (nonce CSP). |
-| Motion / 3D | three 0.187, @react-three/fiber 9, GSAP 3.15, framer-motion / Motion 14 | 3D hero in `components/home/hero3d/`. Motion helpers in `components/motion/`. Owner cap: **Home JS ≤ 500 KB** (AI_HANDOFF Entry 37). |
+| Motion | CSS-only (no GSAP, Framer Motion, Motion, Lenis or Three.js; hero is WebP artwork) | Motion helpers in `components/motion/`. Historical 500 KB Home cap (Entry 37) is superseded; re-measure with `budgets.spec.ts`. |
 | Content / i18n | `content/site.ts` (EN), `content/site.ar.ts` (AR, RTL), `lib/i18n*.ts` | All visible copy lives in content files. EN and AR must stay in parity. Never invent clients, metrics, certifications or testimonials. |
 | Site assistant | `app/api/assistant/chat/route.ts`, `lib/assistant/site-navigator.ts`, `components/assistant/` | In-house rule engine, no external AI service. |
 | API | Spring Boot **4.1.3**, Java 21, **Gradle** wrapper (`api/gradlew.bat`) | Package `com.corporate.inquiry`. springdoc OpenAPI. Actuator on a separate management port. |

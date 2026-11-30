@@ -5,13 +5,13 @@ import { LeaderGrid } from "@/components/leader-grid";
 import { TiltScope } from "@/components/home/tilt-scope";
 import { SigIcon } from "@/components/sig-icon";
 import { CountUp } from "@/components/motion/count-up";
-import { getSite, localeAlternates } from "@/lib/i18n-server";
-import { faqJsonLd, jsonLdString } from "@/lib/seo";
+import { getLocale, getSite, localeAlternates } from "@/lib/i18n-server";
+import { faqJsonLd, jsonLdString, openGraphFor } from "@/lib/seo";
 import "./about.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { about, primaryNav } = await getSite();
-  return { title: primaryNav.find((n) => n.href === "/about")?.label, description: about.description, alternates: await localeAlternates("/about") };
+  return { title: primaryNav.find((n) => n.href === "/about")?.label, description: about.description, alternates: await localeAlternates("/about"), openGraph: openGraphFor(await getSite(), await getLocale(), "/about") };
 }
 
 /**

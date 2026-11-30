@@ -106,7 +106,7 @@ export function ApplyDialog({
     }
   };
 
-  const input = "w-full rounded-control border border-line/50 bg-chrome px-3 py-2.5 text-base text-ink focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus";
+  const input = "w-full rounded-control border border-ink-3/60 bg-chrome px-3 py-2.5 text-base text-ink focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus";
   const label = "mb-1.5 block text-sm font-semibold text-ink";
 
   return (
@@ -164,7 +164,7 @@ export function ApplyDialog({
           </div>
           <div>
             <label htmlFor={`${id}-linkedin`} className={label}>{t.linkedin}</label>
-            <input id={`${id}-linkedin`} {...invalid("linkedin")} name="linkedinUrl" type="url" maxLength={255} dir="ltr" placeholder="https://www.linkedin.com/in/" className={input} />
+            <input id={`${id}-linkedin`} {...invalid("linkedin")} name="linkedinUrl" type="url" maxLength={255} autoComplete="url" dir="ltr" placeholder="https://www.linkedin.com/in/" className={input} />
             {fieldError("linkedin")}
           </div>
           <div>

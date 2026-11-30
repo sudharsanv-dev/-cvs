@@ -23,6 +23,8 @@ body:has(.reference-home) > header .site-container { max-width: 1740px; height: 
   color: white; border: 1px solid var(--sig-cta-border); background: var(--sig-cta-bg);
   box-shadow: var(--sig-cta-shadow);
 }
+/* The box-shadow above replaces Tailwind's focus ring: give the home form submit a visible outline (WCAG 2.4.7). */
+.reference-home .discovery-form button[type="submit"]:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 [dir="rtl"] .skyline-art { inset-inline-start: 36%; overflow: hidden; }
 [dir="rtl"] .skyline-art img { object-position: 82% center; }
 [dir="rtl"] .skyline-art::after { background: linear-gradient(270deg, var(--navy), transparent 18%), linear-gradient(0deg, var(--navy), transparent 8%); }

@@ -18,7 +18,7 @@ export async function Discovery({ home = false, service, from }: { home?: boolea
   const locale = await getLocale();
   const direct = contactPage.directContact;
   const band = home ? site.home.contactBand : null;
-  const formHeading = band ? band.formTitle : locale === "ar" ? "استفسار حول مشروع" : "Project discovery form";
+  const formHeading = band ? band.formTitle : contactPage.formHeading;
 
   return <section id="contact" className={`site-container discovery-layout${band ? " discovery-band" : ""}`}>
     <div className="discovery-intro">
@@ -30,15 +30,15 @@ export async function Discovery({ home = false, service, from }: { home?: boolea
       {band ? <ul className="contact-icon-list">
         {offices.map(office => <li key={office.city}>{PIN}<span><strong>{office.city}</strong> · {office.label}<span className="office-address">{office.address}</span></span></li>)}
         <li>{PHONE}<a href={brand.phoneHref}><span dir="ltr">{brand.phone}</span></a></li>
-        <li>{MAIL}<a href={`mailto:${brand.email}`} aria-label={direct.emailLabel + " " + brand.email}>{brand.email}</a></li>
-        <li>{CLOCK}<span>{locale === "ar" ? "التوقيت المحلي للمكتبين" : "Local time at both offices"} <OfficeTime locale={locale} /></span></li>
+        <li>{MAIL}<a href={`mailto:${brand.email}`} aria-label={direct.emailLabel + " " + brand.email}><bdi dir="ltr">{brand.email}</bdi></a></li>
+        <li>{CLOCK}<span>{contactPage.localTimeLabel} <OfficeTime locale={locale} /></span></li>
       </ul> : <>
         <div className="office-stack">{offices.map(office => <div key={office.city}>
           <p><strong>{office.city}</strong> · {office.label}</p>
           <p className="office-address">{office.address}</p>
         </div>)}</div>
-        <p className="office-hours">{locale === "ar" ? "التوقيت المحلي للمكتبين" : "Local time at both offices"} <OfficeTime locale={locale} /></p>
-        <address className="office-links"><a href={`mailto:${brand.email}`} aria-label={direct.emailLabel + " " + brand.email}>{brand.email}</a><a href={brand.phoneHref}><span dir="ltr">{brand.phone}</span></a></address>
+        <p className="office-hours">{contactPage.localTimeLabel} <OfficeTime locale={locale} /></p>
+        <address className="office-links"><a href={`mailto:${brand.email}`} aria-label={direct.emailLabel + " " + brand.email}><bdi dir="ltr">{brand.email}</bdi></a><a href={brand.phoneHref}><span dir="ltr">{brand.phone}</span></a></address>
       </>}
     </div>
     <div className="discovery-form">

@@ -28,7 +28,9 @@
 .asst-chip:hover { border-color: #56B8FF !important; color: #fff !important; }
 
 .asst-form { background: rgb(4 18 36 / .9) !important; border-color: rgb(86 170 255 / .22) !important; }
-.asst-input { border-radius: 999px !important; border-color: rgb(120 180 240 / .3) !important; background: rgb(6 24 46 / .9) !important; color: #eef6ff !important; }
+.asst-input { border-radius: 999px !important; border-color: rgb(169 194 227 / .6) !important; /* ink-3 at 60%: 4.3:1 vs the field (WCAG 1.4.11) */ background: rgb(6 24 46 / .9) !important; color: #eef6ff !important; }
 .asst-input:focus-visible { border-color: #56B8FF !important; }
+/* Visible keyboard focus (WCAG 2.4.7): the box-shadows above replace Tailwind's ring, so use an outline. */
+.assistant-launch:focus-visible, .asst-send:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 .asst-send { border-radius: 999px !important; border: 1px solid var(--sig-cta-border); background: var(--sig-cta-bg) !important; box-shadow: inset 0 1px 4px #9deaffb5, 0 3px 12px #003e8066 !important; }
 .asst-send:not(:disabled):hover { filter: brightness(1.12); }

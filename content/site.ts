@@ -225,6 +225,8 @@ export const home = {
     intro: "A connected, modern employee journey on Oracle Fusion HCM — from hire to retirement, in one unified record.",
     recordLabel: "Employee record",
     cta: "Explore",
+    prevLabel: "Previous lifecycle stage",
+    nextLabel: "Next lifecycle stage",
     stages: [
       { id: "hire", step: "Hire", service: "talent", record: "Candidate", highlights: ["Oracle Recruiting Cloud (ORC)", "Automated Candidate Screening"] },
       { id: "core-hr", step: "Core HR", service: "core-hr", record: "Assignment", highlights: ["Global Workforce Structures", "Guided Journeys & Onboarding"] },
@@ -1042,6 +1044,10 @@ export const contactPage = {
   directContact: {
     emailLabel: "Email",
   },
+  /** Contact page form heading (the home band uses home.contactBand.formTitle). */
+  formHeading: "Project discovery form",
+  /** Shown before the live India time: both offices (Madurai, Chennai) are in India. */
+  localTimeLabel: "Local time at our India offices",
   privacyNoticeVersion: "2026-11",
   // Values go to the inquiry API, which accepts at most 40 characters, so use the short titles.
   inquiryTypes: [
@@ -1276,7 +1282,10 @@ export const ui = {
     resourcesTitle: "Resources",
     connectTitle: "Stay Connected",
     articles: "Articles & Insights",
-    clientStories: "Client Stories",
+    clientStories: "Case Studies",
+    /** Motion toggle (WCAG 2.2.2): stops the looping decorative animations; remembered in this browser. */
+    pauseMotion: "Pause animations",
+    playMotion: "Play animations",
   },
   notFound: {
     title: "We couldn’t find that page",
@@ -1291,6 +1300,11 @@ export const ui = {
     call: "call",
     sendFailed: "We couldn’t send your inquiry. Your details are kept below — please try again, or",
     keyFailed: "We couldn’t securely generate an inquiry key in this browser. Your details are kept below — please try again, or",
+    /** HTTP 429 from the inquiry API. {minutes} comes from the Retry-After header. */
+    rateLimited: "Too many inquiries have been sent from this connection. Your details are kept below — please wait a few minutes and try again, or",
+    rateLimitedWait: "Too many inquiries have been sent from this connection. Your details are kept below — please wait about {minutes} min and try again, or",
+    /** HTTP 400 field error from the API, shown on the field. {label} = the field's label. */
+    fieldInvalid: "Please check this field: {label}.",
   },
   /** Contact form "Interested in" (service interest, separate from the inquiry type). */
   contactInterest: { label: "Interested in", none: "Not sure yet" },
@@ -1361,6 +1375,10 @@ export const ui = {
       success: "Thank you. Our team has your details and this conversation, and will contact you by email.",
       error: "We couldn’t send your details. Please try again or use the contact page.",
       required: "Please enter your name, a valid email and accept the privacy notice.",
+      /** Per-field messages, linked to each field with aria-describedby. */
+      errorName: "Enter your full name.",
+      errorEmail: "Enter a valid email address, like name@example.com.",
+      errorConsent: "Accept the privacy notice to continue.",
     },
   },
 } as const;

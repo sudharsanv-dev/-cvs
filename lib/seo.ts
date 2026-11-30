@@ -1,5 +1,6 @@
+import type { Metadata } from "next";
 import { brand, collections, hasDetailPage, offices, type Entry } from "@/content/site";
-import { localePath, type Locale } from "@/lib/i18n";
+import { LOCALES, localePath, type Locale } from "@/lib/i18n";
 import { industrySlugs } from "@/lib/industries";
 
 /**
@@ -39,8 +40,9 @@ export function publicPaths(): string[] {
 }
 
 /**
- * Organization JSON-LD (schema.org). Only verified facts: no social profiles
- * (plan §8.1: keep unverified profiles out of structured data), no ratings.
+ * Organization JSON-LD (schema.org). No ratings. `sameAs` lists the 5 social profiles in
+ * brand.socials (content/site.ts). Plan §8.1 keeps unverified profiles out of structured data,
+ * so the owner must confirm these profiles are official (audit SEO-F10, owner decision pending).
  */
 export function organizationJsonLd() {
   const url = siteUrl();
@@ -67,7 +69,32 @@ export function organizationJsonLd() {
 }
 
 /** Date the published content last changed (sitemap lastmod). Bump when content/ changes. */
-export const CONTENT_UPDATED = "2026-11-27";
+export const CONTENT_UPDATED = "2026-11-29";
+
+/** Open Graph locale per site language. */
+export const OG_LOCALE: Record<Locale, string> = { en: "en_IN", ar: "ar_QA" };
+
+/**
+ * Open Graph block for a page. Next.js replaces (does not merge) a parent's `openGraph`, so a
+ * page that sets one must carry the shared fields too. `path` (English form, e.g. "/about") sets
+ * og:url to the page's canonical URL; `article` marks insight and case-study detail pages.
+ */
+export function openGraphFor(
+  site: { brand: { name: string; ogImage: string } },
+  locale: Locale,
+  path?: string,
+  article?: { publishedTime?: string },
+): NonNullable<Metadata["openGraph"]> {
+  const base = {
+    siteName: site.brand.name,
+    locale: OG_LOCALE[locale],
+    alternateLocale: LOCALES.filter((l) => l !== locale).map((l) => OG_LOCALE[l]),
+    images: [{ url: site.brand.ogImage, width: 1200, height: 630 }],
+    ...(path ? { url: localePath(path, locale) } : {}),
+  };
+  if (!article) return { ...base, type: "website" };
+  return { ...base, type: "article", ...(article.publishedTime ? { publishedTime: article.publishedTime } : {}) };
+}
 
 /** WebSite node, linked to the Organization by @id. */
 export function websiteJsonLd() {

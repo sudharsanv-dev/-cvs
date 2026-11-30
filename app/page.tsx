@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { getSite, localeAlternates } from "@/lib/i18n-server";
+import { getLocale, getSite, localeAlternates } from "@/lib/i18n-server";
+import { openGraphFor } from "@/lib/seo";
 import { Discovery } from "@/components/contact/discovery";
 import { SkylineHero } from "@/components/home/skyline-hero";
 import "./homepage.css";
@@ -11,7 +12,14 @@ import { GlobalDelivery } from "@/components/home/global-delivery";
 import { TiltScope } from "@/components/home/tilt-scope";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return { alternates: await localeAlternates("/") };
+  const site = await getSite();
+  const locale = await getLocale();
+  return {
+    // English keeps the layout's default title; Arabic gets its own (audit SEO-F04).
+    ...(locale === "ar" ? { title: { absolute: `${site.home.hero.title} | ${site.brand.name}` } } : {}),
+    alternates: await localeAlternates("/"),
+    openGraph: openGraphFor(site, locale, "/"),
+  };
 }
 
 export default async function HomePage() {

@@ -94,7 +94,7 @@ test.describe("Leadership modal dialog interaction and styling consistency", () 
         expect(src).toContain(leader.imageName);
 
         // Verify LinkedIn link exists
-        const linkedinLink = dialog.locator('a[aria-label*="LinkedIn"]');
+        const linkedinLink = dialog.getByRole("link", { name: /LinkedIn/ });
         await expect(linkedinLink).toBeVisible();
         await expect(linkedinLink).toHaveAttribute("href", /linkedin\.com/);
 

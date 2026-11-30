@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import Link from "@/components/localized-link";
 import type { SiteContent } from "@/content";
-import { submitInquiry, generateIdempotencyKey, type InquiryInput } from "@/lib/inquiry";
+import { submitInquiry, generateIdempotencyKey, InquiryError, type InquiryInput } from "@/lib/inquiry";
 
 interface FormValues {
   inquiryType: string;
@@ -129,6 +129,28 @@ export function InquiryForm({
     return errs;
   }
 
+  /** Localized message for a field the API rejected (the API's own text is English-only). */
+  function serverFieldMessage(key: keyof FormValues): string {
+    switch (key) {
+      case "email":
+        return f.email.errorInvalid;
+      case "privacyAccepted":
+        return f.privacyAccepted.errorRequired;
+      case "serviceInterest":
+        return retryWords.fieldInvalid.replace("{label}", interest.label);
+      case "marketingConsent":
+        return retryWords.fieldInvalid.replace("{label}", f.marketingConsent.label);
+      case "inquiryType":
+      case "fullName":
+      case "phone":
+      case "company":
+      case "message":
+        return retryWords.fieldInvalid.replace("{label}", f[key].label);
+      default:
+        return retryWords.sendFailed;
+    }
+  }
+
   function handleChange(
     e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
   ) {
@@ -213,8 +235,32 @@ export function InquiryForm({
       setReceipt(res.referenceId);
       // Reset idempotency key after successful receipt
       idempotencyKeyRef.current = null;
-    } catch {
+    } catch (error: unknown) {
       // Keep idempotencyKeyRef.current intact so retrying without editing reuses the key
+      if (error instanceof InquiryError && error.kind === "validation") {
+        // 400 problem+json: put each error on the matching field (localized), then focus the summary.
+        const serverErrors: FormErrors = {};
+        for (const { field } of error.fieldErrors) {
+          if (!(field in initialValues) || field === "website") continue;
+          const key = field as keyof FormValues;
+          serverErrors[key] = serverFieldMessage(key);
+        }
+        if (Object.keys(serverErrors).length > 0) {
+          setErrors(serverErrors);
+          setTimeout(() => errorSummaryRef.current?.focus(), 50);
+          return;
+        }
+      }
+      if (error instanceof InquiryError && error.kind === "rateLimited") {
+        const seconds = error.retryAfterSeconds;
+        setSubmitError(
+          seconds && seconds > 0
+            ? retryWords.rateLimitedWait.replace("{minutes}", String(Math.max(1, Math.ceil(seconds / 60))))
+            : retryWords.rateLimited,
+        );
+        return;
+      }
+      // 5xx, network failure, timeout or an unmapped 400: generic retry message.
       setSubmitError(
         retryWords.sendFailed
       );
@@ -405,7 +451,7 @@ export function InquiryForm({
             className={`min-h-11 w-full rounded-control border bg-chrome px-4 py-2.5 text-base text-ink focus:outline-none focus:ring-2 transition-colors ${
               errors.inquiryType
                 ? "border-invalid focus:border-invalid focus:ring-invalid/40"
-                : "border-line/50 focus:border-focus focus:ring-focus"
+                : "border-ink-3/60 focus:border-focus focus:ring-focus"
             }`}
           >
             <option value="" disabled>
@@ -440,7 +486,7 @@ export function InquiryForm({
             name="serviceInterest"
             value={values.serviceInterest}
             onChange={handleChange}
-            className="min-h-11 w-full rounded-control border border-line/50 bg-chrome px-4 py-2.5 text-base text-ink transition-colors focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus"
+            className="min-h-11 w-full rounded-control border border-ink-3/60 bg-chrome px-4 py-2.5 text-base text-ink transition-colors focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus"
           >
             <option value="">{interest.none}</option>
             {serviceOptions.map((option) => (
@@ -471,7 +517,7 @@ export function InquiryForm({
               className={`min-h-11 w-full rounded-control border bg-chrome px-4 py-2.5 text-base text-ink focus:outline-none focus:ring-2 transition-colors ${
                 errors.fullName
                   ? "border-invalid focus:border-invalid focus:ring-invalid/40"
-                  : "border-line/50 focus:border-focus focus:ring-focus"
+                  : "border-ink-3/60 focus:border-focus focus:ring-focus"
               }`}
             />
             {errors.fullName && (
@@ -499,7 +545,7 @@ export function InquiryForm({
               className={`min-h-11 w-full rounded-control border bg-chrome px-4 py-2.5 text-base text-ink focus:outline-none focus:ring-2 transition-colors ${
                 errors.email
                   ? "border-invalid focus:border-invalid focus:ring-invalid/40"
-                  : "border-line/50 focus:border-focus focus:ring-focus"
+                  : "border-ink-3/60 focus:border-focus focus:ring-focus"
               }`}
             />
             {errors.email && (
@@ -530,7 +576,7 @@ export function InquiryForm({
               className={`min-h-11 w-full rounded-control border bg-chrome px-4 py-2.5 text-base text-ink focus:outline-none focus:ring-2 transition-colors ${
                 errors.company
                   ? "border-invalid focus:border-invalid focus:ring-invalid/40"
-                  : "border-line/50 focus:border-focus focus:ring-focus"
+                  : "border-ink-3/60 focus:border-focus focus:ring-focus"
               }`}
             />
             {errors.company && (
@@ -558,7 +604,7 @@ export function InquiryForm({
               className={`min-h-11 w-full rounded-control border bg-chrome px-4 py-2.5 text-base text-ink focus:outline-none focus:ring-2 transition-colors ${
                 errors.phone
                   ? "border-invalid focus:border-invalid focus:ring-invalid/40"
-                  : "border-line/50 focus:border-focus focus:ring-focus"
+                  : "border-ink-3/60 focus:border-focus focus:ring-focus"
               }`}
             />
             {errors.phone && (
@@ -587,7 +633,7 @@ export function InquiryForm({
             className={`w-full rounded-control border bg-chrome px-4 py-3 text-base text-ink focus:outline-none focus:ring-2 transition-colors resize-y ${
               errors.message
                 ? "border-invalid focus:border-invalid focus:ring-invalid/40"
-                : "border-line/50 focus:border-focus focus:ring-focus"
+                : "border-ink-3/60 focus:border-focus focus:ring-focus"
             }`}
           />
           {errors.message && (
@@ -625,7 +671,7 @@ export function InquiryForm({
                 onChange={handleChange}
                 aria-invalid={Boolean(errors.privacyAccepted)}
                 aria-describedby={errors.privacyAccepted ? "privacyAccepted-error" : undefined}
-                className="mt-1 h-5 w-5 shrink-0 rounded border-line/60 bg-chrome text-action focus:ring-2 focus:ring-focus cursor-pointer"
+                className="mt-1 h-5 w-5 shrink-0 rounded border-ink-3/60 bg-chrome text-action focus:ring-2 focus:ring-focus cursor-pointer"
               />
               <span className="text-sm text-ink-2 leading-snug">
                 {f.privacyAccepted.labelPrefix}{" "}
@@ -655,7 +701,7 @@ export function InquiryForm({
                 type="checkbox"
                 checked={values.marketingConsent}
                 onChange={handleChange}
-                className="mt-1 h-5 w-5 shrink-0 rounded border-line/60 bg-chrome text-action focus:ring-2 focus:ring-focus cursor-pointer"
+                className="mt-1 h-5 w-5 shrink-0 rounded border-ink-3/60 bg-chrome text-action focus:ring-2 focus:ring-focus cursor-pointer"
               />
               <span className="text-sm text-ink-2 leading-snug">
                 {f.marketingConsent.label}{" "}

@@ -17,12 +17,14 @@ export function LanguageToggle({ locale, text, label }: { locale: Locale; text: 
   const next: Locale = locale === "ar" ? "en" : "ar";
 
   const toggle = () => {
-    document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
+    // The only writer of the language cookie (proxy.ts no longer sets it on /ar visits). Secure over https.
+    const secure = window.location.protocol === "https:" ? "; secure" : "";
+    document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax${secure}`;
     document.documentElement.lang = HTML_LANG[next];
     document.documentElement.dir = DIR[next];
     const target = localePath(pathname, next) + window.location.search + window.location.hash;
     setPending(true);
-    window.location.assign(target);
+    window.location.replace(target); // replace: Back returns to the page before the switch, never into a redirect
   };
 
   return (
@@ -30,7 +32,7 @@ export function LanguageToggle({ locale, text, label }: { locale: Locale; text: 
       type="button"
       onClick={toggle}
       aria-busy={pending}
-      className="lang-toggle inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-hairline bg-white/5 px-3.5 text-sm font-semibold text-ink transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60"
+      className="lang-toggle inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-hairline bg-white/5 px-3.5 max-[340px]:gap-1 max-[340px]:px-2.5 text-sm font-semibold text-ink transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60"
       disabled={pending}
     >
       <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6">

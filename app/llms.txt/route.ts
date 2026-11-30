@@ -1,4 +1,6 @@
 import { brand, collections, hasDetailPage, offices, primaryNav } from "@/content/site";
+import { siteFor } from "@/content";
+import { industryTabs } from "@/lib/industries";
 import { siteUrl } from "@/lib/seo";
 
 export const dynamic = "force-static";
@@ -17,6 +19,15 @@ export function GET() {
     const heading = primaryNav.find((n) => n.href === `/${key}`)?.label ?? c.title;
     return [`## ${heading}`, "", `${c.description} ([overview](${url}/${key}))`, "", ...lines].join("\n");
   };
+  // Industries: every tab (detailed entries + merged sectors) has its own URL, as in the sitemap.
+  const industries = () => {
+    const c = collections.industries;
+    const heading = primaryNav.find((n) => n.href === "/industries")?.label ?? c.title;
+    const lines = industryTabs(siteFor("en")).map(
+      (t) => `- [${t.title}](${url}/industries/${t.slug})${t.description ? `: ${t.description}` : ""}`,
+    );
+    return [`## ${heading}`, "", `${c.description} ([overview](${url}/industries))`, "", ...lines].join("\n");
+  };
   const body = [
     `# ${brand.name}`,
     "",
@@ -26,9 +37,11 @@ export function GET() {
     "",
     section("services"),
     "",
-    section("industries"),
+    industries(),
     "",
     section("case-studies"),
+    "",
+    section("insights"),
     "",
     "## Company",
     "",

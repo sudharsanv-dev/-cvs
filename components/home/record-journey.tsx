@@ -1,10 +1,9 @@
-import { getSite, getLocale } from "@/lib/i18n-server";
+import { getSite } from "@/lib/i18n-server";
 import { JourneyInteractive, type JourneyStageItem } from "./journey-interactive";
 
 /** Employee Lifecycle: interactive Oracle Fusion HCM journey (glass stage tiles). */
 export async function RecordJourney() {
   const { collections, home } = await getSite();
-  const ar = (await getLocale()) === "ar";
   const { journey } = home;
   const services = collections.services.entries;
 
@@ -29,8 +28,8 @@ export async function RecordJourney() {
       title={journey.title}
       intro={journey.intro}
       recordLabel={journey.recordLabel}
-      prevLabel={ar ? "المرحلة السابقة" : "Previous lifecycle stage"}
-      nextLabel={ar ? "المرحلة التالية" : "Next lifecycle stage"}
+      prevLabel={journey.prevLabel}
+      nextLabel={journey.nextLabel}
       cta={journey.cta}
       stages={stages}
     />

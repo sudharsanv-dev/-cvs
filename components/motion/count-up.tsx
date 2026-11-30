@@ -23,6 +23,8 @@ export function CountUp({ value, className = "" }: CountUpProps) {
     if (reduced || !spanRef.current || !containerRef.current) return;
 
     const targetEl = spanRef.current;
+    // The server renders the final value (no-JS, print, snippets); reset only once JS can animate it.
+    targetEl.textContent = "0";
     let frame = 0;
     // Start as soon as any part is visible: a partly visible "0+" must never sit still.
     const io = new IntersectionObserver((entries) => {
@@ -43,6 +45,7 @@ export function CountUp({ value, className = "" }: CountUpProps) {
     return () => {
       io.disconnect();
       cancelAnimationFrame(frame);
+      targetEl.textContent = targetNumber.toString();
     };
   }, [reduced, targetNumber]);
 
@@ -56,7 +59,7 @@ export function CountUp({ value, className = "" }: CountUpProps) {
         <span aria-hidden="true">{value}</span>
       ) : (
         <span aria-hidden="true" className="inline-flex">
-          <span ref={spanRef}>0</span>
+          <span ref={spanRef}>{targetNumber}</span>
           <span>{suffix}</span>
         </span>
       )}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { metaDescription } from "@/lib/seo";
+import { metaDescription, openGraphFor } from "@/lib/seo";
 import { hasDetailPage } from "@/content/site";
-import { getSite, localeAlternates } from "@/lib/i18n-server";
+import { getLocale, getSite, localeAlternates } from "@/lib/i18n-server";
 import { TiltScope } from "@/components/home/tilt-scope";
 import { CaseHero } from "@/components/case-studies/case-hero";
 import { CaseExplorer, type CaseCard } from "@/components/case-studies/case-explorer";
@@ -10,7 +10,7 @@ import "./case-studies.css";
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSite();
   const collection = site.collections["case-studies"];
-  return { title: collection.title, description: metaDescription(collection.description, site.brand.positioning), alternates: await localeAlternates("/case-studies") };
+  return { title: collection.title, description: metaDescription(collection.description, site.brand.positioning), alternates: await localeAlternates("/case-studies"), openGraph: openGraphFor(await getSite(), await getLocale(), "/case-studies") };
 }
 
 export default async function CaseStudiesPage() {

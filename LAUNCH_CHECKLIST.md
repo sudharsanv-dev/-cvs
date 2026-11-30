@@ -13,14 +13,14 @@ Legend: ✅ done & verified · ⛔ **launch blocker** · ⚠️ decision/approva
 | ⛔ | Approve **Privacy notice**, **Terms**, **Accessibility** pages, then set `approved: true` for each (removes the "Draft for review" label) | `content/site.ts` → `legalPages` |
 | ⛔ | Approve all copy marked `// DRAFT` (Home step descriptions & headings, contact subtitle, receipt message, privacy-consent and marketing-consent wording, inquiry heading) | `content/site.ts` (search `DRAFT`) |
 | ⚠️ | Confirm case studies stay labelled **Illustrative** (no real clients/results) | `collectionLabels.illustrative*` |
-| ⚠️ | Careers: set `ATS_URL` (https) when the recruitment system exists; until then the page shows the email button only | env `ATS_URL` |
+| ⚠️ | Careers: set `ATS_URL` (https) when the recruitment system exists; until then the page shows the email button only | No `ATS_URL` env exists in the code today; linking an ATS needs a code change |
 | ⚠️ | Hero/case-study photo is a stock architecture image; replace with approved team photography when available (plan §8.1) | `public/images/architecture.webp` |
 
 ## 2. Security (owner: IT / Security)
 
 | | Item | Notes |
 |---|---|---|
-| ✅ | **CSP decision D5 resolved with nonce-based CSP** (plan §4.4.3 alternative): fresh random nonce per request + `'strict-dynamic'`, **no `'unsafe-inline'` for scripts**. Zero CSP violations on all 21 routes at 1440/375px; tests assert nonce, strict-dynamic, no unsafe-inline, and a new nonce per request (Entry 17) | `proxy.ts`, `app/layout.tsx` |
+| ✅ | **CSP decision D5 resolved with nonce-based CSP** (plan §4.4.3 alternative): fresh random nonce per request + `'strict-dynamic'`, **no `'unsafe-inline'` for scripts**. Zero CSP violations on the routes audited at the time at 1440/375px (the site now has 40 public paths x EN/AR = 80 URLs); tests assert nonce, strict-dynamic, no unsafe-inline, and a new nonce per request (Entry 17) | `proxy.ts`, `app/layout.tsx` |
 | ⚠️ | Security owner to acknowledge the one remaining relaxation: `style-src-attr 'unsafe-inline'` (inline style *attributes* only, required by `next/image`; `<style>` elements and all scripts stay nonce-locked) | `proxy.ts` |
 | 🔧 | Consequence of nonce CSP: pages render per request and send `Cache-Control: no-store`. **CloudFront must not cache HTML** (cache static `/_next/static/*` and `/images/*` only), and the Next.js service must be sized to serve every page view (local TTFB p50 ≈ 6 ms, p95 ≤ 19 ms; plan traffic ≈ 300k views/month) | CloudFront / ECS |
 | ✅ | **Spring Boot upgraded 3.5.7 → 4.1.3** (plan §3: 4.x line) with Jackson 3, Testcontainers 2, springdoc 3.2.0. 17 API tests + 10 live checks pass (Entry 16) | `api/build.gradle` |
@@ -29,7 +29,7 @@ Legend: ✅ done & verified · ⛔ **launch blocker** · ⚠️ decision/approva
 | 🔧 | `SITE_ORIGINS` = the real https site origin(s) (API rejects other `Origin`s) | env |
 | ⚠️ | ASVS L2 checklist, SAST/SCA/DAST/container/IaC scans, external pen test (plan §13, §16.2) — not done in this local build | — |
 | ⚠️ | WAF rules + CloudFront/ALB setup (plan §5) — infrastructure not built here | — |
-| ✅ | Security headers per §13.3 on every page (nonce CSP from `proxy.ts`; HSTS, nosniff, Referrer-Policy, Permissions-Policy, X-Frame-Options, COOP from `next.config.ts`) — Playwright asserts on all 21 routes | `tests/e2e/pages.spec.ts` |
+| ✅ | Security headers per §13.3 on every page (nonce CSP from `proxy.ts`; HSTS, nosniff, Referrer-Policy, Permissions-Policy, X-Frame-Options, COOP from `next.config.ts`) — Playwright asserts on the tested routes (40 public paths x EN/AR = 80 URLs exist; the covered set is in the spec) | `tests/e2e/pages.spec.ts` |
 | ✅ | API headers: CSP `default-src 'none'; frame-ancestors 'none'`, HSTS (forced, TLS ends at ALB), nosniff, DENY, `Cache-Control: no-store` — asserted by test | `InquiryLocalIntegrationTest` |
 | ✅ | Rate limiting 5/min + 20/h per IP; spoofed `X-Forwarded-For` / `X-Real-IP` verified not to bypass | API tests + live check |
 | ✅ | No secrets in code/build output (repo scanned for the real DB passwords: 0 hits); credentials only in git-ignored `api/.env*.local` | — |
@@ -49,8 +49,8 @@ Legend: ✅ done & verified · ⛔ **launch blocker** · ⚠️ decision/approva
 |---|---|---|
 | ✅ | Fonts ≤ 100 KB | 47.3 KB |
 | ✅ | Hero (LCP) image ≤ 200 KB | 137.1 KB (graded architecture poster) |
-| ⚠️ | Stage 10 First-load JS: Home hard cap ≤ 240 KB (D-M3) | **270.6 KB** (Next.js baseline 145 KB + Motion 45.3 KB + GSAP 56.7 KB + Lenis 10.3 KB + page code 13.3 KB). Reported per D-M3 rule. |
-| ⚠️ | Stage 10 First-load JS: Inner routes ≤ 170 KB | **190.3 KB – 254.3 KB** (floor is 190.3 KB due to Motion in root layout; pages with GSAP are ~248-254 KB). |
+| ⚠️ | Stage 10 First-load JS: Home hard cap ≤ 240 KB (D-M3) | **270.6 KB at Stage 10 (STALE).** That figure included Motion, GSAP and Lenis, which no longer exist: the site has no GSAP, Framer Motion, Lenis or Three.js, and motion is CSS-only. Re-measure with `tests/e2e/budgets.spec.ts` (the 2026-11-28 audit measured about 153-159 KB gz first-load per route). |
+| ⚠️ | Stage 10 First-load JS: Inner routes ≤ 170 KB | **STALE (Stage 10 figures included Motion/GSAP, now removed).** Re-measure; see the row above. |
 | ⚠️ | Lighthouse mobile run (LCP ≤ 2.5 s, CLS ≤ 0.1, TBT ≤ 200 ms) and a real mid-range Android on 4G — not run in this environment | — |
 | ⚠️ | API load test (inquiry p95 ≤ 300 ms at 3× peak, plan TC4) | — |
 

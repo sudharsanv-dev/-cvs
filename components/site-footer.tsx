@@ -3,6 +3,7 @@ import Link from "@/components/localized-link";
 import { getLocale, getSite } from "@/lib/i18n-server";
 import { VisitorCounter } from "./visitor-counter";
 import { BackToTop } from "./back-to-top";
+import { MotionPauseToggle } from "./motion/motion-preferences";
 
 const SOCIAL_ICONS: Record<string, React.ReactNode> = {
   LinkedIn: <path d="M6.5 9.5v8M6.5 6.5v.01M10.5 17.5v-4.5a2.5 2.5 0 0 1 5 0v4.5M10.5 9.5v8" />,
@@ -74,6 +75,7 @@ export async function SiteFooter() {
           </div>
           <ul className="flex flex-wrap items-center gap-x-3 sm:gap-x-6">
             <li><BackToTop label={ui.backToTop} /></li>
+            <li><MotionPauseToggle pauseLabel={f.pauseMotion} playLabel={f.playMotion} className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 hover:text-white" /></li>
             {legalNav.map((item) => (
               <li key={item.href}><Link href={item.href} className="inline-flex min-h-11 items-center hover:text-white">{item.label}</Link></li>
             ))}

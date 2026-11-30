@@ -93,6 +93,11 @@ class AdminPasswordLoginIntegrationTest {
         mvc.perform(get("/api/v1/auth/options"))
             .andExpect(status().isOk())
             .andExpect(header().string("Cache-Control", "no-store"))
+            // Header parity with the public chain (audit SEC-F04).
+            .andExpect(r -> assertThat(r.getResponse().getHeader("Strict-Transport-Security")).contains("max-age=31536000").contains("includeSubDomains"))
+            .andExpect(header().string("Permissions-Policy", "camera=(), microphone=(), geolocation=()"))
+            // SPA CSRF cookie flags (audit SEC-F03); Secure is covered in staff.StaffCsrfCookieTest.
+            .andExpect(r -> assertThat(r.getResponse().getCookie("XSRF-TOKEN").getAttribute("SameSite")).isEqualTo("Lax"))
             .andExpect(jsonPath("$.password").value(true))
             .andExpect(jsonPath("$.sso").value(false))
             .andExpect(jsonPath("$.setupRequired").value(true))

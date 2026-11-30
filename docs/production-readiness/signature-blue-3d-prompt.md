@@ -67,7 +67,7 @@ HARD RULES
 - Skyline (REQUIRED, never remove or replace with a plain gradient): the hero must show a Doha dusk skyline with reflective water, as in the design — West Bay towers, the twin curved "Katara-style" sail towers left of centre, warm city lights, purple-blue dusk sky. If the owner has not supplied a photo in public/images/hero/, GENERATE one with your image-generation tool: wide 21:9, no text, no logos, no people, no cloud sculpture, skyline across the lower-middle, calm empty sky on the right for the 3D cloud. Save as public/images/hero/doha-skyline.webp (2560px wide source, served via next/image) and keep the delivered file <= 200 KB (budgets.spec.ts checks the largest image on /). Never crop the reference image.
 
 DESIGN TOKENS (app/globals.css, Tailwind v4 @theme; reuse existing token names instead of duplicating)
-  --color-bg: #081321 (mandatory page background)
+  --color-bg: #081321 (mandatory page background). The home page and the about, careers, case-studies and insights signature pages use the deeper --navy #021426, as live; owner-approved 2026-11-30 (audit R-33, no repaint)
   --color-surface: #0F1C2E
   --color-glass: rgb(255 255 255 / 0.06)
   --color-glass-border: rgb(86 170 255 / 0.35)
@@ -172,7 +172,7 @@ Page briefs:
 
 ## What changed from the original prompt
 
-- Follows the final approved mockup exactly: Oracle Fusion HCM content, 4 HCM service cards, single CTA, Cloud Vantage logo and name inside the cloud.
+- Follows the final approved mockup exactly: Oracle Fusion HCM content, 4 HCM service cards, one primary CTA plus one secondary CTA (as live; owner-approved 2026-11-30, audit R-33), Cloud Vantage logo and name inside the cloud.
 - Adds the motion the image can't show: the whole cloud turns slowly (30 s per turn), readable from both sides, front-facing in the first frame and the fallback.
 - Names the real stack (Next.js 16 with breaking changes, Tailwind v4, R3F v9, no lucide, no drei) and the existing `hero3d` components, so the agent refactors instead of adding a second hero and new packages.
 - Adds Arabic/RTL requirements, measurable acceptance numbers, plan-and-stop, one page per turn in Phase B, and protection for uncommitted work.

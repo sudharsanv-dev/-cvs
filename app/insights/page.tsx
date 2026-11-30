@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "@/components/localized-link";
-import { metaDescription } from "@/lib/seo";
+import { metaDescription, openGraphFor } from "@/lib/seo";
 import { hasDetailPage, type Entry } from "@/content/site";
-import { getSite, localeAlternates } from "@/lib/i18n-server";
+import { getLocale, getSite, localeAlternates } from "@/lib/i18n-server";
 import { contactHref } from "@/lib/contact-link";
 import { TiltScope } from "@/components/home/tilt-scope";
 import { InsightsBoard, type InsightPost } from "@/components/insights/insights-board";
@@ -11,7 +11,7 @@ import "./insights.css";
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSite();
   const collection = site.collections.insights;
-  return { title: collection.title, description: metaDescription(collection.description, site.brand.positioning), alternates: await localeAlternates("/insights") };
+  return { title: collection.title, description: metaDescription(collection.description, site.brand.positioning), alternates: await localeAlternates("/insights"), openGraph: openGraphFor(await getSite(), await getLocale(), "/insights") };
 }
 
 /** Whole minutes at ~200 words a minute, from the article text itself (Arabic words split on spaces too). */

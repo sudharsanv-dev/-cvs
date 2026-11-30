@@ -9,7 +9,7 @@ import { MotionPreferencesProvider } from "@/components/motion/motion-preference
 import { LocaleProvider } from "@/components/locale-context";
 import { DIR, HTML_LANG } from "@/lib/i18n";
 import { getLocale, getSite } from "@/lib/i18n-server";
-import { isIndexable, jsonLdString, organizationJsonLd, siteUrl, websiteJsonLd } from "@/lib/seo";
+import { isIndexable, jsonLdString, openGraphFor, organizationJsonLd, siteUrl, websiteJsonLd } from "@/lib/seo";
 import "./globals.css";
 
 const inter = localFont({
@@ -26,7 +26,8 @@ const arabic = localFont({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { brand } = await getSite();
+  const site = await getSite();
+  const { brand } = site;
   return {
     metadataBase: new URL(siteUrl()),
     title: {
@@ -35,12 +36,9 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     description: brand.positioning,
     icons: { icon: "/images/brand/favicon.png" },
-    openGraph: {
-      type: "website",
-      siteName: brand.name,
-      locale: (await getLocale()) === "ar" ? "ar_QA" : "en_IN",
-      images: [{ url: brand.ogImage, width: 1200, height: 630 }],
-    },
+    // Shared fallback (no og:url here: the layout cannot know the path). Pages that set
+    // `openGraph: openGraphFor(site, locale, path)` replace this block and get og:url = canonical.
+    openGraph: openGraphFor(site, await getLocale()),
     // noindex everywhere except the approved production launch (SITE_INDEXABLE=true).
     robots: isIndexable() ? { index: true, follow: true } : { index: false, follow: false },
   };

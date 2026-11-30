@@ -42,13 +42,14 @@ export async function CollectionTabsPage({ base, slug }: { base: "services" | "i
         />
       )}
       <div className="site-container practice-top">
-        <PracticeHeading page={base} lead={base === "services" ? home.expertise.intro : home.industries.intro} />
+        <PracticeHeading page={base} display={Boolean(slug)} lead={base === "services" ? home.expertise.intro : home.industries.intro} />
         <TabbedCollection
           base={base}
           items={items}
           initial={initial}
           listLabel={navLabel(`/${base}`)}
           linksLabel={base === "industries" ? navLabel("/services") : undefined}
+          titleAsH1={Boolean(slug)}
         />
       </div>
     </TiltScope>

@@ -82,7 +82,7 @@ test("rate-limited (429) response shows the fallback, not a receipt", async ({ p
   await page.goto("/contact");
   await fillValid(page);
   await submit(page).click();
-  await expect(page.locator(ALERT)).toContainText(/couldn.t send/i);
+  await expect(page.locator(ALERT)).toContainText(/too many inquiries/i); // 429 now gets its own message (QA-F03);
   await expect(page.locator('[role="status"]')).toHaveCount(0);
 });
 

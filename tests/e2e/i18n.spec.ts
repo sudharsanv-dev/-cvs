@@ -30,7 +30,7 @@ test.describe("Arabic (Qatar) pages", () => {
     test(`ar ${path}`, async ({ page, context, baseURL }) => {
       await useArabic(context, baseURL);
       const errors = watchErrors(page);
-      const response = await page.goto(path, { waitUntil: "networkidle" });
+      const response = await page.goto(path === "/" ? "/ar" : `/ar${path}`, { waitUntil: "networkidle" }); // EN URLs stay English (R-15)
       expect(response?.status()).toBe(200);
 
       const html = page.locator("html");

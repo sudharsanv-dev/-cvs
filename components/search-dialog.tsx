@@ -166,7 +166,7 @@ export function SearchDialog({
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-controls={dialogId}
+        aria-controls={open ? dialogId : undefined}
         aria-label={strings.openLabel}
         className="inline-flex size-11 items-center justify-center rounded-full border border-transparent text-[#EAF2FF] transition-colors hover:border-[rgb(86_170_255/0.35)] hover:bg-white/[0.06] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#56B8FF]"
       >
@@ -228,7 +228,7 @@ export function SearchDialog({
                 onKeyDown={handleInputKeyDown}
                 placeholder={strings.placeholder}
                 aria-label={strings.title}
-                className="min-w-0 flex-1 bg-transparent text-base text-[#EAF2FF] placeholder:text-[#A9C2E3]/70 focus:outline-none"
+                className="min-w-0 flex-1 bg-transparent text-base text-[#EAF2FF] placeholder:text-[#A9C2E3]/70 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#56B8FF]"
               />
               {query && (
                 <button

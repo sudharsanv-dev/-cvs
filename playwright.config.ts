@@ -13,7 +13,11 @@ export default defineConfig({
   fullyParallel: true,
   workers: process.env.CI ? 2 : 2,
   retries: 0,
-  reporter: [["list"]],
+  // CI also writes an HTML report to playwright-report/ (uploaded on failure by .github/workflows/ci.yml).
+  // Traces/screenshots land in the default outputDir test-results/, which CI uploads too.
+  reporter: process.env.CI
+    ? [["list"], ["html", { open: "never", outputFolder: "playwright-report" }]]
+    : [["list"]],
   use: {
     baseURL: "http://localhost:3100",
     channel: "msedge",

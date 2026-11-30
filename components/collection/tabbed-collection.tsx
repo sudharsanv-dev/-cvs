@@ -26,12 +26,14 @@ export type TabItem = {
  * links pre-select a tab. With JS, a tab click swaps panels in place and pushes a same-document
  * history entry (no scroll, no remount); Back/Forward re-select the tab from the URL.
  */
-export function TabbedCollection({ base, items, initial, listLabel, linksLabel }: {
+export function TabbedCollection({ base, items, initial, listLabel, linksLabel, titleAsH1 = false }: {
   base: string;
   items: readonly TabItem[];
   initial: number;
   listLabel: string;
   linksLabel?: string;
+  /** Deep links: the active panel title is the page h1 (audit R-18). */
+  titleAsH1?: boolean;
 }) {
   const [active, setActive] = useState(initial);
   const tabs = useRef<(HTMLAnchorElement | null)[]>([]);
@@ -101,7 +103,7 @@ export function TabbedCollection({ base, items, initial, listLabel, linksLabel }
           <span className="tab-panel-shine" aria-hidden="true" />
           <div className="tab-panel-main">
             {item.label && <p className="tab-panel-label">{item.label}</p>}
-            <h2>{item.title}</h2>
+            {titleAsH1 && i === active ? <h1>{item.title}</h1> : <h2>{item.title}</h2>}
             <p className="tab-panel-lead">{item.description}</p>
             {item.highlight && <p className="tab-panel-chip"><span aria-hidden="true" />{item.highlight}</p>}
             {item.sections.map((s, k) => (

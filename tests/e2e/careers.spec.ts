@@ -91,7 +91,7 @@ test("server problems keep the form and say what to do", async ({ page }) => {
 
 test("the application form is translated on the Arabic site", async ({ page, context, baseURL }) => {
   await context.addCookies([{ name: LOCALE_COOKIE, value: "ar", url: baseURL ?? "http://localhost:3100" }]);
-  await page.goto("/careers");
+  await page.goto("/ar/careers");
   await page.getByRole("button", { name: new RegExp(`^${ar.applyCta}`) }).first().click();
   const dialog = page.getByRole("dialog", { name: ar.apply.title });
   await expect(dialog).toBeVisible();

@@ -47,7 +47,7 @@ export function AssistantLauncher(props: AssistantStrings & { locale: Locale; pr
           aria-haspopup="dialog"
           aria-expanded={isOpen}
           aria-label={isOpen ? ui.launcherCloseLabel : ui.launcherOpenLabel}
-          className="assistant-launch group relative flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full bg-action px-4 py-2.5 text-white shadow-action transition-[background-color,scale] duration-300 hover:scale-105 hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus active:scale-95"
+          className="assistant-launch group relative flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full bg-action px-4 py-2.5 text-white shadow-action transition-[background-color,scale] duration-300 hover:scale-105 hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus active:scale-95"
         >
           <span className="flex size-6 items-center justify-center">
             <RobotIcon className="size-7 overflow-visible" />

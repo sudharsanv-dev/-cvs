@@ -1,7 +1,5 @@
 package com.corporate.inquiry.notification;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.core.env.Environment;
 import org.springframework.core.env.Profiles;
@@ -12,12 +10,13 @@ import org.springframework.stereotype.Component;
  * Final touches on the auto-configured JavaMailSender:
  *  - SMTP AUTH only when a username is configured (mail.smtp.auth=true without credentials makes
  *    Jakarta Mail refuse to connect, which would break local capture sinks and CI);
- *  - a production warning when STARTTLS is not required (downgrade to plain text stays possible).
+ *  - under the production profile, startup FAILS when STARTTLS is not required, because a server
+ *    that does not offer STARTTLS would otherwise get CVs and personal data in plain text (audit SEC-F06).
+ *    Set SMTP_STARTTLS_REQUIRED=true in production.
  * Never logs the username or password.
  */
 @Component
 public class MailSenderSettings implements BeanPostProcessor {
-    private static final Logger log = LoggerFactory.getLogger(MailSenderSettings.class);
     private final Environment environment;
 
     public MailSenderSettings(Environment environment) {
@@ -36,7 +35,8 @@ public class MailSenderSettings implements BeanPostProcessor {
             props.setProperty("mail.smtp.auth", "false");
         }
         if (production && !"true".equalsIgnoreCase(props.getProperty("mail.smtp.starttls.required"))) {
-            log.warn("SMTP_STARTTLS_REQUIRED is not true: mail may be sent without encryption if the server does not offer STARTTLS.");
+            throw new IllegalStateException("SMTP_STARTTLS_REQUIRED must be true under the production profile: "
+                + "mail could otherwise be sent without encryption if the server does not offer STARTTLS.");
         }
     }
 }

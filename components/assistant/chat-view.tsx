@@ -18,6 +18,10 @@ interface Message {
   actionCards?: ActionCard[];
 }
 
+/** Lead-form fields that can be invalid, in visual order (the first invalid one gets focus). */
+const LEAD_FIELDS = ["fullName", "email", "privacy"] as const;
+type LeadField = (typeof LEAD_FIELDS)[number];
+
 /** Backend inquiry type and transcript labels: fixed English so the notification email reads the same for every visitor. */
 const LEAD_INQUIRY_TYPE = "AI assistant lead";
 const MAX_INQUIRY_MESSAGE = 5000; // InquiryRequest.message limit (Spring backend)
@@ -222,13 +226,13 @@ export function ChatView({
           disabled={isLoading}
           dir="auto"
           aria-label={ui.inputLabel}
-          className="asst-input min-w-0 flex-1 rounded-xl border border-hairline bg-chrome/90 px-3.5 py-2 text-sm text-ink transition-colors placeholder:text-ink-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50"
+          className="asst-input min-w-0 flex-1 rounded-xl border border-ink-3/60 bg-chrome/90 px-3.5 py-2 text-sm text-ink transition-colors placeholder:text-ink-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50"
         />
         <button
           type="submit"
           disabled={!input.trim() || isLoading}
           aria-label={ui.sendLabel}
-          className="asst-send cursor-pointer rounded-xl bg-action px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-not-allowed disabled:opacity-40"
+          className="asst-send cursor-pointer rounded-xl bg-action px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-40"
         >
           {ui.send}
         </button>
@@ -258,8 +262,10 @@ function LeadForm({
 }) {
   const id = useId();
   const [state, setState] = useState<"idle" | "sending" | "error" | "invalid">("idle");
+  const [errors, setErrors] = useState<Partial<Record<LeadField, string>>>({});
   const keyRef = useRef<string | null>(null);
   const firstRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => firstRef.current?.focus(), []);
 
@@ -269,8 +275,16 @@ function LeadForm({
     const fullName = String(data.get("fullName") ?? "").trim();
     const email = String(data.get("email") ?? "").trim();
     const consent = data.get("privacy") === "on";
-    if (!fullName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !consent) {
+    const found: Partial<Record<LeadField, string>> = {};
+    if (!fullName) found.fullName = ui.errorName;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) found.email = ui.errorEmail;
+    if (!consent) found.privacy = ui.errorConsent;
+    setErrors(found);
+    const firstInvalid = LEAD_FIELDS.find((name) => found[name]);
+    if (firstInvalid) {
       setState("invalid");
+      // Focus the first invalid field; its message is linked with aria-describedby.
+      formRef.current?.querySelector<HTMLInputElement>(`[name="${firstInvalid}"]`)?.focus();
       return;
     }
     setState("sending");
@@ -297,6 +311,16 @@ function LeadForm({
     }
   };
 
+  const errorId = (name: string) => `${id}-${name}-error`;
+  const fieldError = (name: string) => {
+    const msg = errors[name as LeadField];
+    return msg ? (
+      <p id={errorId(name)} className="mt-1 text-xs font-medium text-invalid">
+        {msg}
+      </p>
+    ) : null;
+  };
+
   const field = (name: string, label: string, type: string, autoComplete: string, required = false, ref?: React.Ref<HTMLInputElement>) => (
     <div>
       <label htmlFor={`${id}-${name}`} className="mb-1 block text-xs font-semibold text-ink-2">
@@ -311,13 +335,16 @@ function LeadForm({
         autoComplete={autoComplete}
         dir={type === "email" || type === "tel" ? "ltr" : "auto"}
         maxLength={name === "phone" ? 32 : 150}
-        className="w-full rounded-lg border border-hairline bg-chrome/90 px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+        aria-invalid={errors[name as LeadField] ? true : undefined}
+        aria-describedby={errors[name as LeadField] ? errorId(name) : undefined}
+        className="w-full rounded-lg border border-ink-3/60 bg-chrome/90 px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus aria-invalid:border-invalid"
       />
+      {fieldError(name)}
     </div>
   );
 
   return (
-    <form onSubmit={submit} noValidate aria-labelledby={`${id}-title`} className="space-y-3 rounded-xl border border-hairline bg-chrome/50 p-3.5">
+    <form ref={formRef} onSubmit={submit} noValidate aria-labelledby={`${id}-title`} className="space-y-3 rounded-xl border border-hairline bg-chrome/50 p-3.5">
       <h3 id={`${id}-title`} className="text-sm font-semibold text-ink">
         {ui.title}
       </h3>
@@ -328,16 +355,27 @@ function LeadForm({
       {field("phone", ui.phone, "tel", "tel")}
       {/* Honeypot: hidden from people, filled by bots */}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
-      <label className="flex items-start gap-2 text-xs leading-relaxed text-ink-2">
-        <input type="checkbox" name="privacy" required className="mt-0.5 size-4 shrink-0 accent-[var(--color-action)]" />
-        <span>
-          {ui.consentBefore}{" "}
-          <Link href="/privacy" className="text-link underline hover:text-ink">
-            {ui.consentLink}
-          </Link>{" "}
-          {ui.consentAfter}
-        </span>
-      </label>
+      <div>
+        <label className="flex items-start gap-2 text-xs leading-relaxed text-ink-2">
+          <input
+            type="checkbox"
+            name="privacy"
+            required
+            aria-invalid={errors.privacy ? true : undefined}
+            aria-describedby={errors.privacy ? errorId("privacy") : undefined}
+            className="mt-0.5 size-4 shrink-0 accent-[var(--color-action)]"
+          />
+          <span>
+            {ui.consentBefore}{" "}
+            <Link href="/privacy" className="text-link underline hover:text-ink">
+              {ui.consentLink}
+            </Link>{" "}
+            {ui.consentAfter}
+          </span>
+        </label>
+        {fieldError("privacy")}
+      </div>
+      {/* Summary announced on submit; each invalid field also carries its own linked message. */}
       {(state === "invalid" || state === "error") && (
         <p role="alert" className="text-xs font-medium text-invalid">
           {state === "invalid" ? ui.required : ui.error}
