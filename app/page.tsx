@@ -4,6 +4,9 @@ import { openGraphFor } from "@/lib/seo";
 import { Discovery } from "@/components/contact/discovery";
 import { SkylineHero } from "@/components/home/skyline-hero";
 import "./homepage.css";
+// Below-the-hero section refinements; loaded after homepage.css so it can adjust those rules
+// without touching the hero styles.
+import "./home-sections.css";
 import { ServiceCardsGrid } from "@/components/home/ServiceCardsGrid";
 import { TrustStrip } from "@/components/home/TrustStrip";
 import { CredibilityRow } from "@/components/home/CredibilityRow";

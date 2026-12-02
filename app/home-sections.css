@@ -1,0 +1,377 @@
+/* =====================================================================================
+   Homepage sections BELOW the hero: refinement layer (2026-12-02).
+   Loaded after homepage.css by app/page.tsx and scoped to .reference-home, so it never
+   touches the hero (.skyline-hero and its children) and never other pages.
+   Goals: calmer glow and glare, consistent widths and spacing, clearer type hierarchy,
+   artwork that blends into the navy background. Theme colours are the existing ones.
+   ===================================================================================== */
+
+/* The footer sits outside .reference-home, so it gets the same custom properties. */
+.reference-home, body:has(.reference-home) .sig-footer {
+  /* One content width for every section below the hero (matches the hero copy width). */
+  --home-width: min(84.5%, 1490px);
+  --home-gap-block: clamp(3rem, 5.5vw, 5.75rem);
+  --home-line: rgb(86 170 255 / .16);
+  --home-card-border: rgb(86 170 255 / .22);
+  --home-card-bg: linear-gradient(165deg, rgb(22 52 82 / .62) 0%, rgb(7 27 48 / .78) 55%, rgb(4 20 38 / .9) 100%);
+  --home-tile-bg: linear-gradient(160deg, rgb(40 100 160 / .32), rgb(8 34 62 / .55));
+  --home-tile-border: rgb(110 190 255 / .3);
+  --home-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Shared: soft-edged artwork so photos/renders melt into the navy page instead of sitting in a box. */
+.reference-home :is(.lifecycle-art, .delivery-art) img {
+  -webkit-mask-image: radial-gradient(closest-side, #000 66%, transparent 100%);
+          mask-image: radial-gradient(closest-side, #000 66%, transparent 100%);
+  filter: brightness(.88) saturate(.84) contrast(1.04);
+}
+/* The globe scene has no controls on top, so the whole scene can blend "lighten" with the page:
+   its dark backdrop disappears into the navy instead of showing as a rectangle. (The transform on
+   .delivery-art isolates the img's own blend mode, so the blend goes on the container.) */
+.reference-home .delivery-art { mix-blend-mode: lighten; }
+
+/* Shared: icon tiles (stats, delivery points, contact list) - one quiet glass square. */
+.reference-home :is(#hero-stats li > svg, .home-delivery li > svg, .contact-icon-list li > svg) {
+  box-sizing: content-box;
+  flex-shrink: 0;
+  padding: .6rem;
+  border: 1px solid var(--home-tile-border);
+  border-radius: .85rem;
+  background: var(--home-tile-bg);
+  color: var(--color-accent-line);
+  box-shadow: inset 0 1px 0 rgb(180 225 255 / .12);
+}
+
+/* ---------- 1. HCM service cards ---------- */
+.reference-home .home-services {
+  width: var(--home-width);
+  padding-block: var(--home-gap-block) clamp(1.5rem, 2.6vw, 2.75rem);
+}
+.home-section-title {
+  margin: 0 auto clamp(1.75rem, 3vw, 2.75rem);
+  text-align: center;
+  font-size: clamp(1.65rem, 2.6vw, 2.5rem);
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -.03em;
+  color: var(--color-ink);
+  text-wrap: balance;
+}
+.home-section-title::after {
+  content: ""; display: block; width: 3rem; height: 2px; margin: .9rem auto 0; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--color-accent-line), transparent);
+}
+[dir="rtl"] .home-section-title { letter-spacing: normal; }
+
+.reference-home .home-service-grid { gap: clamp(.9rem, 1.4vw, 1.5rem); }
+.reference-home .home-service {
+  justify-content: flex-start;
+  min-height: 0;
+  padding: clamp(1.1rem, 1.5vw, 1.6rem);
+  border: 1px solid var(--home-card-border);
+  border-radius: clamp(16px, 1.3vw, 22px);
+  background: var(--home-card-bg);
+  box-shadow: 0 28px 50px -38px rgb(0 0 0 / .9);
+  /* Gentler pointer tilt than before (was 9deg / 11deg). */
+  transform: perspective(1000px) rotateX(calc(var(--ty, 0) * -4deg)) rotateY(calc(var(--tx, 0) * 5deg));
+}
+.reference-home .home-service.is-tilting {
+  transform: perspective(1000px) rotateX(calc(var(--ty, 0) * -4deg)) rotateY(calc(var(--tx, 0) * 5deg)) translateY(-4px);
+  border-color: rgb(110 195 255 / .5);
+  box-shadow: 0 30px 56px -34px rgb(0 0 0 / .95), 0 0 0 1px rgb(86 190 255 / .12);
+}
+.reference-home .home-service::before {
+  background: radial-gradient(circle at calc((var(--tx, 0) + .5) * 100%) calc((var(--ty, 0) + .5) * 100%), rgb(160 215 255 / .09), transparent 50%);
+}
+.reference-home .home-service:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+
+.service-stage {
+  position: relative; display: grid; place-items: center;
+  height: clamp(7.25rem, 9.5vw, 10rem);
+  margin-block-end: clamp(.9rem, 1.2vw, 1.25rem);
+}
+/* Soft "plinth" shadow under the render: grounds it without a hard-edged glow. */
+.service-stage::after {
+  content: ""; position: absolute; inset-inline: 14%; bottom: 2%; height: 18%; z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(46 140 230 / .22), transparent);
+  filter: blur(6px);
+}
+.reference-home .home-service .service-art {
+  position: static; inset: auto; z-index: auto;
+  width: auto; max-width: 82%; height: 100%;
+  object-fit: contain; object-position: center;
+  -webkit-mask-image: radial-gradient(closest-side, #000 58%, transparent 100%);
+          mask-image: radial-gradient(closest-side, #000 58%, transparent 100%);
+  filter: brightness(.92) saturate(.88) drop-shadow(0 14px 16px rgb(0 8 20 / .45));
+  transform: perspective(700px) rotateY(calc(var(--tx, 0) * -8deg)) rotateX(calc(var(--ty, 0) * 6deg));
+}
+.home-service:is(.is-tilting, :focus-visible) .service-art {
+  scale: 1.04;
+  filter: brightness(.98) saturate(.92) drop-shadow(0 16px 18px rgb(0 8 20 / .5));
+}
+
+.service-head {
+  display: flex; align-items: center; gap: .85rem;
+}
+.reference-home .service-symbol {
+  margin: 0; display: grid; place-items: center;
+  padding-inline-end: .85rem;
+  border-inline-end: 1px solid rgb(110 190 255 / .35);
+  color: var(--color-accent-line);
+}
+.reference-home .service-symbol svg { width: clamp(1.5rem, 1.8vw, 1.85rem); }
+.reference-home .home-service h3 {
+  margin: 0; max-width: none;
+  font-size: clamp(1.02rem, 1.22vw, 1.3rem); line-height: 1.22; letter-spacing: -.02em;
+  text-shadow: none;
+}
+[dir="rtl"] .reference-home .home-service h3 { letter-spacing: normal; }
+.reference-home .home-service p {
+  flex: 1;
+  margin-block-start: .75rem; padding-inline-end: 0;
+  font-size: clamp(.86rem, .92vw, .98rem); line-height: 1.55;
+  color: var(--color-ink-2);
+}
+.reference-home .service-arrow {
+  position: static; inset: auto;
+  align-self: flex-start;
+  margin-block-start: 1.15rem;
+  width: 2.75rem; height: 2.1rem;
+  border: 1px solid rgb(116 196 255 / .45);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-ink);
+}
+.reference-home .home-service:is(.is-tilting, :focus-visible) .service-arrow {
+  background: var(--color-action);
+  border-color: var(--color-link);
+}
+
+/* ---------- 2. Company statistics + credibility strip ---------- */
+.reference-home > section:has(#hero-stats),
+.reference-home > section:has(+ .home-journey) { width: var(--home-width); }
+.reference-home > section:has(#hero-stats) { padding-block: clamp(1rem, 1.8vw, 1.75rem) 0; }
+.reference-home #hero-stats {
+  gap: clamp(1.25rem, 2vw, 2rem);
+  padding: clamp(1.25rem, 2vw, 1.9rem) clamp(1.25rem, 2.4vw, 2.5rem);
+  border: 1px solid var(--home-card-border);
+  border-radius: clamp(16px, 1.3vw, 22px);
+  background: var(--home-card-bg);
+  box-shadow: 0 28px 50px -40px rgb(0 0 0 / .9);
+}
+.reference-home #hero-stats::after { opacity: .35; }
+.reference-home #hero-stats li { gap: 1rem; }
+.reference-home #hero-stats li > svg { width: 1.5rem; height: 1.5rem; }
+.reference-home #hero-stats h2 { color: var(--color-ink); letter-spacing: -.01em; }
+
+/* Credibility: one calm row of facts under the stats, evenly spread, thin separators. */
+.reference-home > section:has(+ .home-journey) {
+  padding-block: clamp(1.25rem, 2vw, 1.9rem) clamp(2rem, 3.4vw, 3.25rem);
+  border-bottom: 0;
+}
+.reference-home > section:has(+ .home-journey) > div {
+  column-gap: clamp(.75rem, 1.3vw, 1.5rem);
+  row-gap: .9rem;
+  font-size: .875rem;
+  color: var(--color-ink-2);
+}
+.reference-home > section:has(+ .home-journey) > div > span:first-child {
+  letter-spacing: .01em; color: var(--color-ink);
+}
+.reference-home > section:has(+ .home-journey) .inline-flex { color: var(--color-ink-2); font-weight: 500; }
+.reference-home > section:has(+ .home-journey) .inline-flex svg { color: var(--color-accent-line); }
+.reference-home > section:has(+ .home-journey) [aria-hidden="true"].sm\:inline-block { background: var(--home-line); }
+
+/* ---------- 3. Employee lifecycle ---------- */
+.reference-home .home-journey,
+.reference-home .home-delivery {
+  border-block-start: 1px solid var(--home-line);
+  background: radial-gradient(ellipse 60% 70% at 70% 50%, rgb(10 52 92 / .35), transparent 70%);
+}
+.reference-home .home-journey-layout {
+  width: var(--home-width);
+  padding-block: var(--home-gap-block);
+  gap: clamp(1.5rem, 3.5vw, 4rem);
+}
+.reference-home .home-journey .sig-glass-card {
+  border: 1px solid var(--home-card-border);
+  border-radius: clamp(16px, 1.3vw, 22px);
+  background: var(--home-card-bg);
+  box-shadow: 0 30px 60px -44px rgb(0 0 0 / .95);
+}
+.reference-home .home-journey .sig-glass-card h2 { letter-spacing: -.03em; }
+[dir="rtl"] .reference-home .home-journey .sig-glass-card h2 { letter-spacing: normal; }
+.reference-home .lifecycle-art { max-width: 700px; }
+/* Hotspot labels: quieter highlight, no neon halo. */
+.reference-home .stage-hotspot:hover,
+.reference-home .stage-hotspot:focus-visible { background: rgb(5 45 86 / .72); outline: 2px solid var(--color-focus); box-shadow: 0 0 18px -6px rgb(56 168 255 / .6); }
+.reference-home .stage-hotspot[aria-pressed="true"] { background: rgb(5 45 86 / .5); box-shadow: 0 0 0 1px rgb(102 200 255 / .45); }
+.reference-home .stage-hotspot::before { box-shadow: 0 0 0 1px rgb(102 200 255 / .6), 0 0 22px -6px rgb(56 168 255 / .6); }
+
+/* ---------- 4. Global workforce / delivery presence ---------- */
+.reference-home .home-delivery { border-bottom: 0; background: radial-gradient(ellipse 55% 75% at 28% 50%, rgb(10 52 92 / .38), transparent 70%); }
+.reference-home .home-delivery-layout {
+  width: var(--home-width);
+  padding: var(--home-gap-block) 0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: clamp(1.5rem, 4vw, 5rem);
+}
+.reference-home .delivery-art { max-width: 600px; }
+.reference-home .home-delivery h2 { letter-spacing: -.035em; }
+[dir="rtl"] .reference-home .home-delivery h2 { letter-spacing: normal; }
+.reference-home .home-delivery ul { margin-block-start: clamp(1.75rem, 2.6vw, 2.5rem); }
+.reference-home .home-delivery li > svg { width: 1.6rem; height: 1.6rem; }
+.reference-home .home-delivery li h3 { margin-block-start: 1rem; font-size: clamp(1rem, 1.15vw, 1.15rem); letter-spacing: -.01em; }
+.reference-home .home-delivery li p { margin-block-start: .4rem; font-size: .92rem; line-height: 1.55; color: var(--color-ink-2); }
+.reference-home .home-delivery li[class*="border-s"] { border-color: var(--home-line); }
+@media (prefers-reduced-motion: no-preference) {
+  /* Slower, smaller sway than before (was +/-12deg): the globe drifts instead of swinging. */
+  .reference-home .delivery-art img { animation: home-globe-drift 18s ease-in-out infinite alternate; }
+}
+@keyframes home-globe-drift {
+  0% { transform: perspective(900px) rotateY(-5deg) translateY(0); }
+  50% { transform: perspective(900px) rotateY(0deg) translateY(-6px); }
+  100% { transform: perspective(900px) rotateY(5deg) translateY(0); }
+}
+
+/* ---------- 5. Project discovery + contact form ---------- */
+.reference-home .discovery-band {
+  width: var(--home-width);
+  overflow: visible;              /* was hidden: it clipped the floated submit button */
+  align-items: center;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: clamp(1.75rem, 4.5vw, 5rem);
+  align-items: start;
+  margin-block: 0;
+  padding-block: var(--home-gap-block);
+  border: 0;
+  border-block-start: 1px solid var(--home-line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.reference-home .discovery-intro { padding-block-start: clamp(.5rem, 2vw, 2rem); }
+.reference-home .discovery-intro { padding: 0; }
+.reference-home .discovery-band .practice-heading { margin-block-end: 0; }
+.reference-home .discovery-band .practice-heading > h2 {
+  font-size: clamp(2.1rem, 3.6vw, 3.5rem); line-height: 1.06; max-width: 16ch;
+}
+.reference-home .discovery-band .practice-lead { font-size: clamp(.98rem, 1.15vw, 1.1rem); max-width: 48ch; }
+.reference-home .contact-icon-list { gap: 1.1rem; margin-block-start: clamp(1.5rem, 2.6vw, 2.25rem); }
+.reference-home .contact-icon-list li { align-items: center; gap: 1rem; line-height: 1.45; }
+.reference-home .contact-icon-list li > svg { width: 1.3rem; height: 1.3rem; margin: 0; }
+
+.reference-home .discovery-form {
+  display: flow-root;             /* contains the submit button */
+  padding: clamp(1.4rem, 2.6vw, 2.75rem);
+  border: 1px solid var(--home-card-border);
+  border-radius: clamp(18px, 1.6vw, 26px);
+  background: var(--home-card-bg);
+  box-shadow: 0 40px 80px -56px rgb(0 0 0 / .95), inset 0 1px 0 rgb(180 225 255 / .06);
+}
+/* Form heading with a decorative document tile (CSS only; the shared form component is untouched). */
+.reference-home .discovery-form fieldset > div:first-child {
+  display: grid; grid-template-columns: auto 1fr; column-gap: 1rem; align-items: center;
+}
+.reference-home .discovery-form fieldset > div:first-child::before {
+  content: ""; grid-row: span 2; width: 3rem; height: 3rem;
+  border: 1px solid var(--home-tile-border); border-radius: .85rem;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2338A8FF' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z'/%3E%3Cpath d='M14 3v5h5M9 13h6M9 17h4'/%3E%3C/svg%3E") center / 1.45rem no-repeat,
+    var(--home-tile-bg);
+}
+.reference-home .discovery-form fieldset > div:first-child h2 { font-size: clamp(1.4rem, 1.8vw, 1.75rem); letter-spacing: -.02em; }
+[dir="rtl"] .reference-home .discovery-form fieldset > div:first-child h2 { letter-spacing: normal; }
+.reference-home .discovery-form fieldset > div:first-child p { margin-block-start: .15rem; }
+.reference-home .discovery-form fieldset > * { margin-block-end: 1.15rem; }
+.reference-home .discovery-form fieldset > :last-child { margin-block-end: 0; }
+.reference-home .discovery-form fieldset > div:first-child { margin-block-end: 1.5rem; }
+.reference-home .discovery-form .grid { gap: 1rem 1.1rem; }
+.reference-home .discovery-form :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  min-height: 3rem;
+  border-color: rgb(118 175 235 / .38);
+  border-radius: .7rem;
+  background: rgb(14 40 66 / .72);
+}
+.reference-home .discovery-form :is(input:not([type="checkbox"], [type="radio"]), select, textarea):hover { border-color: rgb(118 175 235 / .6); }
+.reference-home .discovery-form textarea { min-height: 7rem; }
+.reference-home .discovery-form fieldset > div:last-child { display: flex; justify-content: flex-end; padding-block-start: .25rem; }
+.reference-home .discovery-form button[type="submit"] { float: none; min-width: 11rem; }
+
+/* ---------- 6. Footer (home page only, like the existing homepage footer rules) ---------- */
+body:has(.reference-home) .sig-footer {
+  border-block-start: 1px solid var(--home-line);
+  background: linear-gradient(180deg, rgb(3 22 41) 0%, rgb(1 14 28) 100%);
+}
+body:has(.reference-home) .sig-footer > div:first-child {
+  max-width: none; width: min(84.5%, 1490px); padding-inline: 0;
+  padding-block: clamp(2.75rem, 4.5vw, 4.25rem);
+  column-gap: clamp(1.5rem, 3vw, 3.5rem);
+}
+body:has(.reference-home) .sig-footer > div:first-child h2 {
+  font-size: .78rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--color-ink-3);
+}
+[dir="rtl"] body:has(.reference-home) .sig-footer > div:first-child h2,
+body:has(.reference-home)[dir="rtl"] .sig-footer > div:first-child h2 { letter-spacing: normal; }
+body:has(.reference-home) .sig-footer > div:first-child > div:first-child { border-color: var(--home-line); }
+body:has(.reference-home) .sig-footer a { transition: color .2s; }
+body:has(.reference-home) .sig-footer .sig-social {
+  border-color: rgb(110 190 255 / .28);
+  background: rgb(14 40 66 / .45);
+}
+body:has(.reference-home) .sig-footer .sig-social:is(:hover, :focus-visible) {
+  border-color: var(--color-link); background: rgb(0 102 204 / .35);
+}
+body:has(.reference-home) .sig-footer > div:last-child { border-color: var(--home-line); }
+body:has(.reference-home) .sig-footer > div:last-child > div {
+  max-width: none; width: min(84.5%, 1490px); padding-inline: 0; font-size: .85rem;
+}
+
+/* ---------- Responsive ---------- */
+@media (min-width: 901px) {
+  /* A wider text card so "Employee Lifecycle" stays on one line; the scene keeps most of the row. */
+  .reference-home .home-journey-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
+}
+@media (min-width: 1280px) {
+  /* Wide screens: the facts strip spreads edge to edge on one line, as before. */
+  .reference-home > section:has(+ .home-journey) > div { flex-wrap: nowrap; justify-content: space-between; }
+}
+@media (max-width: 1050px) {
+  .reference-home { --home-width: 92%; }
+  body:has(.reference-home) .sig-footer > :is(div:first-child, div:last-child > div) { width: 92%; }
+  .reference-home .home-delivery-layout { grid-template-columns: 1fr; }
+  .reference-home .delivery-art { max-width: 520px; }
+  .reference-home .discovery-band { grid-template-columns: 1fr; align-items: start; }
+}
+@media (max-width: 760px) {
+  .reference-home .home-journey-layout,
+  .reference-home .home-delivery-layout { width: var(--home-width); padding-block: clamp(2.5rem, 9vw, 3.25rem); }
+  .reference-home .home-delivery ul { gap: 1.5rem; }
+  .reference-home .discovery-form fieldset > div:last-child { justify-content: stretch; }
+  .reference-home .discovery-form button[type="submit"] { width: 100%; }
+}
+/* Phones: one card per row, artwork beside the text so the section stays compact. */
+@media (max-width: 560px) {
+  /* Two stats per row on phones: drop the icon tile frame so long labels ("Implementations") fit. */
+  .reference-home #hero-stats { padding-inline: 1rem; }
+  .reference-home #hero-stats li { gap: .6rem; }
+  .reference-home #hero-stats li > svg { padding: 0; border: 0; background: none; }
+  .reference-home .home-service-grid { grid-template-columns: 1fr; }
+  .reference-home .home-service {
+    display: grid; grid-template-columns: 5.75rem minmax(0, 1fr); column-gap: 1rem;
+    grid-template-areas: "stage head" "stage text" "stage arrow";
+    align-items: start;
+  }
+  .reference-home .service-stage { grid-area: stage; height: 5.75rem; margin: 0; align-self: center; }
+  .reference-home .home-service .service-art { max-width: 100%; }
+  .reference-home .service-head { grid-area: head; }
+  .reference-home .home-service p { grid-area: text; margin-block: .5rem 0; }
+  .reference-home .service-arrow { grid-area: arrow; margin-block-start: .75rem; width: 2.5rem; height: 1.9rem; }
+  .reference-home .service-symbol { padding-inline-end: .7rem; }
+  .reference-home .service-symbol svg { width: 1.35rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reference-home .home-service, .reference-home .home-service .service-art { transform: none !important; transition: none !important; }
+}

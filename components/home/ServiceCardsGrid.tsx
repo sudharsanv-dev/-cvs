@@ -53,13 +53,18 @@ const artwork: Record<string, string> = {
 export function ServiceCardsGrid({ data }: { data: CardsData }) {
   return (
     <section id="service-cards" aria-labelledby="service-cards-heading" className="home-services">
-      <h2 id="service-cards-heading" className="sr-only">{data.sectionTitle}</h2>
+      {/* The existing section title, now shown (it was screen-reader only). No new copy. */}
+      <h2 id="service-cards-heading" className="home-section-title">{data.sectionTitle}</h2>
       <div className="home-service-grid">
         {data.cards.map(card => (
           <Link key={card.slug} href={`/services/${card.slug}`} className="home-service sig-glass-card" data-tilt="card">
-            <img className="service-art" src={`/images/homepage/${artwork[card.miniature]}.webp`} alt="" />
-            <span className="service-symbol"><CardIcon name={card.icon} /></span>
-            <h3>{card.title}</h3>
+            <div className="service-stage" aria-hidden="true">
+              <img className="service-art" src={`/images/homepage/${artwork[card.miniature]}.webp`} alt="" loading="lazy" decoding="async" />
+            </div>
+            <div className="service-head">
+              <span className="service-symbol"><CardIcon name={card.icon} /></span>
+              <h3>{card.title}</h3>
+            </div>
             <p>{card.summary}</p>
             <span className="service-arrow" aria-hidden="true">→</span>
           </Link>
