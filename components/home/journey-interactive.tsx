@@ -8,6 +8,8 @@ export interface JourneyStageItem {
   step: string;
   service: string;
   serviceShortTitle: string;
+  /** false: no button (the destination page has nothing on this stage yet). */
+  link: boolean;
   record: string;
   highlights: readonly string[];
 }
@@ -70,10 +72,14 @@ export function JourneyInteractive({ eyebrow, title, intro, recordLabel, prevLab
                 </li>
               ))}
             </ul>
-            <Link href={`/services/${current.service}`} className="sig-cta-pill mt-6 inline-flex min-h-11 items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold">
-              <span>{cta} · {current.step}</span>
-              <span aria-hidden="true" className="inline-block rtl:-scale-x-100">↗</span>
-            </Link>
+            {/* The label names the destination page, so stages that share a service say so
+                ("See Talent & Recruiting (ORC)" for Hire and Talent Growth). */}
+            {current.link && (
+              <Link href={`/services/${current.service}`} className="sig-cta-pill mt-6 inline-flex min-h-11 items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold">
+                <span>{cta} {current.serviceShortTitle}</span>
+                <span aria-hidden="true" className="inline-block rtl:-scale-x-100">↗</span>
+              </Link>
+            )}
           </div>
         </div>
 

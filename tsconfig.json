@@ -37,10 +37,13 @@
     ".next-qa/types/**/*.ts",
     ".next-qa/dev/types/**/*.ts",
     ".next-ar/types/**/*.ts",
-    ".next-ar/dev/types/**/*.ts"
+    ".next-ar/dev/types/**/*.ts",
+    ".next-hero/types/**/*.ts",
+    ".next-hero/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",
-    ".next-qa"
+    ".next-qa",
+    "experiments"
   ]
 }

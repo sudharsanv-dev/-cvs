@@ -2,23 +2,40 @@ import type { Locale } from "@/lib/i18n";
 
 export type Opening = { slug: string; title: string; location: string; type: string; category: string };
 
+/**
+ * What the careers page may show, decided by the openings API (never by content/site.ts):
+ * - "live": the API answered with at least one active opening; these accept online applications.
+ * - "empty": the API answered with an empty list; there are no open roles right now.
+ * - "unavailable": the API could not be reached, answered with an error, or sent something that is
+ *   not a list of openings. Nothing can be verified as open, so no role is offered for online
+ *   application (applying to a stale role would only fail with "Unknown position").
+ */
+export type OpeningsState =
+  | { status: "live"; openings: Opening[] }
+  | { status: "empty" }
+  | { status: "unavailable" };
+
 const API = (process.env.INQUIRY_API_URL || "http://localhost:8080").replace(/\/api\/v1\/?$/, "").replace(/\/$/, "");
 
 const isOpening = (o: unknown): o is Opening =>
   !!o && typeof o === "object" && ["slug", "title", "location", "type", "category"].every((k) => typeof (o as Record<string, unknown>)[k] === "string");
 
+/** Classifies a response body from GET /api/v1/careers/openings (exported for tests). */
+export function classifyOpenings(data: unknown): OpeningsState {
+  if (!Array.isArray(data) || !data.every(isOpening)) return { status: "unavailable" };
+  return data.length ? { status: "live", openings: data } : { status: "empty" };
+}
+
 /**
  * Openings managed in the admin panel (public GET /api/v1/careers/openings), read per request so an
- * edit shows on the careers page right away. If the API is unreachable or answers badly, the
- * openings published in content/site.ts are used, so the page never breaks.
+ * edit shows on the careers page right away.
  */
-export async function liveOpenings(locale: Locale, fallback: readonly Opening[]): Promise<Opening[]> {
+export async function loadOpenings(locale: Locale): Promise<OpeningsState> {
   try {
     const res = await fetch(`${API}/api/v1/careers/openings?locale=${locale}`, { cache: "no-store", signal: AbortSignal.timeout(2500) });
-    if (!res.ok) return [...fallback];
-    const data: unknown = await res.json();
-    return Array.isArray(data) && data.every(isOpening) ? data : [...fallback];
+    if (!res.ok) return { status: "unavailable" };
+    return classifyOpenings(await res.json());
   } catch {
-    return [...fallback];
+    return { status: "unavailable" };
   }
 }

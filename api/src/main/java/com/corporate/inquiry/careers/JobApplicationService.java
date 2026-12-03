@@ -2,26 +2,36 @@ package com.corporate.inquiry.careers;
 
 import com.corporate.inquiry.careers.CareersController.ApplicationForm;
 import com.corporate.inquiry.common.ApiFailure;
-import com.corporate.inquiry.outbox.OutboxRepository;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.text.Normalizer;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.dao.TransientDataAccessException;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
  * Stores a job application and its CV, and queues the recruiting email (outbox) in the same
- * transaction. Only openings that are active in the admin panel (job_opening) accept applications.
+ * transaction. Only openings that are active in the admin panel (job_opening) accept NEW
+ * applications.
+ *
+ * <p>Idempotency mirrors the inquiry flow (InquiryFacade/InquiryService): a retry with the same
+ * Idempotency-Key and the same form + CV returns the original receipt (201, same reference), even
+ * if the opening was closed in the meantime, because the key is looked up BEFORE the opening is
+ * checked. The same key with a changed form is rejected with 422 ("Idempotency key belongs to a
+ * different application."). Two concurrent attempts with one key race on the unique key
+ * uq_job_app_idempotency_key: exactly one row and one outbox event are committed, and the loser's
+ * transaction (including its CV bytes, which live in the same row) is rolled back before it
+ * returns the winner's receipt.
  */
 @Service
 public class JobApplicationService {
@@ -29,17 +39,20 @@ public class JobApplicationService {
     static final int MAX_RESUME_BYTES = 5 * 1024 * 1024;
     static final String PDF = "application/pdf";
     static final String DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+    static final String UNKNOWN_POSITION = "Unknown position.";
+    static final String KEY_CONFLICT = "Idempotency key belongs to a different application.";
+    private static final int MAX_ATTEMPTS = 3;
 
-    private final JdbcTemplate jdbc;
+    private final JobApplications applications;
     private final TransactionTemplate tx;
     private final JobOpenings openings;
     private final CvScanner scanner;
 
-    public JobApplicationService(JdbcTemplate jdbc, TransactionTemplate tx, JobOpenings openings, CvScanner scanner) {
-        this.scanner = scanner;
-        this.jdbc = jdbc;
+    public JobApplicationService(JobApplications applications, TransactionTemplate tx, JobOpenings openings, CvScanner scanner) {
+        this.applications = applications;
         this.tx = tx;
         this.openings = openings;
+        this.scanner = scanner;
     }
 
     public UUID submit(UUID key, ApplicationForm form, MultipartFile resume) {
@@ -48,52 +61,52 @@ public class JobApplicationService {
             log.info("Careers honeypot triggered; absorbed without persisting.");
             return UUID.randomUUID();
         }
-        // Only active openings (admin panel, job_opening) accept applications; a closed or unknown slug is rejected (audit R-06).
-        String jobTitle = openings.activeTitle(form.jobSlug()).orElse(null);
-        if (jobTitle == null || jobTitle.isBlank()) throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, "Unknown position.");
-
         Resume cv = Resume.of(resume);
         byte[] hash = hash(form, cv);
 
+        // 1. Replay first: an application already accepted under this key keeps its receipt even if
+        //    the opening has been closed since (a client retry after a lost response must not fail).
         var existing = replay(key, hash);
-        if (existing != null) return existing;
+        if (existing.isPresent()) {
+            log.info("Idempotent job application replay returned for key={}", key);
+            return existing.get();
+        }
+
+        // 2. Only active openings (admin panel, job_opening) accept new applications; a closed or unknown slug is rejected (audit R-06).
+        String jobTitle = openings.activeTitle(form.jobSlug()).orElse(null);
+        if (jobTitle == null || jobTitle.isBlank()) throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, UNKNOWN_POSITION);
+
         scanner.check(cv.bytes()); // optional ClamAV scan before anything is stored or emailed (audit R-20)
 
-        UUID reference = UUID.randomUUID();
-        try {
-            tx.executeWithoutResult(status -> {
-                jdbc.update("""
-                    INSERT INTO job_application (public_id, idempotency_key, request_hash, job_slug, job_title, candidate_name, email,
-                      phone, linkedin_url, cover_notes, privacy_notice_version, resume_filename, resume_content_type, resume_size,
-                      resume_data, source_path)
-                    VALUES (UUID_TO_BIN(?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    reference.toString(), key.toString(), hash, form.jobSlug(), jobTitle, clean(form.candidateName()),
-                    clean(form.email()).toLowerCase(Locale.ROOT), clean(form.phone()), clean(form.linkedinUrl()), clean(form.coverNotes()),
-                    clean(form.privacyNoticeVersion()), cv.filename(), cv.contentType(), cv.bytes().length, cv.bytes(), clean(form.sourcePath()));
-                jdbc.update("""
-                    INSERT INTO outbox_event (aggregate_type, aggregate_id, event_type, payload)
-                    VALUES ('JobApplication', LAST_INSERT_ID(), ?, JSON_OBJECT('reference', ?))
-                    """, OutboxRepository.JOB_APPLICATION_EMAIL, reference.toString());
-            });
-        } catch (DuplicateKeyException race) {
-            var winner = replay(key, hash);
-            if (winner != null) return winner;
-            throw race;
+        // 3. Durable first: application (with the CV bytes) and outbox event in one transaction.
+        for (int attempt = 1; ; attempt++) {
+            UUID reference = UUID.randomUUID();
+            var row = new JobApplications.NewApplication(reference, key, hash, form.jobSlug(), jobTitle, clean(form.candidateName()),
+                clean(form.email()).toLowerCase(Locale.ROOT), clean(form.phone()), clean(form.linkedinUrl()), clean(form.coverNotes()),
+                clean(form.privacyNoticeVersion()), cv.filename(), cv.contentType(), cv.bytes(), clean(form.sourcePath()));
+            try {
+                tx.executeWithoutResult(status -> applications.insertWithOutbox(row));
+                // No PII in logs.
+                log.info("Job application stored with reference={}, position={}", reference, form.jobSlug());
+                return reference;
+            } catch (DuplicateKeyException race) {
+                // A concurrent attempt with the same key committed first: answer with its receipt
+                // (or 422 if that attempt carried a different form). This attempt was rolled back.
+                var winner = replay(key, hash);
+                if (winner.isPresent()) return winner.get();
+                if (attempt >= MAX_ATTEMPTS) throw race;
+            } catch (TransientDataAccessException contention) {
+                if (attempt >= MAX_ATTEMPTS) throw contention;
+            }
         }
-        // No PII in logs.
-        log.info("Job application stored with reference={}, position={}", reference, form.jobSlug());
-        return reference;
     }
 
-    private UUID replay(UUID key, byte[] hash) {
-        return jdbc.query("SELECT BIN_TO_UUID(public_id), request_hash FROM job_application WHERE idempotency_key = ?", rs -> {
-            if (!rs.next()) return null;
-            if (!MessageDigest.isEqual(hash, rs.getBytes(2))) {
-                throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, "Idempotency key belongs to a different application.");
-            }
-            return UUID.fromString(rs.getString(1));
-        }, key.toString());
+    /** The original reference for this key, or 422 when the key was used for a different application. */
+    private Optional<UUID> replay(UUID key, byte[] hash) {
+        return applications.byIdempotencyKey(key).map(stored -> {
+            if (!MessageDigest.isEqual(hash, stored.requestHash())) throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, KEY_CONFLICT);
+            return stored.reference();
+        });
     }
 
     private static byte[] hash(ApplicationForm f, Resume cv) {

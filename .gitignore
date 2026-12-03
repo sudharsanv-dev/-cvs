@@ -16,6 +16,7 @@ playwright-report/
 *.log
 *.tar.gz
 .next-ui-qa/
+.next-hero/
 .qa-evidence/
 .claude/settings.local.json
 .claude/worktrees/

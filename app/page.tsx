@@ -9,10 +9,10 @@ import "./homepage.css";
 import "./home-sections.css";
 import { ServiceCardsGrid } from "@/components/home/ServiceCardsGrid";
 import { TrustStrip } from "@/components/home/TrustStrip";
-import { CredibilityRow } from "@/components/home/CredibilityRow";
 import { RecordJourney } from "@/components/home/record-journey";
 import { GlobalDelivery } from "@/components/home/global-delivery";
 import { TiltScope } from "@/components/home/tilt-scope";
+import { HomeReveal } from "@/components/home/home-reveal";
 
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getSite();
@@ -33,10 +33,11 @@ export default async function HomePage() {
       <SkylineHero hero={home.hero} />
       <ServiceCardsGrid data={home.serviceCards} />
       <TrustStrip data={home.trustStrip} />
-      <CredibilityRow data={home.credibility} />
       <RecordJourney />
       <GlobalDelivery data={home.globalDelivery} />
       <Discovery home from="/" />
+      {/* Below-the-hero scroll reveal (renders nothing; the hero is excluded). */}
+      <HomeReveal />
     </TiltScope>
   );
 }

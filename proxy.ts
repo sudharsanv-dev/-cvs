@@ -6,6 +6,24 @@ const COLLECTION_SLUG = /^\/(services|industries|case-studies|insights)\/[^/]+$/
 const KNOWN_PATHS = new Set(publicPaths());
 
 /**
+ * Loopback binds (`next dev -H 127.0.0.1`, `next start -H 127.0.0.1`, standalone
+ * HOSTNAME=127.0.0.1) turn every rewrite below into an EXTERNAL rewrite in Next 16: NextURL
+ * normalises 127.x / [::1] to "localhost" (so request.url, request.nextUrl and the rewrite target
+ * all say http://localhost:<port>), while the router compares the target with an origin built from
+ * the bind address (http://127.0.0.1:<port>). The origins differ, so Next proxies the rewrite with a
+ * fetch to http://localhost:<port>/<shared path>, and that fetch runs this proxy a second time on an
+ * unprefixed path: it rendered English, and "/" + Arabic cookie redirected /ar to itself.
+ * The first pass therefore marks its rewritten request with a per-process secret; a request carrying
+ * it is that internal second pass and keeps the locale, nonce and CSP chosen by the first pass.
+ * Visitors cannot forge it (random per server process, never sent to the browser).
+ */
+const SELF_REWRITE_HEADER = "x-cvs-locale-rewrite";
+const SELF_REWRITE_KEY = Symbol.for("cvs.localeRewriteToken");
+const selfRewriteStore = globalThis as unknown as Record<symbol, string | undefined>;
+// Created lazily on the first request: Cloudflare Workers (OpenNext) forbid random values at global scope.
+const selfRewriteToken = (): string => (selfRewriteStore[SELF_REWRITE_KEY] ??= crypto.randomUUID());
+
+/**
  * Nonce-based Content-Security-Policy (Build Plan §4.4.3, decision D5 — the alternative to
  * 'unsafe-inline'). A fresh random nonce is created for EVERY page request; Next.js reads it
  * from the request's CSP header and stamps it on its own scripts. This requires pages to be
@@ -15,6 +33,16 @@ const KNOWN_PATHS = new Set(publicPaths());
  * the matcher below excludes /api.
  */
 export function proxy(request: NextRequest) {
+  if (request.headers.get(SELF_REWRITE_HEADER) === selfRewriteToken()) {
+    // Second pass of a rewrite that Next proxied to this same server (see SELF_REWRITE_HEADER):
+    // locale (x-locale), nonce and CSP were already set by the first pass. No redirect, no rewrite.
+    const h = new Headers(request.headers);
+    h.delete(SELF_REWRITE_HEADER);
+    const passThrough = NextResponse.next({ request: { headers: h } });
+    const firstPassCsp = request.headers.get("Content-Security-Policy");
+    if (firstPassCsp) passThrough.headers.set("Content-Security-Policy", firstPassCsp);
+    return passThrough;
+  }
   // Language routing: /ar/... is Arabic (rewritten onto the shared routes), unprefixed is English.
   const { pathname } = request.nextUrl;
   // Metadata files have no Arabic copy: /ar/robots.txt, /ar/sitemap.xml and /ar/llms.txt are not
@@ -44,6 +72,8 @@ export function proxy(request: NextRequest) {
     // Prefetches only need the language rewrite (no CSP nonce).
     const h = new Headers(request.headers);
     h.set(LOCALE_HEADER, isArabicUrl ? "ar" : "en");
+    if (rewriteTo) h.set(SELF_REWRITE_HEADER, selfRewriteToken());
+    else h.delete(SELF_REWRITE_HEADER);
     return rewriteTo ? NextResponse.rewrite(rewriteTo, { request: { headers: h } }) : NextResponse.next({ request: { headers: h } });
   }
 
@@ -56,7 +86,9 @@ export function proxy(request: NextRequest) {
     "default-src 'self'",
     // 'strict-dynamic': scripts loaded by a nonce'd script are trusted; host lists are ignored by modern browsers.
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
-    `style-src 'self' 'nonce-${nonce}'${isDev ? " 'unsafe-inline'" : ""}`,
+    // Dev tools inject styles without a nonce. Browsers ignore unsafe-inline beside a nonce,
+    // so use it only for development styles and require a nonce in the production policy.
+    isDev ? "style-src 'self' 'unsafe-inline'" : `style-src 'self' 'nonce-${nonce}'`,
     // Inline style ATTRIBUTES only (next/image sets style="color:transparent"); nonces cannot cover attributes.
     "style-src-attr 'unsafe-inline'",
     "img-src 'self' data: blob:",
@@ -74,6 +106,8 @@ export function proxy(request: NextRequest) {
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
   requestHeaders.set(LOCALE_HEADER, isArabicUrl ? "ar" : "en");
+  if (rewriteTo) requestHeaders.set(SELF_REWRITE_HEADER, selfRewriteToken());
+  else requestHeaders.delete(SELF_REWRITE_HEADER);
 
   const response = rewriteTo
     ? NextResponse.rewrite(rewriteTo, { request: { headers: requestHeaders } })
@@ -85,9 +119,9 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     {
-      // Pages only: skip the API proxy, build assets, optimized images, public images and metadata files.
+      // Pages only: skip the API proxy, build assets, optimized images, public images/videos and metadata files.
       // Uses directory boundaries (?:/|$) so paths like /apis are not accidentally excluded from CSP.
-      source: "/((?!(?:api|images)(?:/|$)|_next/static|_next/image|favicon\\.ico|robots\\.txt|sitemap\\.xml).*)",
+      source: "/((?!(?:api|images|videos)(?:/|$)|_next/static|_next/image|favicon\\.ico|robots\\.txt|sitemap\\.xml).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },

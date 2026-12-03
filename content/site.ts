@@ -129,7 +129,8 @@ export const home = {
     titleAccent: "Oracle Fusion HCM Cloud",
     lead: "Strategy, implementation and managed services to modernize your workforce, enhance employee experience and drive measurable business value.",
     primaryCta: { label: "Explore Our Expertise", href: "/services" },
-    secondaryCta: { label: "Talk to an Expert", href: "/contact" },
+    // Jumps to the Project Discovery form further down the homepage (navigation audit, fix B).
+    secondaryCta: { label: "Talk to an Expert", href: "#contact" },
   },
   serviceCards: {
     sectionTitle: "Oracle Fusion HCM Solutions",
@@ -174,17 +175,6 @@ export const home = {
       { icon: "layers", value: "5+", label: "Cloud Offerings" },
     ],
   },
-  /* [CONTENT_PENDING: owner to confirm wording] */
-  credibility: {
-    sectionLabel: "Partnership & credentials",
-    partner: "Oracle Partner",
-    items: [
-      { icon: "wreath", label: "Certified HCM Consultants" },
-      { icon: "layers", label: "End-to-End HCM Services" },
-      { icon: "pin", label: "Delivery Centres in Chennai & Madurai" },
-      { icon: "globe", label: "Clients across the Middle East & USA" },
-    ],
-  },
   /** Global delivery band. Points reuse the about copy (Chennai & Madurai centres, Middle East & USA clients). */
   globalDelivery: {
     eyebrow: "Global delivery, local impact",
@@ -224,7 +214,8 @@ export const home = {
     title: "Employee Lifecycle",
     intro: "A connected, modern employee journey on Oracle Fusion HCM — from hire to retirement, in one unified record.",
     recordLabel: "Employee record",
-    cta: "Explore",
+    /** Button prefix; the destination service name follows ("See Talent & Recruiting (ORC)"). */
+    cta: "See",
     prevLabel: "Previous lifecycle stage",
     nextLabel: "Next lifecycle stage",
     stages: [
@@ -233,7 +224,8 @@ export const home = {
       { id: "time", step: "Time & Absence", service: "time-and-absence", record: "Schedule", highlights: ["Custom Time Card Layouts", "Accrual & Compensatory Plans"] },
       { id: "payroll", step: "Payroll", service: "payroll", record: "Pay", highlights: ["Global Payroll Processing", "Retroactive Pay Processing"] },
       { id: "growth", step: "Talent Growth", service: "talent", record: "Goals", highlights: ["Continuous Goal Management", "Succession & Learning Paths"] },
-      { id: "retirement", step: "Retirement", service: "core-hr", record: "Leaver", highlights: ["Offboarding journeys", "Final pay and records"] },
+      // No button: the Core HR page has no retirement or offboarding content yet (navigation audit, fix C).
+      { id: "retirement", step: "Retirement", service: "core-hr", record: "Leaver", highlights: ["Offboarding journeys", "Final pay and records"], link: false },
     ],
     /**
      * Layers around the record (redesign Phase 4). Highlights reuse service capabilities verbatim.
@@ -261,7 +253,7 @@ export const home = {
   },
   contact: {
     text: "Tell us about the system you’re working on and the change you have in mind.",
-    cta: "Discuss your HCM project",
+    cta: "Talk to an Expert",
   },
 } as const;
 
@@ -377,6 +369,9 @@ export const careers = {
       linkedin: "Enter a LinkedIn profile address starting with https://, or leave it empty.",
       rateLimited: "Too many attempts. Please wait a few minutes and try again.",
       positionClosed: "This position is no longer open. Please refresh the page to see current openings, or email us your CV.",
+      // The same submission was retried with changed details (API 422, idempotency key conflict).
+      keyConflict: "Your details changed after your first attempt, so nothing was sent. Please check the form and send your application again.",
+      network: "We couldn’t reach our application service. Your details are kept — please try again in a moment, or email us your CV.",
       server: "We couldn’t send your application. Please try again, or email us your CV.",
     },
   },
@@ -768,7 +763,8 @@ export const collectionLabels = {
   otherInsightsTitle: "Other insights",
   /** Services detail pages (wording from the onrender services page). */
   capabilitiesTitle: "Key capabilities",
-  consultCta: "Consult with our experts",
+  /** Project-enquiry label used site-wide (Expertise and Industries panels keep their contact parameters). */
+  consultCta: "Talk to an Expert",
   /** Badge shown on every case study (plan §8.1: keep the illustrative label visible). */
   illustrativeBadge: "Illustrative",
   /** From the existing staging site's Terms page ("Illustrative material"). */
@@ -915,7 +911,7 @@ export const insightsPage = {
     title: "Stay Ahead with Fusion HCM Insights",
     text: "Have a question about one of these topics? Talk to our Fusion HCM team about your roadmap.",
     explore: "Explore case studies",
-    cta: "Contact our team",
+    cta: "Talk to an Expert",
   },
 };
 
@@ -929,7 +925,8 @@ export const careersPage = {
   titleAccent: "Oracle Fusion HCM.",
   lead: "Innovate, grow, and make an impact with a global team of Oracle Fusion HCM experts, Redwood UI specialists, and cloud talent.",
   exploreCta: "Explore open positions",
-  lifeCta: "Life at Cloud Vantage",
+  // Jumps to "Why join us" on this page (arrow-down icon, focus moves to that section).
+  lifeCta: "Explore life at Cloud Vantage",
   hubsTitle: "Our Delivery Hubs",
   /** Hub buttons filter the open positions to that city; "{city}" is replaced. */
   hubAction: "Show open positions in {city}",
@@ -958,6 +955,17 @@ export const careersPage = {
   removeFilter: "Remove filter",
   clearFilters: "Clear filters",
   empty: "No matching roles. Try another city or role.",
+  /**
+   * Shown instead of the role list when the openings API answers with no roles ("empty") or cannot be
+   * reached ("unavailable"); unverified roles are never offered for online application.
+   */
+  availability: {
+    empty: { title: "No open roles right now", text: "We don’t have any open positions at the moment. New roles are published here first, so please check back soon." },
+    unavailable: { title: "Open roles can’t be shown right now", text: "We couldn’t load our current openings, so online applications are paused for the moment. You can still email your CV to our recruitment team, mentioning the role you’re interested in." },
+    cta: "Email your CV",
+    /** Hub button screen-reader action while no live openings can be listed ("{city}" = hub city). */
+    hubAction: "See how to apply from {city}",
+  },
   /** Screen-reader announcement after a search/filter change; "{n}" = number shown. */
   results: "Roles shown: {n}",
   resultsFor: "Roles shown for {q}: {n}",
@@ -980,7 +988,7 @@ export const careersPage = {
     hoursLabel: "Hours",
     // [CONTENT_PENDING: owner to confirm the recruitment team's hours before launch.]
     hours: "Mon – Fri, 9:00 AM – 6:00 PM IST",
-    cta: "Contact Recruitment Team",
+    cta: "Email the Recruitment Team",
   },
 };
 
@@ -1034,7 +1042,7 @@ export const aboutPage = {
   leadLead: "Experienced leaders driving our vision, strategy and delivery excellence.",
   statsLabel: "Cloud Vantage in numbers",
   ctaTitle: "Let’s Build the Next Chapter Together",
-  ctaButton: "Contact Us",
+  ctaButton: "Talk to an Expert",
 };
 
 export const contactPage = {
@@ -1188,7 +1196,7 @@ export const legalPages = {
         ],
       },
     ],
-    cta: { label: `Contact ${brand.name}`, href: "/contact" },
+    cta: { label: contactCta.label, href: "/contact" },
   },
   terms: {
     title: "Terms of use",
@@ -1249,21 +1257,6 @@ export const ui = {
     closeMenu: "Close menu",
     menu: "Menu",
   },
-  search: {
-    openLabel: "Search website",
-    title: "Search Cloud Vantage",
-    placeholder: "Search services, industries, insights, or pages…",
-    closeLabel: "Close search",
-    noResults: "No matching pages found. Try searching for Payroll, Core HR, Recruiting, or Contact.",
-    clearLabel: "Clear search",
-    resultsCount: "{count} results",
-    categories: {
-      pages: "Pages",
-      services: "Expertise & Services",
-      industries: "Industries",
-      insights: "Insights",
-    },
-  },
   language: {
     /** Shown on the toggle: the language you switch TO, written in that language. */
     switchText: "العربية",
@@ -1308,23 +1301,6 @@ export const ui = {
   },
   /** Contact form "Interested in" (service interest, separate from the inquiry type). */
   contactInterest: { label: "Interested in", none: "Not sure yet" },
-  /** Navbar live astro clock (components/live-clock.tsx). */
-  clock: {
-    open: "Show local time, sunrise and moonrise",
-    title: "Local time",
-    zones: "Time zone",
-    india: "India",
-    qatar: "Qatar",
-    shortZone: { india: "India (IST)", qatar: "Qatar (GMT+3)" },
-    sunrise: "Sunrise",
-    sunset: "Sunset",
-    moonrise: "Moonrise",
-    moonset: "Moonset",
-    none: "—",
-    /** Shown when the sun or moon doesn't rise/set on the selected local date. */
-    unavailable: "Not today",
-    close: "Close",
-  },
   backToTop: "Back to top",
   /** readMoreAbout: accessible name, {name} = leader name; starts with the visible "Read more". */
   leaders: { readMore: "Read more", readMoreAbout: "Read more about {name}", viewProfile: "View Profile", viewProfileOf: "View Profile of {name}", closeProfile: "Close profile", linkedin: "View {name} on LinkedIn",

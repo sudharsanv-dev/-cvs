@@ -200,6 +200,76 @@ class CareersApplicationIntegrationTest {
     }
 
     @Test
+    void replayAfterTheOpeningWasClosedReturnsTheOriginalReceipt() throws Exception {
+        String key = UUID.randomUUID().toString();
+        String first = reference(mvc.perform(apply(key, pdf())).andExpect(status().isCreated()).andReturn());
+        sql.update("UPDATE job_opening SET active = 0 WHERE slug = ?", JOB);
+        try {
+            // Same key + same payload: the original receipt, although the role is closed now.
+            String replayed = reference(mvc.perform(apply(key, pdf())).andExpect(status().isCreated()).andReturn());
+            assertThat(replayed).isEqualTo(first);
+            // A new key to the closed role still fails with the closed-role error.
+            mvc.perform(apply(UUID.randomUUID().toString(), pdf())).andExpect(status().is(422))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.detail").value("Unknown position."));
+        } finally {
+            sql.update("UPDATE job_opening SET active = 1 WHERE slug = ?", JOB);
+        }
+        assertThat(sql.queryForObject("SELECT COUNT(*) FROM job_application", Integer.class)).isEqualTo(1);
+        assertThat(sql.queryForObject("SELECT COUNT(*) FROM outbox_event", Integer.class)).isEqualTo(1);
+    }
+
+    @Test
+    void changedPayloadWithTheSameKeyIsRejectedEvenAfterTheOpeningWasClosed() throws Exception {
+        String key = UUID.randomUUID().toString();
+        mvc.perform(apply(key, pdf())).andExpect(status().isCreated());
+        mvc.perform(apply(key, pdf(), java.util.Map.of("coverNotes", "Something else"))).andExpect(status().is(422))
+            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.detail")
+                .value("Idempotency key belongs to a different application."));
+        sql.update("UPDATE job_opening SET active = 0 WHERE slug = ?", JOB);
+        try {
+            mvc.perform(apply(key, pdf(), java.util.Map.of("coverNotes", "Something else"))).andExpect(status().is(422))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.detail")
+                    .value("Idempotency key belongs to a different application."));
+        } finally {
+            sql.update("UPDATE job_opening SET active = 1 WHERE slug = ?", JOB);
+        }
+        assertThat(sql.queryForObject("SELECT COUNT(*) FROM job_application", Integer.class)).isEqualTo(1);
+        assertThat(sql.queryForObject("SELECT COUNT(*) FROM outbox_event", Integer.class)).isEqualTo(1);
+    }
+
+    @Test
+    void concurrentAttemptsWithTheSameKeyStoreExactlyOneApplication() throws Exception {
+        String key = UUID.randomUUID().toString();
+        int callers = 4;
+        var ready = new java.util.concurrent.CountDownLatch(callers);
+        var go = new java.util.concurrent.CountDownLatch(1);
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(callers);
+        try {
+            var futures = new java.util.ArrayList<java.util.concurrent.Future<org.springframework.test.web.servlet.MvcResult>>();
+            for (int i = 0; i < callers; i++) {
+                futures.add(pool.submit(() -> {
+                    ready.countDown();
+                    go.await();
+                    return mvc.perform(apply(key, pdf())).andReturn();
+                }));
+            }
+            ready.await();
+            go.countDown();
+            var references = new java.util.HashSet<String>();
+            for (var future : futures) {
+                var result = future.get(60, java.util.concurrent.TimeUnit.SECONDS);
+                assertThat(result.getResponse().getStatus()).isEqualTo(201);
+                references.add(reference(result));
+            }
+            assertThat(references).hasSize(1); // every caller gets the same receipt
+        } finally {
+            pool.shutdownNow();
+        }
+        assertThat(sql.queryForObject("SELECT COUNT(*) FROM job_application", Integer.class)).isEqualTo(1);
+        assertThat(sql.queryForObject("SELECT COUNT(*) FROM outbox_event", Integer.class)).isEqualTo(1);
+    }
+
+    @Test
     void foreignOriginsAndNonMultipartBodiesAreRejected() throws Exception {
         mvc.perform(apply(UUID.randomUUID().toString(), pdf()).header("Origin", "https://evil.example")).andExpect(status().isForbidden());
         mvc.perform(post("/api/v1/careers/apply").servletPath("/api/v1/careers/apply").contentType(MediaType.APPLICATION_JSON)

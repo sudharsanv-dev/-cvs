@@ -1,6 +1,9 @@
-import type { home } from "@/content/site";
-
-type CredibilityData = typeof home.credibility;
+/** Partner and credential bar content (the homepage no longer ships one; kept for reuse). */
+type CredibilityData = {
+  sectionLabel: string;
+  partner: string;
+  items: ReadonlyArray<{ icon: string; label: string }>;
+};
 
 function CredibilityIcon({ name }: { name: string }) {
   switch (name) {

@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { publicPaths } from "../../lib/seo";
+import { gotoReady, settleEntrances } from "./fixtures/ready";
 
 /**
  * Every public page, at 1440px and 375px (see playwright.config projects):
@@ -41,7 +42,7 @@ for (const path of publicPaths()) {
       });
     });
 
-    const response = await page.goto(path, { waitUntil: "networkidle" });
+    const response = await gotoReady(page, path);
     expect(response?.status(), "HTTP status").toBe(200);
 
     const headers = response!.headers();
@@ -72,6 +73,7 @@ for (const path of publicPaths()) {
         el.style.animation = "none";
       }
     });
+    await settleEntrances(page);
     const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
     const serious = axe.violations
       .filter((v) => v.impact === "serious" || v.impact === "critical")

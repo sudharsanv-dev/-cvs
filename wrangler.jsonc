@@ -6,12 +6,19 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "cloud-vantage-test",
-  "main": ".open-next/worker.js",
+  // Custom entry: the OpenNext worker (.open-next/worker.js) plus byte ranges for /videos/*.
+  "main": "cloudflare/worker.ts",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
     "directory": ".open-next/assets",
-    "binding": "ASSETS"
+    "binding": "ASSETS",
+    // Static assets ignore Range headers, which the hero videos need (cloudflare/video-range.ts).
+    "run_worker_first": ["/videos/*"],
+    // Required by OpenNext whenever run_worker_first is set: public files are served only
+    // at their exact path, as in Next.js, so assets cannot bypass the middleware.
+    "html_handling": "none",
+    "not_found_handling": "none"
   },
   "workers_dev": true,
   "preview_urls": true,

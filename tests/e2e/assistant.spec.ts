@@ -95,6 +95,41 @@ test.describe("Site navigator", () => {
     await expect(dialog.getByRole("link", { name: /استكشف/ }).first()).toHaveAttribute("href", "/ar/services/payroll");
   });
 
+  test("an English page answers in English even when Arabic was saved earlier", async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: LOCALE_COOKIE, value: "ar", url: baseURL ?? "http://localhost:3100" }]);
+    const dialog = await openNavigator(page, "/about"); // English deep link stays English (R-15)
+    await ask(page, "payroll services");
+    const card = dialog.getByRole("link", { name: /Explore Payroll/ }).first();
+    await expect(card).toHaveAttribute("href", "/services/payroll");
+    await expect(dialog.locator(".rounded-es-xs").last()).not.toContainText(/[؀-ۿ]/);
+  });
+
+  test("an Arabic page answers in Arabic even when English was saved earlier", async ({ page, context, baseURL }) => {
+    await context.addCookies([{ name: LOCALE_COOKIE, value: "en", url: baseURL ?? "http://localhost:3100" }]);
+    await page.goto("/ar/about");
+    await page.getByRole("button", { name: new RegExp(`^${ar.launcher}`) }).click();
+    const dialog = page.getByRole("dialog", { name: ar.title });
+    await ask(page, "ما هي خدمات الرواتب؟", ar.inputLabel, ar.sendLabel);
+    await expect(dialog.getByRole("link", { name: /استكشف/ }).first()).toHaveAttribute("href", "/ar/services/payroll");
+  });
+
+  test("the chat API follows the page locale in the body; the cookie is only a fallback", async ({ request }) => {
+    const replyIsArabic = async (locale: unknown, cookie: string) => {
+      const res = await request.post("/api/assistant/chat", {
+        data: locale === undefined ? { message: "payroll services" } : { message: "payroll services", locale },
+        headers: { cookie },
+      });
+      expect(res.status()).toBe(200);
+      return /[؀-ۿ]/.test(((await res.json()) as { reply: string }).reply);
+    };
+    expect(await replyIsArabic("en", `${LOCALE_COOKIE}=ar`), "English page, Arabic cookie").toBe(false);
+    expect(await replyIsArabic("ar", `${LOCALE_COOKIE}=en`), "Arabic page, English cookie").toBe(true);
+    expect(await replyIsArabic("ar", ""), "Arabic page, no cookie").toBe(true);
+    expect(await replyIsArabic(undefined, `${LOCALE_COOKIE}=ar`), "no body locale: cookie fallback").toBe(true);
+    expect(await replyIsArabic("fr", `${LOCALE_COOKIE}=ar`), "invalid body locale: cookie fallback").toBe(true);
+    expect(await replyIsArabic(undefined, ""), "nothing: English").toBe(false);
+  });
+
   test("Escape closes the navigator and returns focus to the launcher; Tab stays inside", async ({ page }) => {
     const dialog = await openNavigator(page);
     for (let i = 0; i < 12; i++) await page.keyboard.press("Tab");

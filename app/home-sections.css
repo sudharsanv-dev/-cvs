@@ -10,7 +10,7 @@
 .reference-home, body:has(.reference-home) .sig-footer {
   /* One content width for every section below the hero (matches the hero copy width). */
   --home-width: min(84.5%, 1490px);
-  --home-gap-block: clamp(3rem, 5.5vw, 5.75rem);
+  --home-gap-block: clamp(4rem, 7.5vw, 8.5rem);
   --home-line: rgb(86 170 255 / .16);
   --home-card-border: rgb(86 170 255 / .22);
   --home-card-bg: linear-gradient(165deg, rgb(22 52 82 / .62) 0%, rgb(7 27 48 / .78) 55%, rgb(4 20 38 / .9) 100%);
@@ -45,10 +45,12 @@
 /* ---------- 1. HCM service cards ---------- */
 .reference-home .home-services {
   width: var(--home-width);
-  padding-block: var(--home-gap-block) clamp(1.5rem, 2.6vw, 2.75rem);
+  /* Directly under the hero's navy fade: a shorter lead-in than the other sections (~60px at 1440, ~28-32px on phones). */
+  padding-block: clamp(1.75rem, 4.2vw, 3.75rem) clamp(3rem, 5vw, 5.5rem);
 }
+.reference-home .home-services .home-section-title { margin-bottom: clamp(1.6rem, 2.3vw, 2.15rem); }
 .home-section-title {
-  margin: 0 auto clamp(1.75rem, 3vw, 2.75rem);
+  margin: 0 auto clamp(2.25rem, 4vw, 3.75rem);
   text-align: center;
   font-size: clamp(1.65rem, 2.6vw, 2.5rem);
   font-weight: 650;
@@ -63,11 +65,11 @@
 }
 [dir="rtl"] .home-section-title { letter-spacing: normal; }
 
-.reference-home .home-service-grid { gap: clamp(.9rem, 1.4vw, 1.5rem); }
+.reference-home .home-service-grid { gap: clamp(1.1rem, 1.9vw, 2.1rem); }
 .reference-home .home-service {
   justify-content: flex-start;
   min-height: 0;
-  padding: clamp(1.1rem, 1.5vw, 1.6rem);
+  padding: clamp(1.35rem, 1.9vw, 2rem);
   border: 1px solid var(--home-card-border);
   border-radius: clamp(16px, 1.3vw, 22px);
   background: var(--home-card-bg);
@@ -129,14 +131,14 @@
 [dir="rtl"] .reference-home .home-service h3 { letter-spacing: normal; }
 .reference-home .home-service p {
   flex: 1;
-  margin-block-start: .75rem; padding-inline-end: 0;
+  margin-block-start: .9rem; padding-inline-end: 0;
   font-size: clamp(.86rem, .92vw, .98rem); line-height: 1.55;
   color: var(--color-ink-2);
 }
 .reference-home .service-arrow {
   position: static; inset: auto;
   align-self: flex-start;
-  margin-block-start: 1.15rem;
+  margin-block-start: 1.5rem;
   width: 2.75rem; height: 2.1rem;
   border: 1px solid rgb(116 196 255 / .45);
   border-radius: 999px;
@@ -148,13 +150,13 @@
   border-color: var(--color-link);
 }
 
-/* ---------- 2. Company statistics + credibility strip ---------- */
-.reference-home > section:has(#hero-stats),
-.reference-home > section:has(+ .home-journey) { width: var(--home-width); }
-.reference-home > section:has(#hero-stats) { padding-block: clamp(1rem, 1.8vw, 1.75rem) 0; }
+/* ---------- 2. Company statistics strip ----------
+   The credibility row that sat under it was removed (navigation audit, fix A): its facts are
+   explained in Global Delivery below. The strip now closes the top group on its own. */
+.reference-home > section:has(#hero-stats) { width: var(--home-width); padding-block: 0 clamp(3.5rem, 6vw, 6.5rem); }
 .reference-home #hero-stats {
   gap: clamp(1.25rem, 2vw, 2rem);
-  padding: clamp(1.25rem, 2vw, 1.9rem) clamp(1.25rem, 2.4vw, 2.5rem);
+  padding: clamp(1.5rem, 2.4vw, 2.4rem) clamp(1.4rem, 2.8vw, 3rem);
   border: 1px solid var(--home-card-border);
   border-radius: clamp(16px, 1.3vw, 22px);
   background: var(--home-card-bg);
@@ -164,24 +166,6 @@
 .reference-home #hero-stats li { gap: 1rem; }
 .reference-home #hero-stats li > svg { width: 1.5rem; height: 1.5rem; }
 .reference-home #hero-stats h2 { color: var(--color-ink); letter-spacing: -.01em; }
-
-/* Credibility: one calm row of facts under the stats, evenly spread, thin separators. */
-.reference-home > section:has(+ .home-journey) {
-  padding-block: clamp(1.25rem, 2vw, 1.9rem) clamp(2rem, 3.4vw, 3.25rem);
-  border-bottom: 0;
-}
-.reference-home > section:has(+ .home-journey) > div {
-  column-gap: clamp(.75rem, 1.3vw, 1.5rem);
-  row-gap: .9rem;
-  font-size: .875rem;
-  color: var(--color-ink-2);
-}
-.reference-home > section:has(+ .home-journey) > div > span:first-child {
-  letter-spacing: .01em; color: var(--color-ink);
-}
-.reference-home > section:has(+ .home-journey) .inline-flex { color: var(--color-ink-2); font-weight: 500; }
-.reference-home > section:has(+ .home-journey) .inline-flex svg { color: var(--color-accent-line); }
-.reference-home > section:has(+ .home-journey) [aria-hidden="true"].sm\:inline-block { background: var(--home-line); }
 
 /* ---------- 3. Employee lifecycle ---------- */
 .reference-home .home-journey,
@@ -220,10 +204,10 @@
 .reference-home .delivery-art { max-width: 600px; }
 .reference-home .home-delivery h2 { letter-spacing: -.035em; }
 [dir="rtl"] .reference-home .home-delivery h2 { letter-spacing: normal; }
-.reference-home .home-delivery ul { margin-block-start: clamp(1.75rem, 2.6vw, 2.5rem); }
+.reference-home .home-delivery ul { margin-block-start: clamp(2.25rem, 3.4vw, 3.25rem); }
 .reference-home .home-delivery li > svg { width: 1.6rem; height: 1.6rem; }
 .reference-home .home-delivery li h3 { margin-block-start: 1rem; font-size: clamp(1rem, 1.15vw, 1.15rem); letter-spacing: -.01em; }
-.reference-home .home-delivery li p { margin-block-start: .4rem; font-size: .92rem; line-height: 1.55; color: var(--color-ink-2); }
+.reference-home .home-delivery li p { margin-block-start: .55rem; font-size: .92rem; line-height: 1.6; color: var(--color-ink-2); }
 .reference-home .home-delivery li[class*="border-s"] { border-color: var(--home-line); }
 @media (prefers-reduced-motion: no-preference) {
   /* Slower, smaller sway than before (was +/-12deg): the globe drifts instead of swinging. */
@@ -258,7 +242,7 @@
   font-size: clamp(2.1rem, 3.6vw, 3.5rem); line-height: 1.06; max-width: 16ch;
 }
 .reference-home .discovery-band .practice-lead { font-size: clamp(.98rem, 1.15vw, 1.1rem); max-width: 48ch; }
-.reference-home .contact-icon-list { gap: 1.1rem; margin-block-start: clamp(1.5rem, 2.6vw, 2.25rem); }
+.reference-home .contact-icon-list { gap: 1.35rem; margin-block-start: clamp(1.5rem, 2.6vw, 2.25rem); }
 .reference-home .contact-icon-list li { align-items: center; gap: 1rem; line-height: 1.45; }
 .reference-home .contact-icon-list li > svg { width: 1.3rem; height: 1.3rem; margin: 0; }
 
@@ -284,10 +268,10 @@
 .reference-home .discovery-form fieldset > div:first-child h2 { font-size: clamp(1.4rem, 1.8vw, 1.75rem); letter-spacing: -.02em; }
 [dir="rtl"] .reference-home .discovery-form fieldset > div:first-child h2 { letter-spacing: normal; }
 .reference-home .discovery-form fieldset > div:first-child p { margin-block-start: .15rem; }
-.reference-home .discovery-form fieldset > * { margin-block-end: 1.15rem; }
+.reference-home .discovery-form fieldset > * { margin-block-end: 1.4rem; }
 .reference-home .discovery-form fieldset > :last-child { margin-block-end: 0; }
 .reference-home .discovery-form fieldset > div:first-child { margin-block-end: 1.5rem; }
-.reference-home .discovery-form .grid { gap: 1rem 1.1rem; }
+.reference-home .discovery-form .grid { gap: 1.25rem 1.25rem; }
 .reference-home .discovery-form :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
   min-height: 3rem;
   border-color: rgb(118 175 235 / .38);
@@ -333,10 +317,6 @@ body:has(.reference-home) .sig-footer > div:last-child > div {
   /* A wider text card so "Employee Lifecycle" stays on one line; the scene keeps most of the row. */
   .reference-home .home-journey-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
 }
-@media (min-width: 1280px) {
-  /* Wide screens: the facts strip spreads edge to edge on one line, as before. */
-  .reference-home > section:has(+ .home-journey) > div { flex-wrap: nowrap; justify-content: space-between; }
-}
 @media (max-width: 1050px) {
   .reference-home { --home-width: 92%; }
   body:has(.reference-home) .sig-footer > :is(div:first-child, div:last-child > div) { width: 92%; }
@@ -346,8 +326,8 @@ body:has(.reference-home) .sig-footer > div:last-child > div {
 }
 @media (max-width: 760px) {
   .reference-home .home-journey-layout,
-  .reference-home .home-delivery-layout { width: var(--home-width); padding-block: clamp(2.5rem, 9vw, 3.25rem); }
-  .reference-home .home-delivery ul { gap: 1.5rem; }
+  .reference-home .home-delivery-layout { width: var(--home-width); padding-block: clamp(3.25rem, 12vw, 4.5rem); }
+  .reference-home .home-delivery ul { gap: 1.75rem; }
   .reference-home .discovery-form fieldset > div:last-child { justify-content: stretch; }
   .reference-home .discovery-form button[type="submit"] { width: 100%; }
 }
@@ -375,3 +355,19 @@ body:has(.reference-home) .sig-footer > div:last-child > div {
 @media (prefers-reduced-motion: reduce) {
   .reference-home .home-service, .reference-home .home-service .service-art { transform: none !important; transition: none !important; }
 }
+
+/* ---------- Scroll reveal (components/home/home-reveal.tsx) ----------
+   Below-the-hero blocks only. The script marks blocks that start off screen as "hidden" and
+   flips them to "in" once, when they scroll into view; "shown" (already visible) is untouched.
+   opacity + translate only, so the card tilt (transform) and hover transitions keep working. */
+@media (prefers-reduced-motion: no-preference) {
+  .reference-home [data-reveal="hidden"] { opacity: 0; }
+  .reference-home [data-reveal="in"] {
+    animation: home-reveal .75s var(--home-ease) both;
+    animation-delay: var(--reveal-delay, 0ms);
+  }
+  /* Artwork arrives a little softer and slower than text and cards. */
+  .reference-home :is(.lifecycle-art, .delivery-art)[data-reveal="in"] { animation-name: home-reveal-art; animation-duration: 1.1s; }
+}
+@keyframes home-reveal { from { opacity: 0; translate: 0 26px; } to { opacity: 1; translate: none; } }
+@keyframes home-reveal-art { from { opacity: 0; translate: 0 18px; scale: .97; } to { opacity: 1; translate: none; scale: none; } }

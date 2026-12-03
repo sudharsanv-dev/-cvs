@@ -3,6 +3,7 @@ import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { siteFor } from "../../content";
 import { LOCALE_COOKIE } from "../../lib/i18n";
 import { publicPaths } from "../../lib/seo";
+import { gotoReady, waitHydrated, settleEntrances } from "./fixtures/ready";
 
 /**
  * English / Arabic (Qatar) (Entry 31): every page in Arabic, the header toggle, RTL-only
@@ -30,7 +31,7 @@ test.describe("Arabic (Qatar) pages", () => {
     test(`ar ${path}`, async ({ page, context, baseURL }) => {
       await useArabic(context, baseURL);
       const errors = watchErrors(page);
-      const response = await page.goto(path === "/" ? "/ar" : `/ar${path}`, { waitUntil: "networkidle" }); // EN URLs stay English (R-15)
+      const response = await gotoReady(page, path === "/" ? "/ar" : `/ar${path}`); // EN URLs stay English (R-15)
       expect(response?.status()).toBe(200);
 
       const html = page.locator("html");
@@ -43,6 +44,8 @@ test.describe("Arabic (Qatar) pages", () => {
       expect(overflow, "horizontal scroll (px)").toBeLessThanOrEqual(0);
       expect(errors, "console errors").toEqual([]);
 
+      await settleEntrances(page);
+
       const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
       const serious = axe.violations
         .filter((v) => v.impact === "serious" || v.impact === "critical")
@@ -53,7 +56,7 @@ test.describe("Arabic (Qatar) pages", () => {
 });
 
 test("language toggle switches English ⇄ Arabic URLs (/services ⇄ /ar/services, cookie kept)", async ({ page, context }) => {
-  await page.goto("/services", { waitUntil: "networkidle" });
+  await gotoReady(page, "/services");
   const html = page.locator("html");
   await expect(html).toHaveAttribute("dir", "ltr");
 
@@ -67,7 +70,8 @@ test("language toggle switches English ⇄ Arabic URLs (/services ⇄ /ar/servic
   expect(cookie?.value).toBe("ar");
 
   // The choice survives a reload.
-  await page.reload({ waitUntil: "networkidle" });
+  await page.reload({ waitUntil: "load" });
+  await waitHydrated(page);
   await expect(html).toHaveAttribute("dir", "rtl");
 
   await page.getByRole("button", { name: new RegExp(`^${ar.ui.language.switchText}`) }).click();
@@ -100,7 +104,7 @@ test("Arabic has its own crawlable URLs with hreflang, and English URLs stay Eng
   expect(links(enHtml).find((l) => l.rel === "canonical")?.path).toBe("/about");
 
   // Internal links on an Arabic page stay on Arabic URLs.
-  await page.goto("/ar/services", { waitUntil: "networkidle" });
+  await gotoReady(page, "/ar/services");
   const hrefs = await page.locator("header a[href^='/'], footer a[href^='/']").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
   expect(hrefs.length).toBeGreaterThan(3);
   expect(hrefs.filter((h) => h !== "/ar" && !h!.startsWith("/ar/") && !h!.startsWith("/api/")), "non-Arabic internal links").toEqual([]);
@@ -108,7 +112,7 @@ test("Arabic has its own crawlable URLs with hreflang, and English URLs stay Eng
 
 test("hero counters reach their final value in Arabic (taller RTL headline)", async ({ page, context, baseURL }) => {
   await useArabic(context, baseURL);
-  await page.goto("/", { waitUntil: "networkidle" });
+  await gotoReady(page, "/");
   const first = en.home.trustStrip.stats[0].value; // e.g. "100+"
   const target = String(parseInt(first, 10));
   const counter = page.locator('#hero-stats [aria-hidden="true"] > span').first();
@@ -133,7 +137,7 @@ test.describe("assistant in Arabic", () => {
       await route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ referenceId: "11111111-2222-4333-8444-555555555555" }) });
     });
 
-    await page.goto("/", { waitUntil: "networkidle" });
+    await gotoReady(page, "/");
     await page.getByRole("button", { name: new RegExp(`^${ar.ui.assistant.launcher}`) }).click();
     const dialog = page.getByRole("dialog", { name: ar.ui.assistant.title });
     await expect(dialog).toBeVisible();
@@ -173,7 +177,7 @@ test.describe("assistant in Arabic", () => {
     await page.route("**/api/assistant/chat", (route) =>
       route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ reply: "See our [Services page](/services)." }) }),
     );
-    await page.goto("/", { waitUntil: "networkidle" });
+    await gotoReady(page, "/");
     const launcher = page.getByRole("button", { name: en.ui.assistant.launcherOpenLabel });
     await launcher.click();
     const dialog = page.getByRole("dialog", { name: en.ui.assistant.title });

@@ -15,6 +15,11 @@ import org.springframework.web.multipart.MultipartFile;
  * Online job applications from /careers (multipart: form fields + CV). Same protections as the
  * inquiry API: origin check and rate limit (IntakeFilter), Idempotency-Key, honeypot, strict
  * validation. The CV must really be a PDF or DOCX, at most 5 MB.
+ *
+ * <p>Responses: 201 with the receipt for a new application AND for a replay (same Idempotency-Key,
+ * same form + CV), even after the opening was closed; 422 "Unknown position." for a new key to a
+ * closed/unknown opening; 422 "Idempotency key belongs to a different application." when a key is
+ * reused with changed details (same as the inquiry API).
  */
 @RestController
 public class CareersController {

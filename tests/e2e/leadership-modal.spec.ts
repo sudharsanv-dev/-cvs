@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { gotoReady } from "./fixtures/ready";
 
 test.describe("Leadership modal dialog interaction and styling consistency", () => {
   const leaders = [
@@ -37,7 +38,7 @@ test.describe("Leadership modal dialog interaction and styling consistency", () 
     test(`opens each leadership modal on ${pagePath} and verifies identical dimensions, profile data, close via button, escape, backdrop, and focus return`, async ({
       page,
     }, testInfo) => {
-      await page.goto(pagePath, { waitUntil: "networkidle" });
+      await gotoReady(page, pagePath);
 
       const isMobile = testInfo.project.name.includes("mobile");
 

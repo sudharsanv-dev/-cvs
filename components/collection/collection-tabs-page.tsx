@@ -10,7 +10,7 @@ import { TabbedCollection, type TabItem } from "./tabbed-collection";
 /** Expertise (/services) and Industries (/industries) as one page each with in-page tabs. */
 export async function CollectionTabsPage({ base, slug }: { base: "services" | "industries"; slug?: string }) {
   const site = await getSite();
-  const { collections, collectionLabels, home, contactCta, primaryNav, brand } = site;
+  const { collections, collectionLabels, home, primaryNav, brand } = site;
   const services = collections.services.entries;
   const navLabel = (href: string) => primaryNav.find((n) => n.href === href)?.label ?? href;
 
@@ -22,7 +22,8 @@ export async function CollectionTabsPage({ base, slug }: { base: "services" | "i
       }))
     : industryTabs(site).map((e) => ({
         ...e,
-        cta: { href: contactHref({ from: `/industries/${e.slug}` }), label: contactCta.label },
+        // Project enquiry: same label as the Expertise panels (navigation audit, fix B).
+        cta: { href: contactHref({ from: `/industries/${e.slug}` }), label: collectionLabels.consultCta },
         links: services.map((s) => ({ href: `/services/${s.slug}`, label: s.shortTitle ?? s.title })),
       }));
 

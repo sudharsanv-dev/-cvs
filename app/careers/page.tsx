@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { metaDescription, openGraphFor } from "@/lib/seo";
 import { CareerOpenings } from "@/components/career-openings";
 import { HubButton } from "@/components/careers/hub-button";
+import { OpeningsNotice } from "@/components/careers/openings-notice";
+import { SectionLink } from "@/components/careers/section-link";
 import { TiltScope } from "@/components/home/tilt-scope";
 import { SigIcon } from "@/components/sig-icon";
 import { getLocale, getSite, localeAlternates } from "@/lib/i18n-server";
-import { liveOpenings } from "@/lib/careers-openings";
+import { loadOpenings } from "@/lib/careers-openings";
 import "./careers.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -41,8 +43,8 @@ function PerkArt({ kind }: { kind: string }) {
 /** Careers (approved Signature Blue mockup, 2026-11-28). Roles and the apply form: content/site.ts `careers`. */
 export default async function CareersPage() {
   const { brand, careers, careersPage: page, offices, contactPage } = await getSite();
-  // Openings come from the admin panel (falls back to content/site.ts when the API is down).
-  const openings = await liveOpenings(await getLocale(), careers.openings);
+  // Openings come from the admin panel; only roles the API confirms as active get an Apply button.
+  const openings = await loadOpenings(await getLocale());
   const mailto = `mailto:${brand.email}?subject=${encodeURIComponent(careers.emailSubject)}`;
 
   return (
@@ -59,10 +61,10 @@ export default async function CareersPage() {
           <p className="car-lead">{page.lead}</p>
           <div className="car-hero-actions">
             <a href="#open-positions" className="car-cta">{page.exploreCta}<span aria-hidden="true" className="car-cta-arrow">→</span></a>
-            <a href="#why-join" className="car-life">
-              <span className="car-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 7.5v9l7.5-4.5Z" fill="currentColor" /></svg></span>
+            <SectionLink targetId="why-join" focusId="car-why-title" className="car-life">
+              <span className="car-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M6 13l6 6 6-6" /></svg></span>
               {page.lifeCta}
-            </a>
+            </SectionLink>
           </div>
         </div>
         <div className="car-hero-art" aria-hidden="true">
@@ -79,7 +81,7 @@ export default async function CareersPage() {
           <h2 id="car-hubs-title">{page.hubsTitle}</h2>
           <ul>
             {offices.map((o) => (
-              <li key={o.city}><HubButton city={o.city} label={o.label} action={page.hubAction.replace("{city}", o.city)} /></li>
+              <li key={o.city}><HubButton city={o.city} label={o.label} action={(openings.status === "live" ? page.hubAction : page.availability.hubAction).replace("{city}", o.city)} /></li>
             ))}
           </ul>
         </aside>
@@ -88,7 +90,7 @@ export default async function CareersPage() {
       <section id="why-join" className="car-band car-why" aria-labelledby="car-why-title">
         <div className="car-band-head">
           <p className="car-eyebrow car-eyebrow-line">{page.whyEyebrow}</p>
-          <h2 id="car-why-title">{page.whyTitle} <span className="sig-h1-accent">{page.whyAccent}</span></h2>
+          <h2 id="car-why-title" tabIndex={-1}>{page.whyTitle} <span className="sig-h1-accent">{page.whyAccent}</span></h2>
         </div>
         <ul className="car-perks">
           {page.perks.map((p) => (
@@ -109,9 +111,10 @@ export default async function CareersPage() {
           <p className="car-band-lead">{page.rolesLead}</p>
         </div>
         <div className="car-open-body">
-          <CareerOpenings jobs={openings} search={page.search} all={page.allRoles} empty={page.empty} results={page.results} resultsFor={page.resultsFor}
+          {openings.status === "live" ? <CareerOpenings jobs={openings.openings} search={page.search} all={page.allRoles} empty={page.empty} results={page.results} resultsFor={page.resultsFor}
             apply={careers.applyCta} categories={page.categories} icons={page.roleIcons} locationLabel={page.locationLabel}
             typeLabel={page.typeLabel} filtersLabel={page.rolesEyebrow} cityLabel={page.cityLabel} removeFilter={page.removeFilter} clearFilters={page.clearFilters} applyStrings={careers.apply} privacyNoticeVersion={contactPage.privacyNoticeVersion} />
+            : <OpeningsNotice state={openings.status} strings={page.availability[openings.status]} cta={page.availability.cta} mailto={mailto} />}
         </div>
       </section>
 
@@ -139,7 +142,8 @@ export default async function CareersPage() {
           <p>{page.ask.text}</p>
         </div>
         <ul className="car-ask-contacts">
-          <li><SigIcon name="mail" /><span className="sr-only">{page.ask.emailLabel}: </span><a href={mailto}>{brand.email}</a></li>
+          {/* The address is shown as text; the button below is the one email action (navigation audit, fix B). */}
+          <li><SigIcon name="mail" /><span className="sr-only">{page.ask.emailLabel}: </span><span dir="ltr">{brand.email}</span></li>
           <li><SigIcon name="phone" /><span className="sr-only">{page.ask.phoneLabel}: </span><a href={brand.phoneHref} dir="ltr">{brand.phone}</a></li>
           <li><SigIcon name="clock" /><span className="sr-only">{page.ask.hoursLabel}: </span>{page.ask.hours}</li>
         </ul>

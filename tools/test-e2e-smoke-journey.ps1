@@ -1,189 +1,200 @@
+# Local mirror of the CI production smoke journey (.github/workflows/ci.yml, docker-build job):
+#   Web (Next.js standalone) -> API (production profile) -> MySQL -> outbox -> SMTP sink over STARTTLS
+# with one synthetic inquiry and one idempotent replay (same receipt, 1 inquiry, 1 outbox SENT, 1 email).
+#
+# SAFETY
+# - Use a DISPOSABLE MySQL database only. The script refuses database names that do not end in
+#   _test or _smoke, never touches any other database, and needs the credentials from the environment
+#   (SMOKE_DB_USERNAME / SMOKE_DB_PASSWORD) - no passwords live in this file.
+# - The API runs from a temporary working directory, so api/.env.local (real SMTP credentials) is
+#   never imported; SMTP AUTH is off and mail only goes to the local sink (tools/smtp-sink.mjs).
+# - The sink requires STARTTLS with a throwaway self-signed certificate generated into a temporary
+#   folder and deleted afterwards (never committed).
+#
+# Prerequisites: api/build/libs/corporate-inquiry-1.0.0.jar (gradlew bootJar), node, openssl
+# (Git for Windows ships one), curl.exe, mysql.exe; for the web leg a standalone build whose
+# /api/v1 rewrite points at http://localhost:<ApiPort> (or pass -SkipWeb to post to the API directly).
+#
+# Example:
+#   $env:SMOKE_DB_USERNAME = 'cvs_app'; $env:SMOKE_DB_PASSWORD = '<disposable db password>'
+#   powershell -File tools/test-e2e-smoke-journey.ps1 -DbName cvs_inquiry_smoke -ResetTestTables -SkipWeb
+param(
+    [string]$DbHost = "127.0.0.1",
+    [int]$DbPort = 3306,
+    [string]$DbName = "cvs_inquiry_test",
+    [string]$MysqlExe = "",
+    [string]$OpenSslExe = "",
+    [string]$Jar = "api/build/libs/corporate-inquiry-1.0.0.jar",
+    [string]$WebServer = ".next/standalone/server.js",
+    [int]$ApiPort = 8095,
+    [int]$WebPort = 3050,
+    [int]$SinkSmtpPort = 9525,
+    [int]$SinkHttpPort = 9526,
+    [switch]$SkipWeb,
+    [switch]$ResetTestTables
+)
 $ErrorActionPreference = "Stop"
 
-Write-Host "=== Starting End-to-End Production Smoke Journey ==="
+if ($DbName -notmatch '^[A-Za-z0-9_]+_(test|smoke)$') { throw "Refusing to run against '$DbName': use a disposable database whose name ends in _test or _smoke." }
+$dbUser = $env:SMOKE_DB_USERNAME
+$dbPass = $env:SMOKE_DB_PASSWORD
+if (-not $dbUser -or -not $dbPass) { throw "Set SMOKE_DB_USERNAME and SMOKE_DB_PASSWORD for the disposable database." }
 
-# 1. Reset cvs_inquiry_test DB tables
-Write-Host "Resetting cvs_inquiry_test tables..."
-$dbPass = "jSS7f3MF4b3uPopaDMS3YPAc"
-$mysqlPath = "C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe"
-& $mysqlPath -u cvs_app "-p$dbPass" -e "DELETE FROM cvs_inquiry_test.outbox_event; DELETE FROM cvs_inquiry_test.inquiry;"
+if (-not $MysqlExe) { $MysqlExe = (Get-Command mysql.exe -ErrorAction SilentlyContinue).Source }
+if (-not $MysqlExe) { foreach ($c in "C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe", "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe") { if (Test-Path $c) { $MysqlExe = $c; break } } }
+if (-not $MysqlExe) { throw "mysql.exe not found; pass -MysqlExe." }
+if (-not $OpenSslExe) { $OpenSslExe = (Get-Command openssl.exe -ErrorAction SilentlyContinue).Source }
+if (-not $OpenSslExe -and (Test-Path "C:\Program Files\Git\usr\bin\openssl.exe")) { $OpenSslExe = "C:\Program Files\Git\usr\bin\openssl.exe" }
+if (-not $OpenSslExe) { throw "openssl.exe not found; pass -OpenSslExe." }
 
-# Verify production DB row count before test
-$prodCountBefore = & $mysqlPath -u cvs_app "-p$dbPass" -s -N -e "SELECT COUNT(*) FROM cvs_inquiry.inquiry;"
-Write-Host "cvs_inquiry row count before test: $prodCountBefore"
-if ([int]$prodCountBefore -ne 73) {
-    throw "Production DB count is not 73! Aborting for safety."
+$repo = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+$jarPath = (Resolve-Path (Join-Path $repo $Jar)).Path
+$work = Join-Path ([System.IO.Path]::GetTempPath()) ("cvs-smoke-" + [guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Path $work | Out-Null
+$sinkUrl = "http://127.0.0.1:$SinkHttpPort"
+
+function Invoke-Sql([string]$sql) {
+    # Password through MYSQL_PWD (not on the command line); the database is always the disposable one.
+    $env:MYSQL_PWD = $dbPass
+    $ErrorActionPreference = "Continue"
+    try { $r = & $MysqlExe -h $DbHost -P $DbPort -u $dbUser -s -N -D $DbName -e $sql 2>&1; $code = $LASTEXITCODE }
+    finally { Remove-Item Env:MYSQL_PWD -ErrorAction SilentlyContinue; $ErrorActionPreference = "Stop" }
+    if ($code -ne 0) { throw "mysql failed ($code): $sql`n$r" }
+    return $r
 }
 
-# 2. Start SMTP Sink
-Write-Host "Starting Mock SMTP Sink..."
-$smtpSinkProc = Start-Process -FilePath "node" -ArgumentList "tools/smtp-sink.mjs" `
-    -RedirectStandardOutput "smtp-sink.log" -RedirectStandardError "smtp-sink-err.log" -PassThru
-Start-Sleep -Seconds 1
-
-# Check SMTP Sink health
-$sinkHealth = Invoke-RestMethod -Uri "http://localhost:1026/health"
-Write-Host "SMTP Sink status: $($sinkHealth.status) on port $($sinkHealth.port)"
-
-# 3. Start Spring Boot API in Production Profile
-Write-Host "Starting Spring Boot API (production profile)..."
-$apiProc = Start-Process -FilePath "java" -ArgumentList `
-    "-Dspring.profiles.active=production", `
-    "-DDB_URL=jdbc:mysql://localhost:3306/cvs_inquiry_test?characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true", `
-    "-Dspring.datasource.url=jdbc:mysql://localhost:3306/cvs_inquiry_test?characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true", `
-    "-Dspring.datasource.username=cvs_app", `
-    "-Dspring.datasource.password=$dbPass", `
-    "-Dserver.port=8080", `
-    "-Dmanagement.server.port=8081", `
-    "-Dspring.mail.host=127.0.0.1", `
-    "-Dspring.mail.port=1025", `
-    "-Dinquiry.mail.enabled=true", `
-    "-Dinquiry.mail.from=inquiries@cloudvantagesolutions.com", `
-    "-Dinquiry.mail.to=leads@cloudvantagesolutions.com", `
-    "-Dinquiry.outbox.delay-ms=1000", `
-    "-Dsite.origins=http://localhost:3050", `
-    "-Dinquiry.trusted-proxies.hops=0", `
-    "-jar", "api/build/libs/corporate-inquiry-1.0.0.jar" `
-    -RedirectStandardOutput "api-smoke.log" -RedirectStandardError "api-smoke-err.log" -PassThru
-
-Write-Host "Waiting for API to be healthy..."
-$apiReady = $false
-for ($i = 0; $i -lt 30; $i++) {
+# Starts a process with extra environment variables, restoring the caller's environment afterwards.
+function Start-WithEnv([string]$file, [string[]]$arguments, [hashtable]$vars, [string]$name, [string]$cwd) {
+    $saved = @{}
+    foreach ($k in $vars.Keys) { $saved[$k] = [Environment]::GetEnvironmentVariable($k, "Process"); [Environment]::SetEnvironmentVariable($k, $vars[$k], "Process") }
     try {
-        $health = Invoke-RestMethod -Uri "http://localhost:8080/api/v1/public/health" -TimeoutSec 1
-        if ($health.status -eq "UP") {
-            $apiReady = $true
-            break
+        $p = Start-Process -FilePath $file -ArgumentList $arguments -WorkingDirectory $cwd -PassThru -NoNewWindow `
+            -RedirectStandardOutput (Join-Path $work "$name.log") -RedirectStandardError (Join-Path $work "$name-err.log")
+        $null = $p.Handle
+        return $p
+    } finally {
+        foreach ($k in $vars.Keys) { [Environment]::SetEnvironmentVariable($k, $saved[$k], "Process") }
+    }
+}
+
+# Polls $check once a second; fails early when the watched process has exited.
+function Wait-Until([scriptblock]$check, [int]$seconds, [string]$what, $process = $null, [string]$log = "") {
+    for ($i = 0; $i -lt $seconds; $i++) {
+        try { if (& $check) { return } } catch { }
+        if ($process -and $process.HasExited) {
+            $tail = if ($log -and (Test-Path $log)) { (Get-Content $log -Tail 30) -join "`n" } else { "" }
+            throw "$what failed: process exited with code $($process.ExitCode)`n$tail"
         }
-    } catch {
         Start-Sleep -Seconds 1
     }
+    throw "Timed out waiting for $what"
 }
 
-if (-not $apiReady) {
-    Stop-Process -Id $apiProc.Id -Force
-    Stop-Process -Id $smtpSinkProc.Id -Force
-    throw "API failed to start or return UP health within 30 seconds"
-}
-Write-Host "API is UP and healthy!"
-
-# 4. Start Next.js Standalone Server
-Write-Host "Starting Next.js Standalone Server on port 3050..."
-$env:PORT = "3050"
-$env:SITE_URL = "http://localhost:3050"
-$env:INQUIRY_API_URL = "http://localhost:8080"
-$env:NODE_ENV = "production"
-
-$webProc = Start-Process -FilePath "node" -ArgumentList ".next/standalone/server.js" `
-    -RedirectStandardOutput "web-smoke.log" -RedirectStandardError "web-smoke-err.log" -PassThru
-
-Write-Host "Waiting for Next.js to respond..."
-$webReady = $false
-for ($i = 0; $i -lt 30; $i++) {
-    $code = & curl.exe -s -o /dev/null -w "%{http_code}" http://localhost:3050/about
-    if ($code -eq "200") {
-        $webReady = $true
-        break
-    }
-    Start-Sleep -Seconds 1
-}
-
-if (-not $webReady) {
-    if (Test-Path "web-smoke-err.log") { Get-Content "web-smoke-err.log" }
-    Stop-Process -Id $webProc.Id -Force -ErrorAction SilentlyContinue
-    Stop-Process -Id $apiProc.Id -Force -ErrorAction SilentlyContinue
-    Stop-Process -Id $smtpSinkProc.Id -Force -ErrorAction SilentlyContinue
-    throw "Web server failed to start within 30 seconds"
-}
-Write-Host "Next.js Web server is UP and responding HTTP 200!"
-
+$procs = @()
 try {
-    # 5. Submit First Inquiry via Standalone Web -> Spring Boot -> DB
-    Write-Host "`n--- Step 1: Submitting First Inquiry ---"
-    $key = [guid]::NewGuid().ToString()
-    $payload = @{
-        inquiryType = "Oracle Fusion HCM consulting"
-        fullName = "Production Smoke Tester"
-        email = "smoke-tester@example.com"
-        message = "Testing production profile CI smoke journey with SMTP sink."
-        privacyAccepted = $true
-        privacyNoticeVersion = "2026-11"
-    } | ConvertTo-Json
+    Write-Host "=== Production smoke journey (database $DbName on ${DbHost}:$DbPort) ==="
 
-    $headers = @{
-        "Content-Type" = "application/json"
-        "Idempotency-Key" = $key
-        "Origin" = "http://localhost:3050"
+    # 1. Throwaway certificate for the sink (CN/SAN smtp-sink, localhost, 127.0.0.1).
+    $cert = Join-Path $work "smtp-sink.crt"; $key = Join-Path $work "smtp-sink.key"
+    $env:MSYS_NO_PATHCONV = "1"
+    $ErrorActionPreference = "Continue" # openssl writes progress to stderr
+    & $OpenSslExe req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=smtp-sink" `
+        -addext "subjectAltName=DNS:smtp-sink,DNS:localhost,IP:127.0.0.1" -keyout $key -out $cert 2>&1 | Out-Null
+    $ErrorActionPreference = "Stop"
+    Remove-Item Env:MSYS_NO_PATHCONV -ErrorAction SilentlyContinue
+    if (-not (Test-Path $cert)) { throw "openssl did not create the certificate" }
+
+    # 2. SMTP sink with STARTTLS required.
+    $procs += Start-WithEnv "node" @("`"$repo\tools\smtp-sink.mjs`"") @{
+        SMTP_PORT = "$SinkSmtpPort"; HTTP_PORT = "$SinkHttpPort"; SINK_HOST = "127.0.0.1"
+        SINK_TLS_CERT = $cert; SINK_TLS_KEY = $key; SINK_REQUIRE_TLS = "true"
+    } "smtp-sink" $repo
+    Wait-Until { (Invoke-RestMethod "$sinkUrl/health" -TimeoutSec 2).status -eq "UP" } 20 "SMTP sink" $procs[-1] (Join-Path $work "smtp-sink-err.log")
+    $health = Invoke-RestMethod "$sinkUrl/health"
+    if ($health.tls -ne "required") { throw "SMTP sink is not in STARTTLS-required mode (tls=$($health.tls))" }
+    Write-Host "OK: SMTP sink UP on $SinkSmtpPort with STARTTLS required."
+
+    # Plaintext delivery must be refused with 530.
+    $probe = Join-Path $work "plain-probe.eml"
+    [System.IO.File]::WriteAllText($probe, "Subject: plaintext probe`r`n`r`nplaintext probe`r`n")
+    $ErrorActionPreference = "Continue" # curl reports the expected 530 on stderr
+    $plainOut = & curl.exe --silent --show-error --url "smtp://127.0.0.1:$SinkSmtpPort" --mail-from probe@example.com --mail-rcpt leads@example.com --upload-file $probe 2>&1
+    $plainExit = $LASTEXITCODE
+    $ErrorActionPreference = "Stop"
+    if ($plainExit -eq 0 -or -not ("$plainOut" -match "530")) { throw "Sink did not reject a plaintext MAIL FROM with 530 ($plainOut)" }
+    if ((Invoke-RestMethod "$sinkUrl/messages").count -ne 0) { throw "Plaintext probe reached the sink" }
+    Write-Host "OK: plaintext MAIL FROM rejected with 530."
+
+    # 3. API in the production profile, STARTTLS required, trusting only the throwaway certificate.
+    $procs += Start-WithEnv "java" @("-jar", "`"$jarPath`"", "--spring.mail.username=", "--spring.mail.password=") @{
+        SPRING_PROFILES_ACTIVE = "production"
+        DB_URL = "jdbc:mysql://${DbHost}:$DbPort/${DbName}?characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true"
+        DB_USERNAME = $dbUser; DB_PASSWORD = $dbPass
+        SERVER_PORT = "$ApiPort"; MANAGEMENT_SERVER_PORT = "$ApiPort"
+        SPRING_MAIL_HOST = "127.0.0.1"; SPRING_MAIL_PORT = "$SinkSmtpPort"
+        SMTP_STARTTLS_REQUIRED = "true"
+        SPRING_SSL_BUNDLE_PEM_SMTPSINK_TRUSTSTORE_CERTIFICATE = "file:" + ($cert -replace '\\', '/')
+        SPRING_MAIL_SSL_BUNDLE = "smtpsink"
+        INQUIRY_MAIL_ENABLED = "true"
+        INQUIRY_MAIL_FROM = "inquiries@cloudvantagesolutions.com"
+        INQUIRY_MAIL_TO = "leads@cloudvantagesolutions.com"
+        INQUIRY_OUTBOX_DELAY_MS = "1000"
+        SITE_ORIGINS = "http://localhost:$WebPort"
+        INQUIRY_TRUSTED_PROXIES_HOPS = "0"
+    } "api" $work
+    Wait-Until { (Invoke-RestMethod "http://127.0.0.1:$ApiPort/api/v1/public/health" -TimeoutSec 2).status -eq "UP" } 90 "API startup" $procs[-1] (Join-Path $work "api.log")
+    Write-Host "OK: API UP on $ApiPort (production profile)."
+
+    if ($ResetTestTables) {
+        Invoke-Sql "DELETE FROM outbox_event; DELETE FROM inquiry_activity; DELETE FROM inquiry;" | Out-Null
+        Write-Host "Reset outbox_event and inquiry in $DbName."
+    }
+    if ([int](Invoke-Sql "SELECT COUNT(*) FROM inquiry;") -ne 0) { throw "$DbName.inquiry is not empty: use a fresh disposable database or -ResetTestTables." }
+
+    # 4. Web (standalone) unless skipped.
+    $base = "http://127.0.0.1:$ApiPort"
+    if (-not $SkipWeb) {
+        $serverJs = if ([System.IO.Path]::IsPathRooted($WebServer)) { $WebServer } else { Join-Path $repo $WebServer }
+        $procs += Start-WithEnv "node" @("`"$serverJs`"") @{
+            PORT = "$WebPort"; HOSTNAME = "127.0.0.1"; NODE_ENV = "production"
+            SITE_URL = "http://localhost:$WebPort"; SITE_INDEXABLE = "false"; INQUIRY_API_URL = "http://localhost:$ApiPort"
+        } "web" (Split-Path $serverJs)
+        Wait-Until { (Invoke-WebRequest "http://127.0.0.1:$WebPort/about" -UseBasicParsing -TimeoutSec 5).StatusCode -eq 200 } 60 "web /about" $procs[-1] (Join-Path $work "web-err.log")
+        $base = "http://127.0.0.1:$WebPort"
+        Write-Host "OK: web UP on $WebPort."
     }
 
-    $resp1 = Invoke-WebRequest -Uri "http://localhost:3050/api/v1/inquiries" -Method POST -Headers $headers -Body $payload -UseBasicParsing
-    Write-Host "First Response Status: $($resp1.StatusCode)"
-    if ($resp1.StatusCode -ne 201) { throw "First request failed with status $($resp1.StatusCode)" }
-    $data1 = $resp1.Content | ConvertFrom-Json
-    $refId1 = $data1.referenceId
-    Write-Host "First Receipt Reference ID: $refId1"
+    # 5. One synthetic inquiry + one idempotent replay (same payload as CI).
+    $headers = @{ "Idempotency-Key" = [guid]::NewGuid().ToString(); "Origin" = "http://localhost:$WebPort" }
+    $payload = '{"inquiryType":"Implementation","serviceInterest":"payroll","originPath":"/services/payroll","fullName":"CI Smoke Tester","email":"ci-smoke@example.com","message":"Testing CI end-to-end production smoke flow.","privacyAccepted":true,"privacyNoticeVersion":"2026-11"}'
+    $r1 = Invoke-WebRequest "$base/api/v1/inquiries" -Method POST -Headers $headers -ContentType "application/json" -Body $payload -UseBasicParsing
+    if ($r1.StatusCode -ne 201) { throw "First submission returned $($r1.StatusCode)" }
+    $ref1 = ($r1.Content | ConvertFrom-Json).referenceId
+    $r2 = Invoke-WebRequest "$base/api/v1/inquiries" -Method POST -Headers $headers -ContentType "application/json" -Body $payload -UseBasicParsing
+    if ($r2.StatusCode -ne 201) { throw "Replay returned $($r2.StatusCode)" }
+    $ref2 = ($r2.Content | ConvertFrom-Json).referenceId
+    if (-not $ref1 -or $ref1 -ne $ref2) { throw "Replay receipt mismatch ($ref1 / $ref2)" }
+    Write-Host "OK: receipt $ref1 returned twice (idempotent replay)."
 
-    # 6. Replay Identical Request (Same Key & Payload)
-    Write-Host "`n--- Step 2: Submitting Replay Inquiry (Idempotency Check) ---"
-    $resp2 = Invoke-WebRequest -Uri "http://localhost:3050/api/v1/inquiries" -Method POST -Headers $headers -Body $payload -UseBasicParsing
-    Write-Host "Second Response Status: $($resp2.StatusCode)"
-    if ($resp2.StatusCode -ne 201) { throw "Replay request failed with status $($resp2.StatusCode)" }
-    $data2 = $resp2.Content | ConvertFrom-Json
-    $refId2 = $data2.referenceId
-    Write-Host "Second Receipt Reference ID: $refId2"
+    # 6. Outbox -> sink.
+    Wait-Until { [int](Invoke-Sql "SELECT COUNT(*) FROM outbox_event WHERE status = 'SENT';") -eq 1 } 30 "outbox SENT"
+    $inquiries = [int](Invoke-Sql "SELECT COUNT(*) FROM inquiry;")
+    $sent = [int](Invoke-Sql "SELECT COUNT(*) FROM outbox_event WHERE status = 'SENT';")
+    if ($inquiries -ne 1 -or $sent -ne 1) { throw "Expected 1 inquiry and 1 outbox SENT, found $inquiries / $sent" }
+    Write-Host "OK: inquiry count 1, outbox SENT 1."
 
-    if ($refId1 -ne $refId2) {
-        throw "Idempotency replay reference ID mismatch! $refId1 != $refId2"
+    $sink = Invoke-RestMethod "$sinkUrl/messages"
+    if ($sink.count -ne 1) { throw "Expected exactly 1 message in the sink, found $($sink.count)" }
+    $m = $sink.messages[0]
+    if ($m.tls -ne $true) { throw "The notification did not arrive over STARTTLS (tls=$($m.tls))" }
+    if (-not ($m.to -contains "<leads@cloudvantagesolutions.com>")) { throw "Unexpected recipients: $($m.to -join ', ')" }
+    foreach ($needle in @($ref1, "Interested in: payroll", "Came from: /services/payroll")) {
+        if (-not $m.data.Contains($needle)) { throw "Notification is missing '$needle'" }
     }
-    Write-Host "OK: Idempotency replay returned identical receipt reference ID."
-
-    # 7. Wait for Outbox Dispatcher (runs every 1000ms)
-    Write-Host "`nWaiting for Outbox Dispatcher to deliver event to SMTP Sink..."
-    Start-Sleep -Seconds 3
-
-    # 8. Assert Database Row Counts
-    Write-Host "`n--- Step 3: Verifying Database Records ---"
-    $inquiryCount = & $mysqlPath -u cvs_app "-p$dbPass" -s -N -e "SELECT COUNT(*) FROM cvs_inquiry_test.inquiry;"
-    $outboxCount = & $mysqlPath -u cvs_app "-p$dbPass" -s -N -e "SELECT COUNT(*) FROM cvs_inquiry_test.outbox_event;"
-    $outboxSentCount = & $mysqlPath -u cvs_app "-p$dbPass" -s -N -e "SELECT COUNT(*) FROM cvs_inquiry_test.outbox_event WHERE status = 'SENT';"
-
-    Write-Host "Inquiries in cvs_inquiry_test: $inquiryCount (expected: 1)"
-    Write-Host "Outbox events in cvs_inquiry_test: $outboxCount (expected: 1)"
-    Write-Host "Outbox events marked SENT: $outboxSentCount (expected: 1)"
-
-    if ([int]$inquiryCount -ne 1) { throw "Expected exactly 1 inquiry row, found $inquiryCount" }
-    if ([int]$outboxCount -ne 1) { throw "Expected exactly 1 outbox event row, found $outboxCount" }
-    if ([int]$outboxSentCount -ne 1) { throw "Expected exactly 1 outbox event marked SENT, found $outboxSentCount" }
-
-    # 9. Assert SMTP Sink Messages
-    Write-Host "`n--- Step 4: Verifying SMTP Sink Receipt ---"
-    $sinkData = Invoke-RestMethod -Uri "http://localhost:1026/messages"
-    Write-Host "Messages received by SMTP sink: $($sinkData.count) (expected: 1)"
-
-    if ($sinkData.count -ne 1) {
-        throw "Expected exactly 1 message delivered to SMTP sink, found $($sinkData.count)"
-    }
-
-    $msg = $sinkData.messages[0]
-    Write-Host "Recipient: $($msg.to -join ', ')"
-    Write-Host "Subject in email content: $($msg.data -match 'Subject:.*' | Out-Null; $Matches[0])"
-    Write-Host "OK: Exactly 1 email delivered to SMTP sink despite replay!"
-
-    # 10. Check Production DB untouched
-    $prodCountAfter = & $mysqlPath -u cvs_app "-p$dbPass" -s -N -e "SELECT COUNT(*) FROM cvs_inquiry.inquiry;"
-    Write-Host "`nProduction DB cvs_inquiry row count after test: $prodCountAfter (expected: 73)"
-    if ([int]$prodCountAfter -ne 73) {
-        throw "CRITICAL: Production DB cvs_inquiry was modified! Count: $prodCountAfter"
-    }
-
-    Write-Host "`n========================================================"
-    Write-Host "E2E SMOKE JOURNEY PASSED ALL ASSERTIONS SUCCESSFULLY!"
-    Write-Host "========================================================"
-
+    Write-Host "OK: exactly 1 notification over STARTTLS ($($m.tlsProtocol)) with the receipt and expected fields."
+    Write-Host "`nSMOKE JOURNEY PASSED"
 } finally {
-    Write-Host "`nCleaning up processes..."
-    Stop-Process -Id $webProc.Id -Force -ErrorAction SilentlyContinue
-    Stop-Process -Id $apiProc.Id -Force -ErrorAction SilentlyContinue
-    Stop-Process -Id $smtpSinkProc.Id -Force -ErrorAction SilentlyContinue
-    Write-Host "All processes stopped."
+    foreach ($p in $procs) { if ($p -and -not $p.HasExited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue } }
+    Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue
+    Write-Host "Stopped the processes started by this script and removed $work."
 }

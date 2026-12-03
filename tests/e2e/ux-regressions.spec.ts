@@ -1,4 +1,5 @@
-import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import type { BrowserContext, Page } from "@playwright/test";
+import { expect, test } from "./fixtures/careers-api";
 import { siteFor } from "../../content";
 import { LOCALE_COOKIE } from "../../lib/i18n";
 
@@ -68,30 +69,18 @@ for (const locale of ["en", "ar"] as const) {
       }
     });
 
-    test("search is a viewport modal: background inert, Escape restores the trigger", async ({ page }) => {
-      const site = locale === "ar" ? ar : en;
+    test("header: no site search or live clock (removed on owner request, 2026-12-03)", async ({ page }) => {
       await page.goto(`${locale === "ar" ? "/ar" : ""}/`);
-      const trigger = page.locator("header [aria-haspopup=dialog]:visible").first(); // aria-controls is set only while open (A11Y-F07)
-      await trigger.click();
-      const dialog = page.locator("[role=dialog][aria-modal=true]");
-      await expect(dialog).toBeVisible();
-      const box = (await dialog.boundingBox())!;
-      const vp = page.viewportSize()!;
-      expect(box.height).toBeGreaterThanOrEqual(vp.height - 1);
-      expect(await page.locator("main").evaluate((m) => !!m.closest("[inert]"))).toBe(true);
-
-      await dialog.locator("input").fill(locale === "ar" ? "دخول الإدارة" : "Admin login");
-      await expect(dialog.locator('a[href$="/admin/login"]')).toBeVisible();
-      await dialog.locator("input").fill(site.collections.services.entries.find((s) => s.slug === "payroll")!.title.split(" ")[0]);
-      await expect(dialog.locator('a[href$="/services/payroll"]').first()).toBeVisible();
-
-      await page.keyboard.press("Escape");
-      await expect(dialog).toBeHidden();
-      await expect(trigger).toBeFocused();
-      expect(await page.locator("main").evaluate((m) => !!m.closest("[inert]"))).toBe(false);
+      const header = page.locator("header");
+      await expect(header.getByRole("button", { name: locale === "ar" ? "ابحث في الموقع" : "Search website" })).toHaveCount(0);
+      await expect(header.getByText(locale === "ar" ? /الهند \(IST\)|قطر \(GMT\+3\)/ : /India \(IST\)|Qatar \(GMT\+3\)/)).toHaveCount(0);
+      await expect(header.locator("[aria-haspopup=dialog]")).toHaveCount(0);
+      // The remaining controls are still there: language toggle and (desktop) Employee Corner + Contact Us, or (mobile) the menu.
+      await expect(header.getByRole("button", { name: locale === "ar" ? /English/ : /العربية/ })).toBeVisible();
     });
 
-    test("careers: city chip is visible and removable; apply errors are linked and focused", async ({ page }) => {
+    test("careers: city chip is visible and removable; apply errors are linked and focused", async ({ page, api }) => {
+      await api("live"); // only roles the openings API confirms are listed (stub: tests/e2e/fixtures/careers-stub-api.mjs)
       await page.goto(`${locale === "ar" ? "/ar" : ""}/careers`);
       const roles = page.locator("#car-role-list > li");
       const total = await roles.count();

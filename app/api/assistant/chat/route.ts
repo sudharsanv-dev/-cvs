@@ -7,7 +7,10 @@ export const dynamic = "force-dynamic";
 /**
  * "Ask Cloud Vantage" site navigator. Answers come from the in-house matcher over the site's
  * own content (lib/assistant/site-navigator.ts): no external AI service, no API key, no quota,
- * nothing about the visitor leaves this server. Language follows the site language cookie.
+ * nothing about the visitor leaves this server. Language follows the page the visitor is on (the
+ * body's `locale`, "en" or "ar"); the saved language cookie is only a fallback when the body has
+ * no valid locale (and for errors raised before the body is read), so an English page never gets
+ * Arabic replies just because Arabic was chosen earlier, and vice versa.
  */
 const ERRORS = {
   en: { invalid: "Invalid request.", empty: "Please type a question.", tooLong: "Please keep your question under 500 characters." },
@@ -54,7 +57,7 @@ export async function POST(req: Request) {
   } catch {
     return NextResponse.json({ error: "INVALID_JSON", reply: ERRORS[locale].invalid, actionCards: [] }, { status: 400 });
   }
-  if (!cookieLocale && isLocale(body.locale)) locale = body.locale;
+  if (isLocale(body.locale)) locale = body.locale;
 
   const message = typeof body.message === "string" ? body.message.trim() : "";
   if (!message) return NextResponse.json({ error: "EMPTY_MESSAGE", reply: ERRORS[locale].empty, actionCards: [] }, { status: 400 });

@@ -13,7 +13,7 @@ const ltr = (value: string) => `⁦${value}⁩`;
 
 /** Shared strings (same English source in site.ts). */
 const contactText = "أخبرنا عن النظام الذي تعمل عليه والتغيير الذي تفكر فيه.";
-const contactCtaText = "ناقش مشروع HCM الخاص بك";
+const contactCtaText = "تحدث إلى خبير";
 const leadershipTitle = "قيادتنا";
 const leadershipSubtitle = "الخبراء الذين يقفون وراء نموذجنا العالمي لتقديم خدمات Oracle Fusion HCM.";
 const illustrativeNote =
@@ -142,17 +142,6 @@ export const ar: Translation<SiteContent> = {
         { value: "5+", label: "حلول سحابية" },
       ],
     },
-    /* [CONTENT_PENDING: owner to confirm wording] */
-    credibility: {
-      sectionLabel: "الشراكة والاعتمادات",
-      partner: "شريك Oracle",
-      items: [
-        { label: "مستشارو HCM معتمدون" },
-        { label: "خدمات HCM شاملة ومتكاملة" },
-        { label: "مراكز تنفيذ في تشيناي ومادوراي" },
-        { label: "عملاء في الشرق الأوسط والولايات المتحدة" },
-      ],
-    },
     globalDelivery: {
       eyebrow: "تنفيذ عالمي وأثر محلي",
       titleWhite: "قوى عاملة عالمية /",
@@ -196,7 +185,7 @@ export const ar: Translation<SiteContent> = {
       title: "دورة حياة الموظف",
       intro: "رحلة موظف مترابطة وحديثة على Oracle Fusion HCM، من التوظيف حتى التقاعد، في سجل واحد موحد.",
       recordLabel: "سجل الموظف",
-      cta: "استكشف",
+      cta: "تعرّف على",
       prevLabel: "المرحلة السابقة",
       nextLabel: "المرحلة التالية",
       stages: [
@@ -345,6 +334,8 @@ export const ar: Translation<SiteContent> = {
         linkedin: "أدخل رابط ملف LinkedIn يبدأ بـ https://، أو اترك الحقل فارغًا.",
         rateLimited: "محاولات كثيرة. يُرجى الانتظار بضع دقائق ثم المحاولة مرة أخرى.",
         positionClosed: "لم تعد هذه الوظيفة متاحة. يُرجى تحديث الصفحة لعرض الوظائف الحالية، أو إرسال سيرتك الذاتية إلينا بالبريد الإلكتروني.",
+        keyConflict: "تغيّرت بياناتك بعد محاولتك الأولى، لذلك لم يُرسَل شيء. يُرجى مراجعة النموذج وإرسال طلبك مرة أخرى.",
+        network: "تعذّر الوصول إلى خدمة الطلبات. بياناتك محفوظة — يُرجى المحاولة مرة أخرى بعد قليل، أو إرسال سيرتك الذاتية إلينا بالبريد الإلكتروني.",
         server: "تعذّر إرسال طلبك. يُرجى المحاولة مرة أخرى، أو إرسال سيرتك الذاتية إلينا بالبريد الإلكتروني.",
       },
     },
@@ -613,7 +604,7 @@ export const ar: Translation<SiteContent> = {
     otherCaseStudiesTitle: "دراسات حالة أخرى",
     otherInsightsTitle: "رؤى أخرى",
     capabilitiesTitle: "القدرات الرئيسية",
-    consultCta: "استشر خبراءنا",
+    consultCta: "تحدث إلى خبير",
     illustrativeBadge: "توضيحي",
     illustrativeNote,
     inquiry: {
@@ -687,7 +678,7 @@ export const ar: Translation<SiteContent> = {
       title: "ابقَ في المقدمة مع رؤى Fusion HCM",
       text: "لديك سؤال حول أحد هذه الموضوعات؟ تحدّث مع فريق Fusion HCM لدينا حول خارطة طريقك.",
       explore: "استكشف دراسات الحالة",
-      cta: "تواصل مع فريقنا",
+      cta: "تحدث إلى خبير",
     },
   },
   careersPage: {
@@ -697,7 +688,7 @@ export const ar: Translation<SiteContent> = {
     titleAccent: "Oracle Fusion HCM",
     lead: "ابتكر وتطوّر واصنع أثرًا مع فريق عالمي من خبراء Oracle Fusion HCM ومتخصصي Redwood UI والمواهب السحابية.",
     exploreCta: "استكشف الوظائف الشاغرة",
-    lifeCta: "الحياة في Cloud Vantage",
+    lifeCta: "اكتشف الحياة في Cloud Vantage",
     hubsTitle: "مراكز التقديم لدينا",
     hubAction: "عرض الوظائف الشاغرة في {city}",
     whyEyebrow: "لماذا تنضم إلينا",
@@ -724,6 +715,12 @@ export const ar: Translation<SiteContent> = {
     removeFilter: "إزالة عامل التصفية",
     clearFilters: "مسح عوامل التصفية",
     empty: "لا توجد وظائف مطابقة. جرّب مدينة أو وظيفة أخرى.",
+    availability: {
+      empty: { title: "لا توجد وظائف شاغرة حاليًا", text: "لا تتوفر لدينا وظائف شاغرة في الوقت الحالي. ننشر الوظائف الجديدة هنا أولًا، لذا نرجو زيارة الصفحة قريبًا." },
+      unavailable: { title: "يتعذّر عرض الوظائف الشاغرة حاليًا", text: "لم نتمكن من تحميل الوظائف الحالية، لذا توقّف التقديم الإلكتروني مؤقتًا. لا يزال بإمكانك إرسال سيرتك الذاتية إلى فريق التوظيف بالبريد الإلكتروني مع ذكر الوظيفة التي تهمّك." },
+      cta: "أرسل سيرتك الذاتية بالبريد الإلكتروني",
+      hubAction: "اطّلع على طريقة التقديم من {city}",
+    },
     results: "عدد الوظائف المعروضة: {n}",
     resultsFor: "عدد الوظائف المعروضة لـ {q}: {n}",
     journeyEyebrow: "رحلة التوظيف لدينا",
@@ -745,7 +742,7 @@ export const ar: Translation<SiteContent> = {
       hoursLabel: "ساعات العمل",
       // [CONTENT_PENDING: owner to confirm hours; keep in sync with content/site.ts careersPage.ask.hours.]
       hours: "الاثنين – الجمعة، 9:00 ص – 6:00 م بتوقيت الهند",
-      cta: "تواصل مع فريق التوظيف",
+      cta: "راسل فريق التوظيف بالبريد الإلكتروني",
     },
   },
   aboutPage: {
@@ -787,7 +784,7 @@ export const ar: Translation<SiteContent> = {
     leadLead: "قادة ذوو خبرة يقودون رؤيتنا واستراتيجيتنا وتميّز التقديم.",
     statsLabel: "Cloud Vantage بالأرقام",
     ctaTitle: "لنكتب الفصل التالي معًا",
-    ctaButton: "تواصل معنا",
+    ctaButton: "تحدث إلى خبير",
   },
   contactPage: {
     title: "تواصل معنا",
@@ -905,7 +902,7 @@ export const ar: Translation<SiteContent> = {
           ],
         },
       ],
-      cta: { label: "تواصل مع Cloud Vantage Solutions" },
+      cta: { label: "تواصل معنا" },
     },
     terms: {
       title: "شروط الاستخدام",
@@ -961,21 +958,6 @@ export const ar: Translation<SiteContent> = {
       closeMenu: "إغلاق القائمة",
       menu: "القائمة",
     },
-    search: {
-      openLabel: "ابحث في الموقع",
-      title: "البحث في Cloud Vantage",
-      placeholder: "ابحث عن الخدمات، القطاعات، الرؤى، أو الصفحات…",
-      closeLabel: "إغلاق البحث",
-      noResults: "لم يتم العثور على نتائج مطابقة. جرّب البحث عن الرواتب أو الموارد البشرية أو التواصل.",
-      clearLabel: "مسح البحث",
-      resultsCount: "{count} نتيجة",
-      categories: {
-        pages: "الصفحات",
-        services: "الخبرات والخدمات",
-        industries: "القطاعات",
-        insights: "الرؤى",
-      },
-    },
     language: {
       switchText: "English",
       switchLabel: "التبديل إلى اللغة الإنجليزية",
@@ -1012,21 +994,6 @@ export const ar: Translation<SiteContent> = {
       fieldInvalid: "يُرجى التحقق من هذا الحقل: {label}.",
     },
     contactInterest: { label: "مهتم بـ", none: "لم أحدد بعد" },
-    clock: {
-      open: "عرض الوقت المحلي ومواعيد الشروق والغروب",
-      title: "الوقت المحلي",
-      zones: "المنطقة الزمنية",
-      india: "الهند",
-      qatar: "قطر",
-      shortZone: { india: "الهند (IST)", qatar: "قطر (GMT+3)" },
-      sunrise: "شروق الشمس",
-      sunset: "غروب الشمس",
-      moonrise: "شروق القمر",
-      moonset: "غروب القمر",
-      none: "—",
-      unavailable: "لا يحدث اليوم",
-      close: "إغلاق",
-    },
     backToTop: "العودة إلى الأعلى",
     leaders: { readMore: "اقرأ المزيد", readMoreAbout: "اقرأ المزيد عن {name}", viewProfile: "عرض الملف", viewProfileOf: "عرض الملف الشخصي لـ {name}", closeProfile: "إغلاق الملف التعريفي", linkedin: "عرض ملف {name} على LinkedIn",
       // [CONTENT_PENDING: owner to approve]

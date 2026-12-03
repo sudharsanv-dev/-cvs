@@ -86,6 +86,9 @@ export function ApplyDialog({
         setReference((await res.json()).applicationReference);
         return;
       }
+      // API errors are problem+json; anything else (e.g. the site's proxy answering because the API
+      // is down) means the application service could not be reached.
+      const problem = /application\/problem\+json/i.test(res.headers.get("content-type") ?? "");
       if (res.status === 429) setError(t.errors.rateLimited);
       else if (res.status === 413) showFieldErrors({ cv: t.errors.resumeSize });
       else if (res.status === 422) {
@@ -96,11 +99,13 @@ export function ApplyDialog({
         else if (/unknown position/i.test(detail)) setError(t.errors.positionClosed);
         else {
           keyRef.current = null; // next attempt is a new submission
-          setError(t.errors.server);
+          setError(/different application/i.test(detail) ? t.errors.keyConflict : t.errors.server);
         }
-      } else setError(t.errors.server);
+      } else if (res.status >= 502 || (res.status >= 500 && !problem)) setError(t.errors.network);
+      else setError(t.errors.server);
     } catch {
-      setError(t.errors.server);
+      // No response at all (offline, DNS, connection reset): the form and the key are kept for a retry.
+      setError(t.errors.network);
     } finally {
       setSending(false);
     }

@@ -219,3 +219,15 @@
   .ins-subscribe-actions { width: 100%; }
   .ins-subscribe-actions a { flex: 1 1 auto; justify-content: center; }
 }
+
+/* ---------- Breathing room (2026-12-02) ----------
+   Same content; the hero, featured insight, latest list and contact band each get room. */
+.ins-hero-copy { padding-block-end: clamp(1.75rem, 3vw, 3.25rem); }
+.ins-feature { margin-block-start: clamp(1.25rem, 2.2vw, 2.5rem); }
+.ins-feature-copy { padding: clamp(1.6rem, 2.6vw, 2.9rem); padding-inline-start: clamp(1.6rem, 3.2vw, 3.4rem); }
+.ins-feature-copy p { line-height: 1.6; }
+.ins-latest { margin-block-start: clamp(3.5rem, 6vw, 6.5rem); }
+.ins-latest-head { margin-block-end: clamp(1.4rem, 2vw, 2rem); }
+.ins-latest-head p { margin-block-start: .6rem; line-height: 1.6; }
+.ins-subscribe { margin-block: clamp(3.5rem, 6vw, 6.5rem) clamp(1rem, 2vw, 2rem); padding: clamp(1.4rem, 2vw, 2.1rem) clamp(1.4rem, 2.6vw, 2.8rem); }
+.ins-subscribe-copy p { margin-block-start: .5rem; line-height: 1.6; }

@@ -6,7 +6,9 @@ import { defineConfig } from "@playwright/test";
  * Uses the Microsoft Edge already installed on Windows (no browser download).
  * The inquiry API is mocked in the browser, so tests never write to MySQL.
  */
-const qaEnv = { NEXT_DIST_DIR: ".next-qa" };
+// QA_PORT / QA_DIST_DIR let two local runs coexist (each builds into its own folder). CI uses the defaults.
+const qaPort = Number(process.env.QA_PORT ?? 3100);
+const qaEnv = { NEXT_DIST_DIR: process.env.QA_DIST_DIR ?? ".next-qa" };
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -19,7 +21,7 @@ export default defineConfig({
     ? [["list"], ["html", { open: "never", outputFolder: "playwright-report" }]]
     : [["list"]],
   use: {
-    baseURL: "http://localhost:3100",
+    baseURL: `http://localhost:${qaPort}`,
     channel: "msedge",
     trace: "retain-on-failure",
   },
@@ -28,8 +30,8 @@ export default defineConfig({
     { name: "mobile-375", use: { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true } },
   ],
   webServer: {
-    command: "npm run build:qa && npm run start:qa",
-    url: "http://localhost:3100",
+    command: qaPort === 3100 ? "npm run build:qa && npm run start:qa" : `npm run build:qa && npx next start -p ${qaPort}`,
+    url: `http://localhost:${qaPort}`,
     env: qaEnv,
     timeout: 300_000,
     reuseExistingServer: false,

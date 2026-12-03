@@ -74,3 +74,18 @@
   .tab-strip { gap: .45rem; }
   .tab-btn { padding-inline: .9rem; }
 }
+
+/* ---------- Breathing room (2026-12-02) ----------
+   Expertise / industries: same tabs and copy; more room around the tab strip and inside the panel. */
+.tab-page { padding-block-end: clamp(4rem, 6.5vw, 7rem); }
+.tab-collection { margin-block-start: clamp(1.75rem, 3vw, 3rem); }
+.tab-strip { gap: .7rem; padding-block-end: clamp(1.5rem, 2.2vw, 2.25rem); }
+.tab-panel { gap: clamp(1.75rem, 4vw, 4.5rem); padding: clamp(1.6rem, 3.2vw, 3.5rem); }
+.tab-panel :is(h1,h2) { margin-block: .7rem 1rem; }
+.tab-panel-lead { line-height: 1.6; }
+.tab-panel-chip { margin-block-start: 1.4rem; }
+.tab-panel-section { margin-block-start: 1.75rem; }
+.tab-panel-section p { margin-block-start: .6rem; line-height: 1.75; }
+.tab-panel-actions { margin-block-start: 2.1rem; }
+.tab-caps { gap: .75rem; }
+.tab-caps li { padding: .9rem 1.05rem; line-height: 1.45; }

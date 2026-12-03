@@ -372,7 +372,7 @@ export function InquiryForm({
       >
         <fieldset disabled={isSubmitting} className="min-w-0 space-y-6">
           <div>
-            <h2 className="text-2xl font-bold text-ink">{heading ?? f.heading}</h2>
+            <h2 id="inquiry-form-title" className="text-2xl font-bold text-ink">{heading ?? f.heading}</h2>
             <p className="mt-1 text-sm text-ink-2">{f.instructions}</p>
           </div>
 

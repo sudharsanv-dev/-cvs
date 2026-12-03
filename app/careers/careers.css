@@ -162,6 +162,11 @@
 .car-role-shine::before { content: ""; position: absolute; top: -40%; bottom: -40%; left: 0; width: 34%; background: linear-gradient(105deg, transparent, rgb(200 235 255 / .18) 50%, transparent); transform: translateX(-160%) skewX(-14deg); }
 .car-role.is-tilting .car-role-shine::before, .car-role:focus-within .car-role-shine::before { transform: translateX(400%) skewX(-14deg); transition: transform 1s cubic-bezier(.3,.7,.2,1); }
 .car-empty { padding: 2rem 1rem; border: 1px dashed var(--edge); border-radius: 14px; text-align: center; color: rgb(234 242 255 / .8); }
+/* Openings API answered "no roles" or could not be reached: a notice with the email path, never Apply buttons. */
+.car-notice { display: grid; justify-items: center; gap: .7rem; padding: clamp(1.6rem, 3vw, 2.6rem) 1.2rem; border: 1px dashed var(--edge); border-radius: 14px; text-align: center; color: rgb(234 242 255 / .85); background: rgb(6 20 38 / .45); }
+.car-notice h3 { margin: 0; font-size: clamp(1.05rem, 1.3vw, 1.3rem); color: #f5f9ff; }
+.car-notice p { max-width: 60ch; margin: 0; line-height: 1.5; }
+.car-notice-icon { width: 2.2rem; height: 2.2rem; color: #8fd0ff; }
 
 /* ---------- Recruitment journey ---------- */
 .car-steps { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .8rem; text-align: center; }
@@ -281,3 +286,39 @@
   .car-ask-copy { padding: 0; border: 0; max-width: none; }
   .car-ask > .car-cta { width: 100%; justify-content: center; }
 }
+
+/* ---------- Breathing room (2026-12-02) ----------
+   Same content and layout; more space between bands, roomier cards and readable text. */
+.car-page { padding-block-end: clamp(4rem, 6.5vw, 7rem); }
+.car-hero { padding-block-end: clamp(1.75rem, 3vw, 3rem); }
+.car-hubs { padding: clamp(1.1rem, 1.5vw, 1.6rem); }
+.car-hubs ul { gap: .8rem; }
+.car-hub-text { gap: .15rem; }
+.car-hub-text span { line-height: 1.4; }
+.car-band { padding-block: clamp(3rem, 5.5vw, 5.75rem); gap: clamp(2rem, 4vw, 4.5rem); }
+.car-band-head h2 { margin-block-start: .75rem; }
+.car-band-lead { margin-block-start: 1rem; max-width: 36ch; font-size: clamp(.9rem, .96vw, 1.04rem); line-height: 1.65; }
+.car-perks { gap: clamp(1rem, 1.8vw, 2rem); }
+.car-perk { padding: clamp(1.3rem, 1.9vw, 2.1rem); }
+.car-perk h3 { margin-block: .9rem .5rem; }
+.car-perk p { font-size: clamp(.8rem, .86vw, .94rem); line-height: 1.6; }
+.car-tools { margin-block-end: clamp(1.25rem, 1.8vw, 1.75rem); }
+.car-roles { gap: clamp(1rem, 1.6vw, 1.75rem); }
+.car-role { padding: clamp(1.15rem, 1.5vw, 1.6rem); }
+.car-role h3 { line-height: 1.38; }
+.car-role-meta { margin-block: 1rem 1.25rem; line-height: 1.4; }
+.car-steps { gap: clamp(1rem, 1.6vw, 1.75rem); }
+.car-step h3 { margin-block: .9rem .4rem; }
+.car-step p { font-size: clamp(.76rem, .82vw, .9rem); line-height: 1.55; }
+/* Taller band, same inline padding and gaps: the contacts and button must still fit one row at 1440px+. */
+.car-ask { margin-block-start: clamp(1rem, 2vw, 2rem); padding-block: clamp(1.4rem, 2vw, 2.1rem); }
+.car-ask-copy p { margin-block-start: .5rem; line-height: 1.55; }
+@media (max-width: 760px) {
+  .car-band { padding-block: clamp(2.5rem, 10vw, 3.25rem); gap: 1.75rem; }
+  .car-band-lead { max-width: none; }
+  .car-steps { gap: 1.5rem; }
+  .car-step:not(:last-child)::after { height: calc(100% + 1.5rem); }
+}
+/* Wide screens: the one-row contacts left the button hanging past the band at 1920px (existing
+   bug); tighter gaps between the three contacts keep the row inside the band. */
+@media (min-width: 1440px) { .car-ask-contacts { gap: .6rem clamp(.9rem, 1vw, 1.25rem); } }

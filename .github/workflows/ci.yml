@@ -268,10 +268,13 @@ jobs:
           docker stop web-smoke
           docker rm web-smoke
 
+      # The startup-guard checks run without a database. Flyway is switched off for them only so that
+      # startup gets past the (unreachable) database and reaches the mail guards; Hikari connects lazily.
       - name: Smoke Test — Production API Startup Guard (Missing mail config must fail fast)
         run: |
           set +e
           output=$(docker run --rm \
+            -e SPRING_FLYWAY_ENABLED="false" \
             -e DB_URL="jdbc:mysql://127.0.0.1:3306/cvs_inquiry_test" \
             -e DB_USERNAME="cvs_app" \
             -e DB_PASSWORD="smoke_app_pw" \
@@ -290,7 +293,40 @@ jobs:
           }
           echo "OK: API container refused to start without mail configuration in production as expected."
 
-      - name: Smoke Test — End-to-End Production Profile Journey (Web -> API -> MySQL -> SMTP Sink)
+      - name: Smoke Test — Production API Startup Guard (Mail configured without required STARTTLS must fail fast)
+        run: |
+          expected="SMTP_STARTTLS_REQUIRED must be true under the production profile: mail could otherwise be sent without encryption if the server does not offer STARTTLS."
+          set +e
+          output=$(docker run --rm \
+            -e SPRING_FLYWAY_ENABLED="false" \
+            -e DB_URL="jdbc:mysql://127.0.0.1:3306/cvs_inquiry_test" \
+            -e DB_USERNAME="cvs_app" \
+            -e DB_PASSWORD="smoke_app_pw" \
+            -e SPRING_MAIL_HOST="smtp-sink" \
+            -e SPRING_MAIL_PORT="1025" \
+            -e INQUIRY_MAIL_ENABLED="true" \
+            -e INQUIRY_MAIL_FROM="inquiries@cloudvantagesolutions.com" \
+            -e INQUIRY_MAIL_TO="leads@cloudvantagesolutions.com" \
+            cvs-api:latest 2>&1)
+          exit_code=$?
+          set -e
+          echo "Negative test exit code: $exit_code"
+          if [ $exit_code -eq 0 ]; then
+            echo "FAILED: API container was expected to exit with error when STARTTLS is not required in production!"
+            exit 1
+          fi
+          echo "$output" | grep -qF "$expected" || {
+            echo "FAILED: Expected STARTTLS guard message not found in container output!"
+            echo "Output was: $output"
+            exit 1
+          }
+          if echo "$output" | grep -q "Started InquiryApplication"; then
+            echo "FAILED: API reported a successful start despite the STARTTLS guard!"
+            exit 1
+          fi
+          echo "OK: API container refused to start in production without SMTP_STARTTLS_REQUIRED=true."
+
+      - name: Smoke Test — End-to-End Production Profile Journey (Web -> API -> MySQL -> SMTP Sink over STARTTLS)
         run: |
           docker network create cvs-smoke-net
 
@@ -304,20 +340,67 @@ jobs:
 
           timeout 60 sh -c 'until docker exec mysql-smoke mysqladmin ping -h 127.0.0.1 -u root -psmoke_root_pw --silent; do sleep 2; done'
 
-          # 2. Start Mock SMTP Sink
+          # 2. Start the SMTP sink with STARTTLS REQUIRED (a plaintext send gets 530).
+          # Throwaway self-signed certificate generated on the runner (CN/SAN = smtp-sink); never committed.
+          SMTP_TLS_DIR="$RUNNER_TEMP/smtp-sink-tls"
+          mkdir -p "$SMTP_TLS_DIR"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 \
+            -subj "/CN=smtp-sink" -addext "subjectAltName=DNS:smtp-sink" \
+            -keyout "$SMTP_TLS_DIR/smtp-sink.key" -out "$SMTP_TLS_DIR/smtp-sink.crt" 2>/dev/null
+          chmod 600 "$SMTP_TLS_DIR/smtp-sink.key"
+          chmod 644 "$SMTP_TLS_DIR/smtp-sink.crt"
+
+          # The sink runs as the runner user so it can read the 0600 key; script and certs are mounted read-only.
           docker run -d --name smtp-sink --network cvs-smoke-net -p 1025:1025 -p 1026:1026 \
-            node:22-alpine node -e "$(< tools/smtp-sink.mjs)"
+            --user "$(id -u):$(id -g)" \
+            -v "$GITHUB_WORKSPACE/tools/smtp-sink.mjs:/sink/smtp-sink.mjs:ro" \
+            -v "$SMTP_TLS_DIR:/certs:ro" \
+            -e SINK_TLS_CERT=/certs/smtp-sink.crt \
+            -e SINK_TLS_KEY=/certs/smtp-sink.key \
+            -e SINK_REQUIRE_TLS=true \
+            node:22-alpine node /sink/smtp-sink.mjs
 
           timeout 30 sh -c 'until curl -s http://localhost:1026/health | grep -q "UP"; do sleep 1; done'
-          echo "OK: SMTP Sink is UP on port 1025."
+          curl --fail --silent http://localhost:1026/health | jq -e '.status == "UP" and .tls == "required"' >/dev/null || {
+            echo "FAILED: SMTP sink is not in STARTTLS-required mode"
+            docker logs smtp-sink
+            exit 1
+          }
+          echo "OK: SMTP Sink is UP on port 1025 with STARTTLS required."
 
-          # 3. Start Spring Boot API in Production Profile with throwaway mail config
+          # Plaintext delivery must be refused (530) and must not reach the sink.
+          printf 'Subject: plaintext probe\r\n\r\nplaintext probe\r\n' > "$RUNNER_TEMP/plain-probe.eml"
+          set +e
+          plain_out=$(curl --silent --show-error --url smtp://localhost:1025 \
+            --mail-from probe@example.com --mail-rcpt leads@example.com \
+            --upload-file "$RUNNER_TEMP/plain-probe.eml" 2>&1)
+          plain_exit=$?
+          set -e
+          echo "Plaintext probe exit code: $plain_exit ($plain_out)"
+          if [ $plain_exit -eq 0 ] || ! echo "$plain_out" | grep -q "530"; then
+            echo "FAILED: SMTP sink accepted (or did not reject with 530) a plaintext MAIL FROM"
+            exit 1
+          fi
+          curl --fail --silent http://localhost:1026/messages | jq -e '.count == 0' >/dev/null || {
+            echo "FAILED: plaintext probe reached the sink"
+            exit 1
+          }
+          echo "OK: SMTP sink rejected plaintext MAIL FROM with 530."
+
+          # 3. Start Spring Boot API in Production Profile with throwaway mail config.
+          # STARTTLS is required (as in production); JavaMail trusts exactly the throwaway sink certificate
+          # through a PEM SSL bundle (hostname smtp-sink is verified). Production defaults are unchanged:
+          # without SPRING_MAIL_SSL_BUNDLE the JVM default trust store is used.
           docker run -d --name api-smoke --network cvs-smoke-net -p 8080:8080 \
+            -v "$SMTP_TLS_DIR/smtp-sink.crt:/certs/smtp-sink.crt:ro" \
             -e DB_URL="jdbc:mysql://mysql-smoke:3306/cvs_inquiry_test?characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true" \
             -e DB_USERNAME="cvs_app" \
             -e DB_PASSWORD="smoke_app_pw" \
             -e SPRING_MAIL_HOST="smtp-sink" \
             -e SPRING_MAIL_PORT="1025" \
+            -e SMTP_STARTTLS_REQUIRED="true" \
+            -e SPRING_SSL_BUNDLE_PEM_SMTPSINK_TRUSTSTORE_CERTIFICATE="file:/certs/smtp-sink.crt" \
+            -e SPRING_MAIL_SSL_BUNDLE="smtpsink" \
             -e INQUIRY_MAIL_ENABLED="true" \
             -e INQUIRY_MAIL_FROM="inquiries@cloudvantagesolutions.com" \
             -e INQUIRY_MAIL_TO="leads@cloudvantagesolutions.com" \
@@ -405,18 +488,25 @@ jobs:
 
           if [ "$INQUIRY_COUNT" -ne 1 ] || [ "$OUTBOX_SENT" -ne 1 ]; then
             echo "FAILED: Unexpected database row counts!"
+            docker exec mysql-smoke mysql -u cvs_app -psmoke_app_pw -e "SELECT id, status, attempts, last_error FROM cvs_inquiry_test.outbox_event;" || true
+            docker logs api-smoke 2>&1 | tail -n 60
+            docker logs smtp-sink
             exit 1
           fi
 
-          # 9. Verify SMTP Sink received exactly 1 message
+          # 9. Verify SMTP Sink received exactly 1 message, delivered over STARTTLS
           curl --fail --silent http://localhost:1026/messages | jq -e --arg receipt "$REF_ID1" '
             .count == 1 and ($receipt | length) > 0 and
+            .messages[0].tls == true and
+            any(.messages[0].to[]; . == "<leads@cloudvantagesolutions.com>") and
             (.messages[0].data | contains($receipt) and contains("Interested in: payroll") and contains("Came from: /services/payroll"))
           ' >/dev/null || {
-            echo "FAILED: Expected one notification matching the submitted inquiry."
+            echo "FAILED: Expected one notification over STARTTLS matching the submitted inquiry."
+            curl --silent http://localhost:1026/messages | jq '{count, messages: [.messages[] | {from, to, tls, tlsProtocol}]}' || true
+            docker logs smtp-sink
             exit 1
           }
-          echo "OK: SMTP sink received exactly 1 message."
+          echo "OK: SMTP sink received exactly 1 message over STARTTLS."
 
           # Clean up
           docker stop web-smoke api-smoke mysql-smoke smtp-sink || true

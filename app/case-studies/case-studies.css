@@ -199,3 +199,14 @@
   .cs-metrics li { flex-direction: column; align-items: flex-start; gap: .3rem; padding-inline: .6rem; }
   .cs-metrics span { overflow-wrap: normal; }
 }
+
+/* ---------- Breathing room (2026-12-02) ----------
+   Same content; clearer gap between the hero and the scenarios, roomier cards. */
+.cs-hero-copy { padding-block-end: clamp(1.75rem, 3vw, 3.25rem); }
+.cs-lead { line-height: 1.55; }
+.cs-explorer { padding-block: clamp(1.5rem, 3vw, 3.25rem) clamp(1.5rem, 3vw, 3rem); }
+.cs-scenarios-title { margin-block-end: clamp(1.1rem, 1.6vw, 1.5rem); }
+.cs-toolbar { margin-block-end: clamp(1.75rem, 2.6vw, 2.5rem); }
+.cs-card-body { padding-block-end: clamp(1.3rem, 1.8vw, 1.9rem); }
+.cs-card-text { margin-block: .85rem 1.35rem; line-height: 1.6; }
+.cs-note { padding-block: 1rem clamp(4rem, 6.5vw, 7rem); line-height: 1.6; }

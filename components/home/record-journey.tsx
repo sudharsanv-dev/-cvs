@@ -16,6 +16,8 @@ export async function RecordJourney() {
         step: stage.step,
         service: stage.service,
         serviceShortTitle: service.shortTitle,
+        // A stage can opt out of the button while its destination has no matching content.
+        link: !("link" in stage && stage.link === false),
         record: stage.record,
         highlights: stage.highlights,
       },

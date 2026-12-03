@@ -606,50 +606,10 @@ main [id]:focus { outline: none; }
 }
 
 /* ------------------------------------------------------------------------------------------
-   Navbar Sun & Moon clock (components/live-clock.tsx) and the chatbot robot icon
-   (components/assistant/robot-icon.tsx). Dark navy face, thin metallic bezel, golden solar and
-   cool blue/silver lunar accents. All motion is off under reduced motion or the motion pause.
+   Chatbot robot icon (components/assistant/robot-icon.tsx). All motion is off under reduced
+   motion or the motion pause.
    ------------------------------------------------------------------------------------------ */
-:root {
-  --astro-sun: oklch(0.82 0.15 78);
-  --astro-dusk: oklch(0.74 0.16 55);
-  --astro-moon: oklch(0.8 0.07 250);
-  --astro-silver: oklch(0.88 0.015 264);
-  --robot-eye: oklch(0.86 0.14 205);
-}
-.astro-metal-a { stop-color: oklch(0.5 0.015 264); }
-.astro-metal-b { stop-color: oklch(0.92 0.008 264); }
-.astro-face-a { stop-color: oklch(0.27 0.04 262); }
-.astro-face-b { stop-color: oklch(0.14 0.035 262); }
-.astro-tick { stroke: color-mix(in oklch, var(--astro-silver) 45%, transparent); }
-.astro-tick-major { stroke: var(--astro-sun); }
-.astro-orbit { stroke: color-mix(in oklch, var(--astro-silver) 30%, transparent); }
-.astro-mountains { fill: color-mix(in oklch, var(--astro-moon) 12%, transparent); }
-.astro-arc-sun { stroke: var(--astro-sun); }
-.astro-arc-moon { stroke: var(--astro-moon); }
-.astro-sun-stop { stop-color: var(--astro-sun); }
-.astro-dusk-stop { stop-color: oklch(0.72 0.1 290); }
-.astro-moon-stop { stop-color: var(--astro-moon); }
-.astro-sun-fill { fill: var(--astro-sun); }
-.astro-sunset-fill { fill: var(--astro-dusk); }
-.astro-moon-fill { fill: var(--astro-moon); }
-.astro-fullmoon { fill: var(--astro-silver); }
-.astro-star { fill: var(--astro-silver); }
-.astro-cloud { fill: color-mix(in oklch, var(--astro-moon) 45%, var(--color-canvas)); }
-.astro-ray { stroke: var(--astro-sun); }
-.astro-horizon { stroke: color-mix(in oklch, var(--astro-sun) 60%, transparent); }
-.astro-light { fill: var(--astro-silver); filter: drop-shadow(0 0 3px var(--astro-silver)); }
-.astro-hub { fill: var(--astro-silver); }
-.astro-glow-sun { filter: drop-shadow(0 0 6px color-mix(in oklch, var(--astro-sun) 55%, transparent)); }
-.astro-glow-moon { filter: drop-shadow(0 0 5px color-mix(in oklch, var(--astro-moon) 50%, transparent)); }
-.astro-centre { fill: color-mix(in oklch, var(--color-canvas) 85%, black); stroke: color-mix(in oklch, var(--astro-silver) 35%, transparent); stroke-width: 1; }
-.astro-digital { fill: var(--color-ink); font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
-.astro-label { fill: var(--color-ink-3); font-size: 10px; font-weight: 500; }
-.astro-time-sun { fill: var(--astro-sun); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.astro-time-moon { fill: var(--astro-moon); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.astro-time-na { fill: var(--color-ink-3); font-size: 10px; font-style: italic; }
-.astro-trigger svg { filter: drop-shadow(0 0 4px color-mix(in oklch, var(--astro-silver) 18%, transparent)); }
-
+:root { --robot-eye: oklch(0.86 0.14 205); }
 /* Chatbot robot icon */
 .robot-shell-a { stop-color: oklch(0.9 0.03 230); }
 .robot-shell-b { stop-color: oklch(0.58 0.09 250); }
@@ -662,23 +622,16 @@ main [id]:focus { outline: none; }
 .robot-icon { filter: drop-shadow(0 0 3px color-mix(in oklch, var(--robot-eye) 45%, transparent)); transition: transform var(--dur-base) var(--ease-out); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .astro-panel { transition: opacity var(--dur-quick) var(--ease-out), translate var(--dur-quick) var(--ease-out); @starting-style { opacity: 0; translate: 0 -6px; } }
-  .astro-orbiter { animation: astro-orbit 24s linear infinite; }
-  /* Spin around the SVG centre (both dials are square viewBoxes); replaces a CSP-blocked inline style. */
-  .astro-orbiter { transform-box: view-box; transform-origin: 50% 50%; }
-  .astro-swap { animation: astro-swap 450ms var(--ease-out) both; }
   .robot-icon { animation: robot-float 3.2s var(--ease-in-out) infinite, robot-breathe 3.2s var(--ease-in-out) infinite; }
   .robot-eyes { animation: robot-blink 5s steps(1, end) infinite; transform-box: fill-box; transform-origin: center; }
   .assistant-launch:hover .robot-icon { transform: translateY(-1px) rotate(-6deg) scale(1.06); }
   .assistant-launch[aria-expanded="true"] .robot-eyes { animation: robot-wake 420ms var(--ease-out) both; }
 }
-@keyframes astro-orbit { to { rotate: 360deg; } }
-@keyframes astro-swap { from { opacity: 0; } }
 @keyframes robot-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -1.5px; } }
 @keyframes robot-breathe { 0%, 100% { filter: drop-shadow(0 0 2px color-mix(in oklch, var(--robot-eye) 30%, transparent)); } 50% { filter: drop-shadow(0 0 5px color-mix(in oklch, var(--robot-eye) 65%, transparent)); } }
 @keyframes robot-blink { 0%, 94%, 100% { scale: 1 1; } 96% { scale: 1 0.12; } }
 @keyframes robot-wake { 0% { scale: 1 1; } 40% { scale: 1.25 1.25; filter: brightness(1.4); } 100% { scale: 1 1; } }
-[data-motion-paused="true"] :is(.astro-orbiter, .robot-icon, .robot-eyes) { animation: none !important; }
+[data-motion-paused="true"] :is(.robot-icon, .robot-eyes) { animation: none !important; }
 
 /* ---- Signature Blue: lower homepage sections (journey, delivery, contact, footer) ---- */
 .sig-eyebrow { display: inline-flex; align-items: center; gap: 0.75rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: rgb(234 242 255 / 0.9); }

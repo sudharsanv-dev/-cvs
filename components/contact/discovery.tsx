@@ -1,3 +1,4 @@
+import { HashTargetFocus } from "@/components/a11y/hash-target-focus";
 import { PracticeHeading } from "@/components/practice-heading";
 import { getLocale, getSite } from "@/lib/i18n-server";
 import { InquiryForm } from "./inquiry-form";
@@ -20,7 +21,11 @@ export async function Discovery({ home = false, service, from }: { home?: boolea
   const band = home ? site.home.contactBand : null;
   const formHeading = band ? band.formTitle : contactPage.formHeading;
 
-  return <section id="contact" className={`site-container discovery-layout${band ? " discovery-band" : ""}`}>
+  // Jump target for same-page "#contact" links (the hero's "Talk to an Expert"): focus lands on the
+  // form wrapper, so the next Tab reaches the first form field (components/a11y/hash-target-focus.tsx).
+  return <section id="contact" data-hash-target="" aria-labelledby={band ? "home-contact" : undefined}
+    className={`site-container discovery-layout${band ? " discovery-band" : ""}`}>
+    <HashTargetFocus />
     <div className="discovery-intro">
       {band ? <header className="practice-heading">
         <p className="sig-eyebrow">{band.eyebrow}</p>
@@ -41,7 +46,7 @@ export async function Discovery({ home = false, service, from }: { home?: boolea
         <address className="office-links"><a href={`mailto:${brand.email}`} aria-label={direct.emailLabel + " " + brand.email}><bdi dir="ltr">{brand.email}</bdi></a><a href={brand.phoneHref}><span dir="ltr">{brand.phone}</span></a></address>
       </>}
     </div>
-    <div className="discovery-form">
+    <div className="discovery-form" data-hash-focus="" role="group" aria-labelledby="inquiry-form-title">
       <InquiryForm brand={brand} contactPage={contactPage} retryWords={ui.contactRetry} interest={ui.contactInterest}
         serviceOptions={collections.services.entries.map(s => ({value:s.slug, label:s.shortTitle ?? s.title}))}
         initialService={service} originPath={from} heading={formHeading} />
