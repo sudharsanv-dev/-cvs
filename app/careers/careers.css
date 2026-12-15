@@ -68,7 +68,7 @@
 .car-glint { inset: 0; overflow: hidden; mix-blend-mode: screen; -webkit-mask-image: radial-gradient(circle at 50% 42%, #000 26%, transparent 28%); mask-image: radial-gradient(circle at 50% 42%, #000 26%, transparent 28%); }
 .car-glint::before { content: ""; position: absolute; inset: -10% auto -10% 0; width: 20%; background: linear-gradient(100deg, transparent, rgb(255 255 255 / .28) 50%, transparent); transform: translateX(-120%) skewX(-14deg); }
 
-.car-hubs { align-self: center; padding: clamp(.85rem, 1.1vw, 1.15rem); border: 1px solid var(--sig-card-border, rgb(255 255 255 / .12)); border-radius: var(--sig-radius-card, 16px); background: var(--sig-card-bg); -webkit-backdrop-filter: blur(22px) saturate(165%); backdrop-filter: blur(22px) saturate(165%); box-shadow: var(--sig-card-shadow); }
+.car-hubs { align-self: center; padding: clamp(.85rem, 1.1vw, 1.15rem); border: 1px solid var(--sig-card-border, rgb(148 163 184 / .18)); border-radius: var(--sig-radius-card, 16px); background: var(--sig-card-bg); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--sig-card-shadow); }
 .car-hubs h2 { margin-block-end: .65rem; font-size: clamp(.94rem, 1.04vw, 1.12rem); font-weight: 650; color: #fff; }
 .car-hubs ul { display: grid; gap: .55rem; }
 .car-hub { position: relative; overflow: hidden; width: 100%; display: flex; align-items: center; gap: .75rem; min-height: 44px; padding: .6rem .8rem; border: 1px solid var(--sig-line, rgb(147 197 253 / .14)); border-radius: 12px; background: var(--sig-surface-inset, rgb(6 24 52 / .66)); color: inherit; text-align: start; cursor: pointer; transition: border-color .26s var(--sig-ease), background .26s var(--sig-ease), box-shadow .26s var(--sig-ease), translate .26s var(--sig-ease); }
@@ -98,11 +98,11 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  border: 1px solid var(--sig-card-border, rgb(255 255 255 / .12));
+  border: 1px solid var(--sig-card-border, rgb(148 163 184 / .18));
   border-radius: var(--sig-radius-sm, 14px);
   background: var(--sig-card-bg);
-  -webkit-backdrop-filter: blur(22px) saturate(165%);
-  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   box-shadow: var(--sig-card-shadow);
   transition: transform .36s var(--sig-ease), border-color .28s var(--sig-ease), box-shadow .28s var(--sig-ease), translate .28s var(--sig-ease);
 }
@@ -252,7 +252,7 @@
 .car-role.is-tilting .car-role-shine::before, .car-role:focus-within .car-role-shine::before { transform: translateX(400%) skewX(-14deg); transition: transform .95s cubic-bezier(.3,.7,.2,1); }
 .car-empty { padding: 2rem 1rem; border: 1px dashed var(--sig-card-border); border-radius: 14px; background: var(--sig-card-bg); text-align: center; color: rgb(234 242 255 / .8); }
 /* Openings API answered "no roles" or could not be reached: a notice with the email path, never Apply buttons. */
-.car-notice { display: grid; justify-items: center; gap: .65rem; padding: clamp(1.3rem, 2.5vw, 2.2rem) 1.2rem; border: 1px dashed var(--sig-card-border); border-radius: var(--sig-radius-card, 16px); text-align: center; color: rgb(226 238 255 / .88); background: var(--sig-card-bg); -webkit-backdrop-filter: blur(22px) saturate(165%); backdrop-filter: blur(22px) saturate(165%); box-shadow: var(--sig-card-shadow); }
+.car-notice { display: grid; justify-items: center; gap: .65rem; padding: clamp(1.3rem, 2.5vw, 2.2rem) 1.2rem; border: 1px dashed var(--sig-card-border); border-radius: var(--sig-radius-card, 16px); text-align: center; color: rgb(226 238 255 / .88); background: var(--sig-card-bg); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--sig-card-shadow); }
 .car-notice h3 { margin: 0; font-size: clamp(1.02rem, 1.25vw, 1.25rem); color: #f5f9ff; }
 .car-notice p { max-width: 60ch; margin: 0; line-height: 1.5; }
 .car-notice-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .65rem; margin-top: .35rem; }

@@ -1,17 +1,13 @@
 .reference-home {
-  --navy: #061834;
-  --edge: rgb(191 219 254 / .23);
-  background:
-    radial-gradient(ellipse 75% 46% at 50% 18%, rgb(30 98 206 / .26), transparent 68%),
-    radial-gradient(ellipse 64% 44% at 88% 48%, rgb(24 84 180 / .2), transparent 65%),
-    radial-gradient(ellipse 64% 44% at 12% 76%, rgb(20 72 158 / .18), transparent 65%),
-    var(--navy);
+  --navy: #081321;
+  --edge: rgb(148 163 184 / .2);
+  background: var(--navy);
   color: #F1F5F9;
   display: flow-root;
   overflow: clip;
 }
 :root:has(.reference-home) { --hero-header-h: 4.75rem; }
-body:has(.reference-home) { background: #061834; }
+body:has(.reference-home) { background: #081321; }
 body:has(.reference-home) > header {
   margin-block-end: calc(-1 * var(--hero-header-h));
 }
@@ -109,19 +105,19 @@ body:has(.reference-home) > header .site-container { max-width: 1520px; height: 
 .skyline-scrim, .skyline-scrim::before, .skyline-scrim::after { position: absolute; inset: 0; pointer-events: none; }
 .skyline-scrim {
   background:
-    linear-gradient(var(--hero-scrim-direction), rgb(6 24 52 / .66) 0%, rgb(6 24 52 / .34) 36%, transparent 62%),
-    linear-gradient(180deg, rgb(6 24 52 / .48) 0%, transparent 18%);
+    linear-gradient(var(--hero-scrim-direction), rgb(8 19 33 / .66) 0%, rgb(8 19 33 / .34) 36%, transparent 62%),
+    linear-gradient(180deg, rgb(8 19 33 / .48) 0%, transparent 18%);
 }
-/* Bottom edge fade into #061834 so lower-third Hero text stays crisp and merges into Solutions. */
+/* Bottom edge fade into #081321 so lower-third Hero text stays crisp and merges into Solutions. */
 .skyline-scrim::after {
   content: "";
-  background: linear-gradient(0deg, #061834 0%, rgb(6 24 52 / .86) 24%, rgb(6 24 52 / .42) 48%, transparent 68%);
+  background: linear-gradient(0deg, #081321 0%, rgb(8 19 33 / .86) 24%, rgb(8 19 33 / .42) 48%, transparent 68%);
 }
 /* Extra darkening only in daylight: with it, midday frames keep white copy >= 4.5:1 and the
    large blue headline >= 3:1 (checked against the brightest phase stills). */
 .skyline-scrim::before {
   content: ""; opacity: var(--hero-daylight, 1); transition: opacity 1.2s linear;
-  background: linear-gradient(var(--hero-scrim-direction), rgb(6 24 52 / .42) 0%, rgb(6 24 52 / .32) 40%, rgb(6 24 52 / .14) 56%, transparent 72%);
+  background: linear-gradient(var(--hero-scrim-direction), rgb(8 19 33 / .42) 0%, rgb(8 19 33 / .32) 40%, rgb(8 19 33 / .14) 56%, transparent 72%);
 }
 [dir="rtl"] .skyline-hero { --hero-scrim-direction: 278deg; }
 .skyline-copy { position: relative; z-index: 2; width: min(84.5%, 1490px); margin: 0 auto; text-align: start; display: grid; justify-items: start; }
@@ -191,8 +187,8 @@ body:has(.reference-home) .sig-footer { margin-top:0; background:#021426; }
   .home-service-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .home-delivery-layout { grid-template-columns:minmax(0, .86fr) minmax(0, 1.14fr); }
   .skyline-scrim { background:
-    linear-gradient(var(--hero-scrim-direction), rgb(6 24 52 / .68) 0%, rgb(6 24 52 / .38) 38%, transparent 64%),
-    linear-gradient(180deg, rgb(6 24 52 / .48) 0%, transparent 18%); }
+    linear-gradient(var(--hero-scrim-direction), rgb(8 19 33 / .68) 0%, rgb(8 19 33 / .38) 38%, transparent 64%),
+    linear-gradient(180deg, rgb(8 19 33 / .48) 0%, transparent 18%); }
 }
 @media(max-width:900px){
   .home-journey-layout { grid-template-columns:1fr; }
@@ -205,9 +201,9 @@ body:has(.reference-home) .sig-footer { margin-top:0; background:#021426; }
 @media(max-width:760px){
   .skyline-hero { min-height:clamp(37rem, 86svh, 46rem); align-content: end; --hero-fade: 5.5rem; padding-block:clamp(9.5rem, 19svh, 13.5rem) clamp(2rem, 5svh, 3.25rem); --hero-video-position: 62% 38%; --hero-video-zoom: 1.025; }
   .skyline-scrim { background:
-    linear-gradient(0deg, #061834 0%, rgb(6 24 52 / .82) 32%, rgb(6 24 52 / .52) 60%, rgb(6 24 52 / .24) 84%),
-    linear-gradient(180deg, rgb(6 24 52 / .55) 0%, transparent 18%); }
-  .skyline-scrim::before { background: linear-gradient(0deg, rgb(6 24 52 / .5) 0%, rgb(6 24 52 / .3) 56%, transparent 82%); }
+    linear-gradient(0deg, #081321 0%, rgb(8 19 33 / .82) 32%, rgb(8 19 33 / .52) 60%, rgb(8 19 33 / .24) 84%),
+    linear-gradient(180deg, rgb(8 19 33 / .55) 0%, transparent 18%); }
+  .skyline-scrim::before { background: linear-gradient(0deg, rgb(8 19 33 / .5) 0%, rgb(8 19 33 / .3) 56%, transparent 82%); }
   .skyline-copy { width:90%; }
   .skyline-copy h1 { max-width: 18ch; font-size:clamp(1.85rem, 6.8vw, 2.7rem); }
   .skyline-copy .sig-eyebrow { font-size:.7rem; }

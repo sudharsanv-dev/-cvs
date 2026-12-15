@@ -366,7 +366,7 @@ export const ar: Translation<SiteContent> = {
 
   collections: {
     services: {
-      title: "تصميم دقيق للبنية السحابية",
+      title: "تنفيذ وتكامل ودعم Oracle Fusion HCM.",
       description: "حلول مؤسسية شاملة مصممة حصريًا لـ Oracle Fusion HCM Cloud.",
       entries: [
         {

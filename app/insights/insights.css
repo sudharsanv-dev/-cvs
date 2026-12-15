@@ -96,11 +96,11 @@
   min-height: clamp(11.5rem, 13vw, 15rem);
   display: grid;
   align-items: center;
-  border: 1px solid var(--sig-card-border, rgb(255 255 255 / .12));
+  border: 1px solid var(--sig-card-border, rgb(148 163 184 / .18));
   border-radius: var(--sig-radius-card, 16px);
   background: var(--sig-card-bg);
-  -webkit-backdrop-filter: blur(24px) saturate(170%);
-  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   box-shadow: var(--sig-card-shadow);
   transition: border-color .3s var(--sig-ease), box-shadow .3s var(--sig-ease), translate .3s var(--sig-ease);
 }
@@ -161,11 +161,11 @@
   gap: clamp(.7rem, 1vw, 1.05rem);
   overflow: hidden;
   padding: clamp(.72rem, .95vw, 1rem);
-  border: 1px solid var(--sig-card-border, rgb(255 255 255 / .12));
+  border: 1px solid var(--sig-card-border, rgb(148 163 184 / .18));
   border-radius: var(--sig-radius-sm, 14px);
   background: var(--sig-card-bg);
-  -webkit-backdrop-filter: blur(22px) saturate(165%);
-  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   box-shadow: var(--sig-card-shadow);
   transition: transform .38s var(--sig-ease), border-color .28s var(--sig-ease), box-shadow .28s var(--sig-ease), translate .28s var(--sig-ease);
 }

@@ -29,6 +29,86 @@ interface JourneyInteractiveProps {
 
 const VALID_STAGE_PHOTOS = new Set(["hire", "core-hr", "time", "payroll", "growth", "retirement"]);
 
+type HandoffCopy = {
+  worker: string;
+  badge: string;
+  detail: string;
+  nextStage?: string;
+  nextLabel?: string;
+  tone: "shift" | "payroll" | "neutral";
+};
+
+function getHandoffCopy(stageId: string, arabic: boolean): HandoffCopy {
+  if (arabic) {
+    switch (stageId) {
+      case "time":
+        return {
+          worker: "نادية المنصور · العمليات (مثال توضيحي)",
+          badge: "تم اعتماد الوردية",
+          detail: "38.5 ساعة مُدققة وجاهزة للترحيل",
+          nextStage: "payroll",
+          nextLabel: "ترحيل الساعات إلى الرواتب",
+          tone: "shift",
+        };
+      case "payroll":
+        return {
+          worker: "نادية المنصور · العمليات (مثال توضيحي)",
+          badge: "الساعات جاهزة للرواتب",
+          detail: "تمت مزامنة 38.5 ساعة معتمدة والتحقق من الاستحقاق",
+          nextStage: "time",
+          nextLabel: "مراجعة اعتماد الوردية",
+          tone: "payroll",
+        };
+      default:
+        return {
+          worker: "نادية المنصور · سجل موظف موحّد",
+          badge: stageId === "hire" ? "تم قبول العرض" : stageId === "core-hr" ? "السجل الوظيفي نشط" : stageId === "growth" ? "توافق الأهداف والتعلّم" : "احتساب مستحقات نهاية الخدمة",
+          detail: "تدفق موحّد على سجل الموظف",
+          nextStage: "time",
+          nextLabel: "معاينة: اعتماد الوردية ← جاهزية الرواتب",
+          tone: "neutral",
+        };
+    }
+  }
+
+  switch (stageId) {
+    case "time":
+      return {
+        worker: "Sample worker: Nadia Al-Mansoor · Operations",
+        badge: "Shift approved",
+        detail: "38.5 hrs validated · Time card locked",
+        nextStage: "payroll",
+        nextLabel: "Send approved hours to Payroll",
+        tone: "shift",
+      };
+    case "payroll":
+      return {
+        worker: "Sample worker: Nadia Al-Mansoor · Operations",
+        badge: "Hours ready for payroll",
+        detail: "38.5 approved hrs synced · Retro & costing verified",
+        nextStage: "time",
+        nextLabel: "Review Shift approved state",
+        tone: "payroll",
+      };
+    default:
+      return {
+        worker: "Sample worker: Nadia Al-Mansoor · Unified record",
+        badge:
+          stageId === "hire"
+            ? "Offer accepted"
+            : stageId === "core-hr"
+              ? "Worker assignment active"
+              : stageId === "growth"
+                ? "Goals & learning aligned"
+                : "Final pay & record continuity",
+        detail: "Every stage updates one continuous employee record",
+        nextStage: "time",
+        nextLabel: "Try handoff: Shift approved → Payroll ready",
+        tone: "neutral",
+      };
+  }
+}
+
 export function JourneyInteractive({
   eyebrow,
   title,
@@ -44,6 +124,11 @@ export function JourneyInteractive({
   const current = stages[activeIndex] ?? stages[0];
   const photo = VALID_STAGE_PHOTOS.has(current.id) ? current.id : "hire";
   const go = (delta: number) => setActiveIndex((i) => (i + delta + stages.length) % stages.length);
+  const selectById = (id: string) => {
+    const idx = stages.findIndex((s) => s.id === id);
+    if (idx >= 0) setActiveIndex(idx);
+  };
+  const handoff = getHandoffCopy(current.id, arabic);
 
   return (
     <section id="journey" aria-labelledby="journey-title" className="home-journey">
@@ -119,6 +204,27 @@ export function JourneyInteractive({
               <div className="journey-heading-row">
                 <h3 className="text-[#F8FAFC]">{current.step}</h3>
                 <span className="journey-record-caption">{recordLabel}: {current.record}</span>
+              </div>
+              <div className="journey-handoff" data-tone={handoff.tone}>
+                <div className="journey-handoff-top">
+                  <span className="journey-handoff-worker">{handoff.worker}</span>
+                  <span className="journey-handoff-badge">{handoff.badge}</span>
+                </div>
+                <div className="journey-handoff-foot">
+                  <p>{handoff.detail}</p>
+                  {handoff.nextStage && handoff.nextLabel && (
+                    <button
+                      type="button"
+                      className="journey-handoff-btn"
+                      onClick={() => selectById(handoff.nextStage!)}
+                    >
+                      <span>{handoff.nextLabel}</span>
+                      <span aria-hidden="true" className="inline-block rtl:-scale-x-100">
+                        {handoff.nextStage === "time" && handoff.tone === "payroll" ? "←" : "→"}
+                      </span>
+                    </button>
+                  )}
+                </div>
               </div>
               <ul className="journey-highlights">
                 {current.highlights.map((item) => (

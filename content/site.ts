@@ -433,7 +433,7 @@ export const collections = {
    * [CONTENT_PENDING: owner to confirm the "99.98% Calculation Accuracy" claim before launch.]
    */
   services: {
-    title: "Precision-engineered cloud architecture.",
+    title: "Oracle Fusion HCM implementation, integrations and support.",
     description: "Comprehensive enterprise solutions tailored exclusively for Oracle Fusion HCM Cloud.",
     entries: [
       {

@@ -76,11 +76,11 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  border: 1px solid var(--sig-card-border, rgb(255 255 255 / .12));
+  border: 1px solid var(--sig-card-border, rgb(148 163 184 / .18));
   border-radius: var(--sig-radius-sm, 14px);
   background: var(--sig-card-bg);
-  -webkit-backdrop-filter: blur(22px) saturate(165%);
-  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   box-shadow: var(--sig-card-shadow);
   transition: transform .36s var(--sig-ease), border-color .28s var(--sig-ease), box-shadow .28s var(--sig-ease), translate .28s var(--sig-ease);
 }
@@ -186,11 +186,11 @@
 .abt-stats, .abt-cta-card {
   position: relative;
   overflow: hidden;
-  border: 1px solid var(--sig-card-border, rgb(255 255 255 / .12));
+  border: 1px solid var(--sig-card-border, rgb(148 163 184 / .18));
   border-radius: var(--sig-radius-card, 16px);
   background: var(--sig-card-bg);
-  -webkit-backdrop-filter: blur(22px) saturate(165%);
-  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   box-shadow: var(--sig-card-shadow);
   transition: border-color .28s var(--sig-ease), box-shadow .28s var(--sig-ease);
 }

@@ -31,11 +31,18 @@ export function classifyOpenings(data: unknown): OpeningsState {
  * edit shows on the careers page right away.
  */
 export async function loadOpenings(locale: Locale, timeoutMs = 2500): Promise<OpeningsState> {
+  const configured = Boolean(process.env.INQUIRY_API_URL?.trim());
   try {
     const res = await fetch(`${API}/api/v1/careers/openings?locale=${locale}`, { cache: "no-store", signal: AbortSignal.timeout(timeoutMs) });
-    if (!res.ok) return { status: "unavailable" };
-    return classifyOpenings(await res.json());
-  } catch {
+    if (!res.ok) {
+      console.warn(JSON.stringify({ event: "careers_openings_read", locale, configured, result: "unavailable", httpStatus: res.status }));
+      return { status: "unavailable" };
+    }
+    const state = classifyOpenings(await res.json());
+    console.info(JSON.stringify({ event: "careers_openings_read", locale, configured, result: state.status, count: state.status === "live" ? state.openings.length : 0 }));
+    return state;
+  } catch (err) {
+    console.warn(JSON.stringify({ event: "careers_openings_read", locale, configured, result: "unavailable", reason: err instanceof Error ? err.name : "fetch_failed" }));
     return { status: "unavailable" };
   }
 }
