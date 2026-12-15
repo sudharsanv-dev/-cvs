@@ -11,13 +11,15 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function NotFound() {
   const { ui } = await getSite();
   return (
-    <PageIntro eyebrow="404" title={ui.notFound.title} lead={ui.notFound.text}>
-      <div className="flex flex-wrap items-center gap-6 pb-[clamp(4rem,7vw,7rem)]">
-        <ButtonLink href="/">{ui.notFound.home}</ButtonLink>
-        <ButtonLink href="/contact" variant="text">
-          {ui.notFound.contact}
-        </ButtonLink>
-      </div>
-    </PageIntro>
+    <div className="sig-page">
+      <PageIntro eyebrow="404" title={ui.notFound.title} lead={ui.notFound.text}>
+        <div className="flex flex-wrap items-center gap-6 pb-[clamp(4rem,7vw,7rem)]">
+          <ButtonLink href="/">{ui.notFound.home}</ButtonLink>
+          <ButtonLink href="/contact" variant="text">
+            {ui.notFound.contact}
+          </ButtonLink>
+        </div>
+      </PageIntro>
+    </div>
   );
 }

@@ -28,19 +28,10 @@ export async function SiteHeader() {
   return (
     <header className="vt-anchor sticky top-0 z-50">
       <HeaderMotion>
-        <Link href="/" className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-full">
-          <span className="sr-only sm:hidden">{brand.name}</span>
-          <img
-            src={brand.logo.src}
-            width={brand.logo.width}
-            height={brand.logo.height}
-            alt=""
-            loading="eager"
-            className="h-9 w-auto rounded-[10px]"
-          />
-          <span className="hidden leading-tight sm:flex sm:flex-col">
-            <span className="text-[0.95rem] font-semibold tracking-tight text-white">{topBrand}</span>
-            {subBrand && <span className="text-[0.8rem] font-medium tracking-tight text-[rgb(234_242_255/0.82)]">{subBrand}</span>}
+        <Link href="/" className="flex min-h-11 shrink-0 items-center rounded-full px-1">
+          <span className="flex flex-col leading-tight">
+            <span className="text-[0.9rem] font-semibold tracking-tight text-white sm:text-[1rem]">{topBrand}</span>
+            {subBrand && <span className="text-[0.72rem] font-medium tracking-tight text-[rgb(198_226_255/0.84)] sm:text-[0.78rem]">{subBrand}</span>}
           </span>
         </Link>
 

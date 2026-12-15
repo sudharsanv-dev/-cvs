@@ -1,9 +1,9 @@
-import { getSite } from "@/lib/i18n-server";
+import { getLocale, getSite } from "@/lib/i18n-server";
 import { JourneyInteractive, type JourneyStageItem } from "./journey-interactive";
 
-/** Employee Lifecycle: interactive Oracle Fusion HCM journey (glass stage tiles). */
+/** Employee Lifecycle: interactive Oracle Fusion HCM journey (Concept 2 editorial showcase). */
 export async function RecordJourney() {
-  const { collections, home } = await getSite();
+  const [{ collections, home }, locale] = await Promise.all([getSite(), getLocale()]);
   const { journey } = home;
   const services = collections.services.entries;
 
@@ -33,6 +33,7 @@ export async function RecordJourney() {
       prevLabel={journey.prevLabel}
       nextLabel={journey.nextLabel}
       cta={journey.cta}
+      arabic={locale === "ar"}
       stages={stages}
     />
   );

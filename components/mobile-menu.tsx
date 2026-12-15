@@ -68,7 +68,7 @@ export function MobileMenu({
       <div
         id={panelId}
         hidden={!open}
-        className="menu-panel absolute inset-x-4 top-full mt-2 rounded-[20px] border border-[rgb(86_170_255/0.35)] bg-[#0F1C2E] shadow-panel"
+        className="menu-panel absolute inset-x-4 top-full mt-2 rounded-[20px] border border-[rgb(135_206_255/0.3)] bg-[#06182e]/88 backdrop-blur-2xl shadow-panel"
       >
         <nav aria-label={labels.mobileLabel} className="max-h-[calc(100dvh-6rem)] overflow-y-auto px-5 py-4">
           <ul>

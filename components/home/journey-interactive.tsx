@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { StageIcon } from "./lifecycle-art";
 import Link from "@/components/localized-link";
 
 export interface JourneyStageItem {
@@ -22,36 +23,89 @@ interface JourneyInteractiveProps {
   prevLabel: string;
   nextLabel: string;
   cta: string;
+  arabic?: boolean;
   stages: JourneyStageItem[];
 }
 
-export function JourneyInteractive({ eyebrow, title, intro, recordLabel, prevLabel, nextLabel, cta, stages }: JourneyInteractiveProps) {
+const VALID_STAGE_PHOTOS = new Set(["hire", "core-hr", "time", "payroll", "growth", "retirement"]);
+
+export function JourneyInteractive({
+  eyebrow,
+  title,
+  intro,
+  recordLabel,
+  prevLabel,
+  nextLabel,
+  cta,
+  arabic = false,
+  stages,
+}: JourneyInteractiveProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const current = stages[activeIndex] ?? stages[0];
+  const photo = VALID_STAGE_PHOTOS.has(current.id) ? current.id : "hire";
   const go = (delta: number) => setActiveIndex((i) => (i + delta + stages.length) % stages.length);
 
   return (
     <section id="journey" aria-labelledby="journey-title" className="home-journey">
       <div className="home-journey-layout">
-        {/* Left: glass detail card */}
-        <div className="sig-glass-card p-6 sm:p-8">
+        <div className="journey-copy">
           <p className="sig-eyebrow">{eyebrow}</p>
-          <h2 id="journey-title" className="mt-3 text-[clamp(1.9rem,3.4vw,2.6rem)] font-semibold leading-tight tracking-tight text-[#EAF2FF]">{title}</h2>
-          <p className="mt-3 max-w-[44ch] text-[rgb(234_242_255/0.78)]">{intro}</p>
+          <h2 id="journey-title" className="mt-3 text-[clamp(1.9rem,3.2vw,2.65rem)] font-semibold leading-tight tracking-tight text-[#F8FAFC]">
+            {title}
+          </h2>
+          <p className="mt-3 max-w-[54ch] text-[rgb(226_232_240/0.8)]">{intro}</p>
+        </div>
 
-          <div className="mt-6 flex items-center gap-3">
-            <ol className="flex flex-1 items-center gap-1.5" aria-hidden="true">
-              {stages.map((s, i) => (
-                <li key={s.id} className="flex flex-1 items-center gap-1.5 last:flex-none">
-                  <span className={`size-2.5 shrink-0 rounded-full border ${i === activeIndex ? "border-[#38A8FF] bg-[#38A8FF] shadow-[0_0_10px_#38A8FF]" : i < activeIndex ? "border-[#38A8FF] bg-[#38A8FF]/40" : "border-white/40"}`} />
-                  {i < stages.length - 1 && <span className="h-px flex-1 bg-white/25" />}
-                </li>
-              ))}
-            </ol>
+        <ol className="journey-steps" aria-labelledby="journey-title">
+          {stages.map((stage, i) => {
+            const active = i === activeIndex;
+            return (
+              <li key={stage.id} className="journey-step-row" data-active={active ? "true" : undefined}>
+                <span className="journey-step-num" dir="ltr" aria-hidden="true">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <button
+                  type="button"
+                  data-stage={stage.id}
+                  aria-controls="journey-detail"
+                  aria-pressed={active}
+                  onClick={() => setActiveIndex(i)}
+                >
+                  <span>{stage.step}</span>
+                </button>
+                <span className="journey-step-record" aria-hidden="true">
+                  {stage.record}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+
+        <div className="journey-panel sig-glass-card">
+          <div className="journey-card-media" aria-hidden="true">
+            <picture key={photo}>
+              <source srcSet={`/images/home-lifecycle/${photo}.avif`} type="image/avif" />
+              <img
+                src={`/images/home-lifecycle/${photo}.webp`}
+                width={900}
+                height={360}
+                alt=""
+                loading="eager"
+                decoding="async"
+              />
+            </picture>
+          </div>
+
+          <span className="journey-chip">
+            <StageIcon id={current.id} />
+            <span>{current.record}</span>
+          </span>
+
+          <div className="journey-controls">
             <button type="button" onClick={() => go(-1)} aria-label={prevLabel} aria-controls="journey-detail" className="sig-round-btn">
               <span aria-hidden="true">‹</span>
             </button>
-            <span className="rounded-full border border-[rgb(86_170_255/0.35)] px-3 py-1 text-xs font-semibold tabular-nums text-[#EAF2FF]">
+            <span className="journey-index" dir="ltr">
               {String(activeIndex + 1).padStart(2, "0")} / {String(stages.length).padStart(2, "0")}
             </span>
             <button type="button" onClick={() => go(1)} aria-label={nextLabel} aria-controls="journey-detail" className="sig-round-btn">
@@ -59,39 +113,43 @@ export function JourneyInteractive({ eyebrow, title, intro, recordLabel, prevLab
             </button>
           </div>
 
-          <div id="journey-detail" aria-live="polite" aria-atomic="true" className="mt-6 border-t border-[rgb(86_170_255/0.18)] pt-5">
-            <h3 className="text-xl font-semibold text-[#EAF2FF]">{current.step}</h3>
-            <p className="text-xs font-medium text-[#56B8FF]">
-              {current.serviceShortTitle} · {recordLabel}: {current.record}
-            </p>
-            <ul className="mt-3 space-y-1.5 text-sm text-[rgb(234_242_255/0.82)]">
-              {current.highlights.map((h) => (
-                <li key={h} className="flex gap-2">
-                  <span aria-hidden="true" className="text-[#56B8FF]">✓</span>
-                  {h}
-                </li>
-              ))}
-            </ul>
-            {/* The label names the destination page, so stages that share a service say so
-                ("See Talent & Recruiting (ORC)" for Hire and Talent Growth). */}
-            {current.link && (
-              <Link href={`/services/${current.service}`} className="sig-cta-pill mt-6 inline-flex min-h-11 items-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold">
-                <span>{cta} {current.serviceShortTitle}</span>
-                <span aria-hidden="true" className="inline-block rtl:-scale-x-100">↗</span>
-              </Link>
-            )}
-          </div>
-        </div>
+          <div id="journey-detail" aria-live="polite" aria-atomic="true" className="journey-detail">
+            <div key={current.id} className="journey-detail-body">
+              <span className="journey-accent-bar" aria-hidden="true" />
+              <div className="journey-heading-row">
+                <h3 className="text-[#F8FAFC]">{current.step}</h3>
+                <span className="journey-record-caption">{recordLabel}: {current.record}</span>
+              </div>
+              <ul className="journey-highlights">
+                {current.highlights.map((item) => (
+                  <li key={item}>
+                    <span aria-hidden="true" className="journey-check">✓</span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-        <div dir="ltr" className="lifecycle-art" data-tilt="scene">
-          <img src="/images/homepage/lifecycle.webp" width="586" height="326" alt="" loading="lazy" />
-          {stages.map((stage, index) => (
-            <button key={stage.id} type="button" data-stage={stage.id} dir="auto"
-              className="stage-hotspot" onClick={() => setActiveIndex(index)}
-              aria-pressed={index === activeIndex} aria-controls="journey-detail">
-              {stage.step}
-            </button>
-          ))}
+            <div className="journey-foot">
+              {current.link ? (
+                <Link href={`/services/${current.service}`} className="journey-cta-link">
+                  <span className="journey-cta-text">
+                    <span>{cta} {current.serviceShortTitle}</span>
+                    <span aria-hidden="true" className="service-pill-arrow rtl:-scale-x-100">↗</span>
+                  </span>
+                  <span className="service-card-go" aria-hidden="true">
+                    <svg className="service-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="m9 6 6 6-6 6" />
+                    </svg>
+                  </span>
+                </Link>
+              ) : (
+                <p className="journey-static-note">
+                  <span>{current.record} · {arabic ? "استمرارية نهاية الخدمة" : "End-of-lifecycle continuity"}</span>
+                </p>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </section>

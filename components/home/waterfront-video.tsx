@@ -23,7 +23,7 @@ import {
 
 /** Below this opacity a layer is invisible: it shows its still instead of decoding video. */
 const MIN_VIDEO_OPACITY = 0.02;
-const PLAYBACK_RATE = 0.75;
+const PLAYBACK_RATE = 0.55;
 
 type Layer = {
   video: HTMLVideoElement | null;
@@ -46,8 +46,12 @@ export function WaterfrontVideo() {
     const root = document.documentElement;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
-    const small = window.matchMedia("(max-width: 760px)").matches;
     const pixels = window.innerWidth * (window.devicePixelRatio || 1);
+    // A portrait hero crops the sides of a 16:9 frame. Its height can require
+    // more source pixels than the viewport width alone would suggest.
+    const density = window.devicePixelRatio || 1;
+    const small = window.matchMedia("(max-width: 760px)").matches &&
+      pixels <= 1280 && stage.clientHeight * density <= 720;
     const motionOff = () => motion.matches || root.dataset.motionPaused === "true";
     const stillsOnly = () => saveData || motionOff();
 

@@ -127,7 +127,7 @@ export const home = {
     title: "Accelerating Enterprise Value with Oracle Fusion HCM Cloud",
     titleWhite: "Accelerating Enterprise Value with",
     titleAccent: "Oracle Fusion HCM Cloud",
-    lead: "Strategy, implementation and managed services to modernize your workforce, enhance employee experience and drive measurable business value.",
+    lead: "Strategy, implementation and managed services for modern enterprise workforces.",
     primaryCta: { label: "Explore Our Expertise", href: "/services" },
     // Jumps to the Project Discovery form further down the homepage (navigation audit, fix B).
     secondaryCta: { label: "Talk to an Expert", href: "#contact" },
@@ -138,28 +138,28 @@ export const home = {
       {
         slug: "core-hr",
         title: "Core HR & Global Workforce",
-        summary: "Unified employee data, workforce management and global HR operations.",
+        summary: "Unified employee data and global HR operations.",
         icon: "people",
         miniature: "panels",
       },
       {
         slug: "talent",
         title: "Talent & Recruiting (ORC)",
-        summary: "End-to-end talent lifecycle from attraction to onboarding.",
+        summary: "Streamlined talent lifecycle from sourcing to onboarding.",
         icon: "calendar",
         miniature: "cubes",
       },
       {
         slug: "payroll",
         title: "Payroll & Compensation",
-        summary: "Accurate, compliant payroll and flexible compensation management.",
+        summary: "Accurate, compliant global payroll and rewards.",
         icon: "coins",
         miniature: "coins",
       },
       {
         slug: "integrations",
         title: "HDL & BI Reporting",
-        summary: "Secure data loading and actionable HCM analytics and reporting.",
+        summary: "High-speed data loading and actionable HCM analytics.",
         icon: "chart",
         miniature: "bars",
       },
@@ -180,11 +180,11 @@ export const home = {
     eyebrow: "Global delivery, local impact",
     titleWhite: "Global Workforce /",
     titleAccent: "Delivery Presence",
-    lead: "A connected delivery model that combines Oracle Fusion HCM expertise, distributed teams and enterprise-grade support to deliver consistent results across regions.",
+    lead: "Connected Oracle Fusion HCM delivery and 24/7 support across global hubs.",
     points: [
-      { icon: "globe", title: "Global Delivery", text: "Onshore strategy with offshore delivery centres in Chennai and Madurai, India." },
-      { icon: "people", title: "Distributed Teams", text: "Certified Oracle Fusion HCM consultants working as one extended team." },
-      { icon: "shield", title: "Enterprise Support", text: "Round-the-clock technical execution and support for clients in the Middle East and USA." },
+      { icon: "globe", title: "Global Delivery", text: "Onshore strategy with hubs in Chennai and Madurai." },
+      { icon: "people", title: "Distributed Teams", text: "Certified Oracle HCM consultants operating as one team." },
+      { icon: "shield", title: "Enterprise Support", text: "24/7 execution across the Middle East and USA." },
     ],
   },
   /** Home contact band heading (the form and office details are the existing Discovery section). */
@@ -192,7 +192,7 @@ export const home = {
     eyebrow: "Let's work together",
     titleWhite: "Start a",
     titleAccent: "Conversation",
-    lead: "Tell us about your goals. Our Oracle Fusion HCM experts will help you explore the right approach for your organization.",
+    lead: "Share your goals and connect directly with our Oracle Fusion HCM architects.",
     formTitle: "Project Discovery",
   },
   expertise: {
@@ -212,7 +212,7 @@ export const home = {
   journey: {
     eyebrow: "The Oracle Fusion HCM journey",
     title: "Employee Lifecycle",
-    intro: "A connected, modern employee journey on Oracle Fusion HCM — from hire to retirement, in one unified record.",
+    intro: "One unified Oracle Fusion HCM employee record — from hire to retirement.",
     recordLabel: "Employee record",
     /** Button prefix; the destination service name follows ("See Talent & Recruiting (ORC)"). */
     cta: "See",

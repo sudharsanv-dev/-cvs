@@ -149,7 +149,7 @@ export function LeaderGrid({
             aria-describedby="leader-dialog-role"
             onKeyDown={handleDialogKeyDown}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-[92vw] sm:max-w-[540px] md:max-w-[760px] h-[82vh] max-h-[600px] md:h-[490px] md:max-h-[88vh] bg-raised/95 text-ink rounded-card shadow-panel border border-hairline flex flex-col md:flex-row overflow-hidden backdrop-blur-xl"
+            className="glass glass-static relative w-full max-w-[92vw] sm:max-w-[540px] md:max-w-[760px] h-[82vh] max-h-[600px] md:h-[490px] md:max-h-[88vh] text-ink rounded-card flex flex-col md:flex-row overflow-hidden"
           >
             {/* Close Button in top-right corner */}
             <button

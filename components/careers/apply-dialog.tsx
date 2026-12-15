@@ -119,7 +119,7 @@ export function ApplyDialog({
       ref={dialogRef}
       aria-labelledby={`${id}-title`}
       onClose={onClose}
-      className="apply-dialog m-auto w-[min(36rem,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-card border border-hairline bg-raised p-0 text-ink shadow-panel backdrop:bg-black/60"
+      className="glass glass-static apply-dialog m-auto w-[min(36rem,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-card p-0 text-ink backdrop:bg-[#061834]/70 backdrop:backdrop-blur-md"
     >
       <div className="flex items-start justify-between gap-4 border-b border-hairline p-5">
         <div>

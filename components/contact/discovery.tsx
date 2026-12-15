@@ -49,6 +49,7 @@ export async function Discovery({ home = false, service, from }: { home?: boolea
     <div className="discovery-form" data-hash-focus="" role="group" aria-labelledby="inquiry-form-title">
       <InquiryForm brand={brand} contactPage={contactPage} retryWords={ui.contactRetry} interest={ui.contactInterest}
         serviceOptions={collections.services.entries.map(s => ({value:s.slug, label:s.shortTitle ?? s.title}))}
+        optionalLabel={band ? (locale === "ar" ? "الشركة والهاتف (اختياري)" : "Company and phone (optional)") : undefined}
         initialService={service} originPath={from} heading={formHeading} />
     </div>
   </section>;

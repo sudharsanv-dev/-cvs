@@ -8,6 +8,7 @@ import { headers } from "next/headers";
 import { entryJsonLd, jsonLdString } from "@/lib/seo";
 import { contactHref } from "@/lib/contact-link";
 import { Reveal } from "@/components/motion/reveal";
+import { TiltScope } from "@/components/home/tilt-scope";
 
 interface EntryDetailProps {
   basePath: string;
@@ -42,7 +43,7 @@ export async function EntryDetail({
     from: `/${basePath}/${entry.slug}`,
   });
   return (
-    <>
+    <TiltScope className="sig-page">
       <script
         type="application/ld+json"
         nonce={nonce}
@@ -69,16 +70,16 @@ export async function EntryDetail({
         </Link>
       </PageIntro>
 
-      <article className="site-container pb-[clamp(4rem,7vw,7rem)] pt-8">
+      <article className="site-container pb-[clamp(3.5rem,6vw,5.75rem)] pt-6">
         <div className="grid gap-5 lg:grid-cols-12">
-          <div className="space-y-5 lg:col-span-7 xl:col-span-8">
+          <div className="space-y-4 lg:col-span-7 xl:col-span-8">
             {/* Body text */}
             <Reveal>
-              <div className="glass squircle space-y-8 rounded-card p-7 md:p-10">
+              <div className="glass squircle space-y-6 rounded-card p-5 sm:p-7">
                 {entry.sections.map((section, i) => (
-                  <section key={section.title ?? i} className="space-y-4">
-                    {section.title && <h2 className="text-2xl font-bold md:text-3xl text-ink">{section.title}</h2>}
-                    <p className="text-measure text-lg leading-relaxed text-ink-2">{section.text}</p>
+                  <section key={section.title ?? i} className="space-y-3">
+                    {section.title && <h2 className="text-xl font-bold md:text-2xl text-ink">{section.title}</h2>}
+                    <p className="text-measure text-base md:text-lg leading-relaxed text-ink-2">{section.text}</p>
                   </section>
                 ))}
               </div>
@@ -87,7 +88,7 @@ export async function EntryDetail({
             {/* Key capabilities (services) with staggered list & popping highlight chip */}
             {entry.capabilities && entry.capabilities.length > 0 && (
               <Reveal stagger={0.05}>
-                <section aria-labelledby="capabilities-title" className="glass squircle rounded-card p-7 md:p-10">
+                <section aria-labelledby="capabilities-title" className="glass squircle rounded-card p-5 sm:p-7">
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <h2 id="capabilities-title" className="text-xl font-semibold md:text-2xl text-ink">
                       {collectionLabels.capabilitiesTitle}
@@ -128,11 +129,11 @@ export async function EntryDetail({
             {/* Contextual inquiry block (plan §8.1) */}
             {!entry.capabilities && (
               <Reveal>
-                <div className="glass squircle rounded-card p-7 md:p-10">
-                  <Eyebrow className="mb-4">{collectionLabels.inquiry.eyebrow}</Eyebrow>
-                  <h2 className="text-xl font-bold md:text-2xl text-ink">{collectionLabels.inquiry.title}</h2>
-                  <p className="text-measure mt-3 text-base md:text-lg text-ink-2">{collectionLabels.inquiry.text}</p>
-                  <ButtonLink href={contact} className="mt-6">
+                <div className="glass squircle rounded-card p-5 sm:p-7">
+                  <Eyebrow className="mb-3">{collectionLabels.inquiry.eyebrow}</Eyebrow>
+                  <h2 className="text-lg font-bold md:text-xl text-ink">{collectionLabels.inquiry.title}</h2>
+                  <p className="text-measure mt-2 text-base text-ink-2">{collectionLabels.inquiry.text}</p>
+                  <ButtonLink href={contact} className="mt-5">
                     {collectionLabels.inquiry.cta}
                   </ButtonLink>
                 </div>
@@ -144,7 +145,7 @@ export async function EntryDetail({
           {otherEntries.length > 0 && (
             <aside aria-labelledby="other-entries-title" className="lg:col-span-5 xl:col-span-4">
               <Reveal y={24}>
-                <div className="glass squircle rounded-card p-7 md:p-8">
+                <div className="glass squircle rounded-card p-5 sm:p-6">
                   <h2 id="other-entries-title" className="text-lg font-semibold text-ink">
                     {otherTitle}
                   </h2>
@@ -174,7 +175,7 @@ export async function EntryDetail({
           )}
         </div>
       </article>
-    </>
+    </TiltScope>
   );
 }
 

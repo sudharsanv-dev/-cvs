@@ -39,7 +39,9 @@
     ".next-ar/types/**/*.ts",
     ".next-ar/dev/types/**/*.ts",
     ".next-hero/types/**/*.ts",
-    ".next-hero/dev/types/**/*.ts"
+    ".next-hero/dev/types/**/*.ts",
+    ".next-locale/types/**/*.ts",
+    ".next-locale/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",

@@ -1,44 +1,94 @@
 .reference-home {
-  --navy: #021426;
-  --edge: rgb(85 175 242 / .36);
-  background: radial-gradient(ellipse at 50% 29%, #082543 0, transparent 37%), var(--navy);
-  color: #f0f7ff;
+  --navy: #061834;
+  --edge: rgb(191 219 254 / .23);
+  background:
+    radial-gradient(ellipse 75% 46% at 50% 18%, rgb(30 98 206 / .26), transparent 68%),
+    radial-gradient(ellipse 64% 44% at 88% 48%, rgb(24 84 180 / .2), transparent 65%),
+    radial-gradient(ellipse 64% 44% at 12% 76%, rgb(20 72 158 / .18), transparent 65%),
+    var(--navy);
+  color: #F1F5F9;
   display: flow-root;
+  overflow: clip;
 }
-body:has(.reference-home) { background: #021426; }
-body:has(.reference-home) > header > div { background: #021224; border-bottom: 1px solid #15334a; }
-body:has(.reference-home) > header .site-container { max-width: 1740px; height: clamp(4rem, 4.4vw, 5rem); padding-inline: clamp(1rem, 3vw, 4rem); }
-/* ===================== Hero: local-time waterfront video + floating glass logo =====================
+:root:has(.reference-home) { --hero-header-h: 4.75rem; }
+body:has(.reference-home) { background: #061834; }
+body:has(.reference-home) > header {
+  margin-block-end: calc(-1 * var(--hero-header-h));
+}
+body:has(.reference-home) > header > div {
+  border-bottom: 1px solid rgb(191 219 254 / .24);
+  background: linear-gradient(180deg var(--in-oklab), rgb(16 48 98 / .58), rgb(7 26 56 / .46));
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  backdrop-filter: blur(28px) saturate(190%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .26), 0 18px 42px -20px rgb(2 10 26 / .85);
+}
+@media (min-width: 1280px) {
+  :root:has(.reference-home) { --hero-header-h: 5.25rem; }
+  body:has(.reference-home) > header {
+    padding: .75rem clamp(1rem, 3vw, 2.5rem) 0;
+  }
+  body:has(.reference-home) > header > div {
+    max-width: min(92%, 1520px);
+    margin-inline: auto;
+    border: 1px solid rgb(191 219 254 / .24);
+    border-radius: 999px;
+  }
+}
+body:has(.reference-home) > header .site-container { max-width: 1520px; height: clamp(4rem, 4.4vw, 4.5rem); padding-inline: clamp(1rem, 2.2vw, 2rem); }
+/* ===================== Hero: local-time waterfront video =====================
    Tune the hero from these custom properties; nothing here needs the video re-edited.
-   --hero-logo-*   size, position (from the bottom / inline-end corner) and 3D hover of the glass logo
    --hero-video-*  zoom and framing of the background video
    --hero-daylight 0 (night) … 1 (midday), set by waterfront-video.tsx from the visitor's clock;
                    it strengthens the text scrim in bright daylight. Without JS it stays 1 (safest). */
 .skyline-hero {
-  --hero-logo-width: clamp(13rem, 28vw, 36rem);
-  --hero-logo-width-sm: min(62vw, 16rem);   /* phones: logo sits below the buttons */
-  --hero-logo-inline-end: clamp(1rem, 6.5vw, 8rem);
-  --hero-logo-bottom: clamp(1.5rem, 13vh, 9rem);
-  --hero-logo-hover-lift: 10px;
-  --hero-logo-hover-tilt: 4deg;
-  --hero-logo-hover-duration: 9s;
-  --hero-video-zoom: 1.08;
-  --hero-video-position: 50% 58%;
-  --hero-scrim-direction: 90deg;
-  /* Height of the bottom fade of the video/poster artwork (~122px at 1440, ~56px on phones). */
-  --hero-fade: clamp(3.5rem, 8.5vw, 8rem);
+  --hero-video-zoom: 1.035;
+  --hero-video-position: 50% 34%;
+  --hero-scrim-direction: 84deg;
+  --hero-fade: clamp(5rem, 11svh, 8rem);
   position: relative; isolation: isolate; overflow: hidden;
-  display: grid; align-content: center;
-  /* Fill the first screen below the header, but never taller than a landscape frame (portrait tablets). */
-  min-height: clamp(34rem, min(calc(100svh - clamp(4rem, 4.4vw, 5rem)), 78vw), 64rem);
-  padding-block: clamp(2rem, 6vh, 4rem) clamp(5rem, 16vh, 11rem);
+  /* Push copy cleanly into the lower waterfront third so Doha's skyline towers stand unobstructed above. */
+  display: grid; align-content: end;
+  min-height: clamp(41rem, min(93svh, 59vw), 54rem);
+  padding-block: clamp(12rem, 24vh, 18rem) clamp(2rem, 4.2vh, 3rem);
 }
+.hero-motion, .hero-scroll {
+  position: absolute; bottom: 1.4rem;
+  display: grid; place-items: center; width: 44px; height: 44px;
+  border: 1px solid rgb(191 219 254 / .24); border-radius: 50%; background: rgb(12 40 84 / .48);
+  -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), 0 8px 20px -10px rgb(2 10 26 / .8);
+}
+.hero-scroll { left: 50%; translate: -50% 0; transition: border-color .2s, background-color .2s; }
+.hero-motion {
+  inset-inline-start: max(7.75%, (100% - 1490px) / 2);
+  display: inline-flex; gap: .5rem; align-items: center; justify-content: center;
+  width: auto; border-radius: 2rem; padding-inline: .95rem;
+  font-size: .8rem; font-weight: 550; cursor: pointer;
+}
+:is(.hero-motion, .hero-scroll):is(:hover, :focus-visible) { border-color: var(--color-focus); }
+@media (max-width: 1050px) { .hero-motion { inset-inline-start: 5%; } }
+@media (max-width: 760px), (max-height: 600px) {
+  .hero-motion { width: 44px; padding: 0; }
+  .hero-motion span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-height: 600px) and (min-width: 761px) {
+  .hero-scroll { display: none; }
+  .hero-motion { bottom: auto; top: 1rem; inset-inline: auto 5%; }
+}
+@media (prefers-reduced-motion: reduce) { .hero-motion { display: none; } }
+#service-cards { scroll-margin-top: clamp(4rem, 4.4vw, 5rem); }
+@media (max-width: 480px) { .skyline-actions a { justify-content: center; width: 100%; } }
 .skyline-art { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: var(--navy); }
 /* Bottom edge: the artwork layer (posters, video, scrim) fades out over --hero-fade, so the page's own
    background - the same one the Solutions section sits on - shows through. No painted band, so no seam.
-   Eased stops avoid a visible start line. Text, buttons and the logo sit above this layer and stay crisp. */
+   Eased stops avoid a visible start line. Text and buttons sit above this layer and stay crisp. */
 .skyline-art {
-  --hero-fade-mask: linear-gradient(0deg, transparent 0, rgb(0 0 0 / .18) calc(var(--hero-fade) * .3), rgb(0 0 0 / .6) calc(var(--hero-fade) * .62), #000 var(--hero-fade));
+  --hero-fade-mask: linear-gradient(0deg,
+    transparent 0,
+    rgb(0 0 0 / .06) calc(var(--hero-fade) * .22),
+    rgb(0 0 0 / .32) calc(var(--hero-fade) * .48),
+    rgb(0 0 0 / .74) calc(var(--hero-fade) * .76),
+    #000 var(--hero-fade));
   -webkit-mask-image: var(--hero-fade-mask); mask-image: var(--hero-fade-mask);
 }
 .waterfront {
@@ -47,7 +97,7 @@ body:has(.reference-home) > header .site-container { max-width: 1740px; height: 
      set before first paint by the script in skyline-hero.tsx, kept current by waterfront-video.tsx.
      Without JS: the sunset still. The two looping video layers crossfade on top. */
   background: var(--navy) var(--waterfront-poster-a, image-set(url("/videos/posters/phase-50-960.webp") 1x, url("/videos/posters/phase-50-1920.webp") 2x)) var(--hero-video-position) / cover no-repeat;
-  transform: scale(var(--hero-video-zoom)) translate3d(calc(var(--tx, 0) * -12px), calc(var(--ty, 0) * -7px), 0);
+  transform: scale(var(--hero-video-zoom)) translate3d(calc(var(--tx, 0) * -7px), calc(var(--ty, 0) * -4px), 0);
   transition: transform .9s cubic-bezier(.22,1,.36,1);
 }
 .waterfront::before {
@@ -56,67 +106,46 @@ body:has(.reference-home) > header .site-container { max-width: 1740px; height: 
   opacity: var(--waterfront-mix, 0);
 }
 .waterfront video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--hero-video-position); pointer-events: none; transition: opacity .8s linear; }
-.skyline-scrim, .skyline-scrim::before { position: absolute; inset: 0; pointer-events: none; }
+.skyline-scrim, .skyline-scrim::before, .skyline-scrim::after { position: absolute; inset: 0; pointer-events: none; }
 .skyline-scrim {
   background:
-    linear-gradient(var(--hero-scrim-direction), rgb(1 13 28 / .66) 0%, rgb(1 13 28 / .55) 32%, rgb(1 13 28 / .32) 48%, rgb(1 13 28 / .1) 60%, transparent 72%),
-    linear-gradient(180deg, rgb(2 20 38 / .45) 0%, transparent 14%);
+    linear-gradient(var(--hero-scrim-direction), rgb(6 24 52 / .66) 0%, rgb(6 24 52 / .34) 36%, transparent 62%),
+    linear-gradient(180deg, rgb(6 24 52 / .48) 0%, transparent 18%);
+}
+/* Bottom edge fade into #061834 so lower-third Hero text stays crisp and merges into Solutions. */
+.skyline-scrim::after {
+  content: "";
+  background: linear-gradient(0deg, #061834 0%, rgb(6 24 52 / .86) 24%, rgb(6 24 52 / .42) 48%, transparent 68%);
 }
 /* Extra darkening only in daylight: with it, midday frames keep white copy >= 4.5:1 and the
    large blue headline >= 3:1 (checked against the brightest phase stills). */
 .skyline-scrim::before {
   content: ""; opacity: var(--hero-daylight, 1); transition: opacity 1.2s linear;
-  background: linear-gradient(var(--hero-scrim-direction), rgb(1 13 28 / .45) 0%, rgb(1 13 28 / .42) 40%, rgb(1 13 28 / .3) 52%, rgb(1 13 28 / .12) 62%, transparent 72%);
+  background: linear-gradient(var(--hero-scrim-direction), rgb(6 24 52 / .42) 0%, rgb(6 24 52 / .32) 40%, rgb(6 24 52 / .14) 56%, transparent 72%);
 }
-[dir="rtl"] .skyline-hero { --hero-scrim-direction: 270deg; }
-.hero-logo {
-  position: absolute; z-index: 1; pointer-events: none;
-  /* The asset no longer has its base plate (it was 7.4% of the width tall): lift by that much so the
-     cloud keeps its approved position. */
-  inset-inline-end: var(--hero-logo-inline-end); bottom: calc(var(--hero-logo-bottom) + var(--hero-logo-width) * .074);
-  width: var(--hero-logo-width);
-  translate: calc(var(--tx, 0) * 16px) calc(var(--ty, 0) * 9px);
-  transition: translate .9s cubic-bezier(.22,1,.36,1);
+[dir="rtl"] .skyline-hero { --hero-scrim-direction: 278deg; }
+.skyline-copy { position: relative; z-index: 2; width: min(84.5%, 1490px); margin: 0 auto; text-align: start; display: grid; justify-items: start; }
+.skyline-copy h1 { max-width: 17.5em; text-wrap: balance; color: #F8FAFC; margin: .5rem 0 .7rem; font-size: clamp(2.1rem, 3.05vw, 3.35rem); font-weight: 600; line-height: 1.08; letter-spacing: -.035em; text-shadow: 0 2px 24px rgb(0 6 16 / .65); }
+.skyline-copy em { display: block; font-style: normal; color: #7CC4FF; text-shadow: 0 2px 18px rgb(0 6 16 / .72); }
+.skyline-copy .sig-eyebrow {
+  justify-content: flex-start;
+  width: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: rgb(226 236 248 / .84);
+  text-shadow: 0 1px 10px rgb(0 6 16 / .75);
 }
-/* Stage: the cloud and its ring lights tilt together. The lights are two copies of the same SVG:
-   one behind the image (back arcs, hidden by the cloud) and one in front (front arcs). */
-.hero-logo-stage { position: relative; transform-origin: 50% 60%; }
-.hero-logo img { position: relative; display: block; width: 100%; height: auto; filter: drop-shadow(0 1.1rem 1.5rem rgb(0 12 32 / .38)); }
-.hero-ring-lights { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; display: none; }
-.hero-ring-front { z-index: 1; }
-.hero-ring-lights path { fill: none; stroke-linecap: round; }
-/* Dash lengths are in pathLength units (each ring = 1000). Leading ends line up: offset starts at --len.
-   --len and the keyframes must both be lengths (px): a number-to-length pair animates discretely. */
-.hero-ring-lights .ring-glow  { --len: 16px; stroke: rgb(86 184 255 / .42); stroke-width: 34; stroke-dasharray: 16 984; }
-.hero-ring-lights .ring-trail { --len: 50px; stroke: rgb(225 242 255 / .7); stroke-width: 6; stroke-dasharray: 50 950; }
-.hero-ring-lights .ring-head  { --len: 3px; stroke: #fff; stroke-width: 15; stroke-dasharray: 3 997; }
-@media (prefers-reduced-motion: no-preference) {
-  .hero-logo-stage { animation: hero-logo-hover var(--hero-logo-hover-duration) ease-in-out infinite; will-change: transform; }
-  .hero-ring-lights { display: block; }
-  .hero-ring-lights .ring-a path { animation: hero-ring-orbit 11s linear infinite; }
-  /* Ring B's path is traced the other way round: run it backwards so both lights orbit clockwise. */
-  .hero-ring-lights .ring-b path { --len: 0px; animation: hero-ring-orbit 15s linear infinite reverse; }
+.skyline-copy .sig-eyebrow::before {
+  width: 1.5rem; height: 1.5px; border-radius: 1px;
+  background: #60A5FA; box-shadow: none;
 }
-/* Motion pause (footer control): the clean static logo, not a frozen frame. */
-[data-motion-paused="true"] .hero-logo-stage { animation: none !important; transform: none; }
-[data-motion-paused="true"] .hero-ring-lights { display: none !important; }
-@keyframes hero-logo-hover {
-  0%, 100% { transform: perspective(1100px) translate3d(0, 0, 0) rotateX(calc(var(--hero-logo-hover-tilt) * .5)) rotateY(calc(var(--hero-logo-hover-tilt) * -1)); }
-  25% { transform: perspective(1100px) translate3d(0, calc(var(--hero-logo-hover-lift) * -.6), 0) rotateX(calc(var(--hero-logo-hover-tilt) * -.4)) rotateY(calc(var(--hero-logo-hover-tilt) * -.25)); }
-  50% { transform: perspective(1100px) translate3d(0, calc(var(--hero-logo-hover-lift) * -1), 0) rotateX(calc(var(--hero-logo-hover-tilt) * -.75)) rotateY(var(--hero-logo-hover-tilt)); }
-  75% { transform: perspective(1100px) translate3d(0, calc(var(--hero-logo-hover-lift) * -.5), 0) rotateX(calc(var(--hero-logo-hover-tilt) * .25)) rotateY(calc(var(--hero-logo-hover-tilt) * .4)); }
-}
-@keyframes hero-ring-orbit {
-  from { stroke-dashoffset: var(--len); }
-  to { stroke-dashoffset: calc(var(--len) - 1000px); }
-}
-.skyline-copy { position: relative; z-index: 2; width: min(84.5%, 1490px); margin: 0 auto; }
-.skyline-copy h1 { max-width: 9.4em; color: #f3f7ff; margin: .55rem 0 .65rem; font-size: clamp(2.4rem, 2.95vw, 3.75rem); font-weight: 640; line-height: .99; letter-spacing: -.045em; text-shadow: 0 2px 22px rgb(0 10 26 / .55); }
-.skyline-copy em { font-style: normal; color: #12a9fa; text-shadow: 0 0 1px rgb(0 10 26 / .5), 0 2px 18px rgb(0 10 26 / .7); }
-.skyline-copy .sig-eyebrow { text-shadow: 0 1px 10px rgb(0 10 26 / .7); }
-.skyline-intro { max-width: min(39ch, 38vw); font-size: clamp(.94rem, 1.03vw, 1.13rem); line-height: 1.34; color: #f1f6ff; text-shadow: 0 1px 10px rgb(0 8 22 / .8); }
-.skyline-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-block-start: 1rem; }
-.skyline-actions a { display: inline-flex; align-items: center; gap: .55rem; min-height: 42px; padding: .62rem 1.2rem; font-weight: 600; font-size: .9rem; border-radius: 4rem; }
+.skyline-intro { max-width: min(52ch, 48vw); margin-inline: 0; font-size: clamp(.92rem, 1vw, 1.02rem); line-height: 1.5; color: rgb(241 245 249 / .9); text-shadow: 0 1px 12px rgb(0 6 16 / .85); text-wrap: pretty; }
+.skyline-actions { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: .75rem; margin-block-start: 1.05rem; }
+.skyline-actions a { display: inline-flex; align-items: center; gap: .55rem; min-height: 46px; padding: .62rem 1.2rem; font-weight: 600; font-size: .9rem; border-radius: 4rem; }
 .skyline-actions svg { width: 1rem; height: 1rem; }
 .reference-home .sig-cta-pill, body:has(.reference-home) header .sig-cta-pill, .reference-home .discovery-form button[type="submit"] {
   color: white; border: 1px solid var(--sig-cta-border); background: var(--sig-cta-bg);
@@ -124,14 +153,11 @@ body:has(.reference-home) > header .site-container { max-width: 1740px; height: 
 }
 /* The box-shadow above replaces Tailwind's focus ring: give the home form submit a visible outline (WCAG 2.4.7). */
 .reference-home .discovery-form button[type="submit"]:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
-[dir="rtl"] .skyline-copy h1 { max-width: 13ch; line-height: 1.17; }
+[dir="rtl"] .skyline-copy h1 { max-width: min(21ch, 100%); line-height: 1.18; }
 /* Service cards: their own section directly below the hero. */
 .home-services { width: min(85.5%, 1500px); margin: 0 auto; padding-block: clamp(1.75rem,3.2vw,3.5rem) clamp(1rem,1.7vw,2rem); }
 .home-service-grid { display:grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(.65rem,1.05vw,1.25rem); }
 .home-service { isolation:isolate; display:flex; flex-direction:column; justify-content:flex-end; position:relative; min-height:clamp(10.3rem,11vw,13rem); padding:clamp(.9rem,1.32vw,1.5rem); overflow:hidden; border:1px solid var(--edge); border-radius:clamp(14px,1.2vw,22px); background:linear-gradient(145deg,#152d45,#06192e 56%,#0c2137); }
-.home-service .service-art { position:absolute; top:0; inset-inline-end:0; width:57%; height:72%; object-fit:contain; object-position:top right; z-index:-1; mask-image:linear-gradient(0deg,transparent,#000 28%); transition:transform .3s; }
-.service-symbol { margin-bottom:auto; color:#eefaff; }
-.service-symbol svg { width:clamp(1.45rem,1.8vw,2rem); height:auto; }
 .home-service h3 { font-size:clamp(1rem,1.19vw,1.35rem); line-height:1.1; letter-spacing:-.035em; font-weight:650; margin-block:.65rem .35rem; max-width:16ch; text-shadow:0 1px 9px #06182d; }
 .home-service p { font-size:clamp(.82rem,.95vw,1.03rem); line-height:1.32; color:#e0edfa; padding-inline-end:1.65rem; }
 .service-arrow { display:grid; place-items:center; position:absolute; inset-inline-end:.85rem; bottom:1rem; width:1.65rem; height:1.65rem; border:1px solid #84cbf4; border-radius:50%; background:#08243f; }
@@ -143,20 +169,7 @@ body:has(.reference-home) > header .site-container { max-width: 1740px; height: 
 .home-journey, .home-delivery { border-block-start:1px solid #244967; background:radial-gradient(ellipse at center,#072743,transparent 68%); }
 .home-journey-layout, .home-delivery-layout { width:min(95%,1640px); margin-inline:auto; display:grid; align-items:center; gap:clamp(1rem,2vw,2.5rem); }
 .home-journey-layout { grid-template-columns: minmax(0,.86fr) minmax(0,1.5fr); padding-block:clamp(1rem,2vw,2rem); }
-.home-journey .sig-glass-card { background:linear-gradient(135deg,#14324d,#04182b 70%); border:1px solid var(--edge); border-radius:1.3rem; }
-.home-journey .sig-glass-card:hover { transform:none; }
-.lifecycle-art { position:relative; width:100%; max-width:640px; justify-self:center; }
 .delivery-art { width:100%; max-width:540px; justify-self:center; }
-.lifecycle-art img, .delivery-art img { display:block; width:100%; height:auto; mix-blend-mode:lighten; }
-.stage-hotspot { position:absolute; left:var(--x); top:var(--y); transform:translate(-50%,-50%); display:grid; place-items:center; width:17%; min-height:44px; padding:0 .2rem; color:#fff; border:1px solid transparent; border-radius:.6rem; font-weight:600; line-height:1.05; font-size:clamp(.78rem,1.05vw,1.15rem); text-shadow:0 1px 4px #001323; }
-.stage-hotspot[data-stage="hire"] { --x:24.6%; --y:36.2%; }
-.stage-hotspot[data-stage="core-hr"] { --x:46.2%; --y:36.2%; }
-.stage-hotspot[data-stage="growth"] { --x:66.7%; --y:41.7%; }
-.stage-hotspot[data-stage="time"] { --x:16.5%; --y:69.3%; }
-.stage-hotspot[data-stage="payroll"] { --x:70.5%; --y:72.7%; }
-.stage-hotspot[data-stage="retirement"] { --x:89%; --y:62.9%; }
-.stage-hotspot:hover, .stage-hotspot:focus-visible { background:#052d56df; outline:2px solid #65c9ff; }
-.stage-hotspot[aria-pressed="true"] { text-decoration:underline; text-underline-offset:.3em; text-decoration-color:#66dfff; }
 .home-delivery-layout { grid-template-columns:1.16fr 1fr; gap:clamp(1rem,3vw,4rem); padding:clamp(1rem,1.8vw,2rem) 1.25%; }
 .home-delivery { border-bottom:1px solid #255373; }
 .reference-home .discovery-band { width:min(93%,1560px); max-width:none; padding:0; gap:0; align-items:stretch; overflow:hidden; grid-template-columns:.85fr 1.15fr; background:linear-gradient(120deg,#0b263e,#03172b); margin-block:clamp(1.2rem,2.5vw,2.6rem); }
@@ -176,13 +189,10 @@ body:has(.reference-home) .sig-footer { margin-top:0; background:#021426; }
   .reference-home > section:has(+ .home-journey) > div { gap:.75rem 1.25rem; }
   .home-journey-layout { grid-template-columns:1fr 1.3fr; }
   .home-service-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .home-delivery-layout { grid-template-columns:1fr; }
-  .stage-hotspot { font-size:clamp(.72rem,1.9vw,1rem); }
-  /* The copy takes more of the width here: smaller logo, wider and darker scrim. */
-  .skyline-hero { --hero-logo-width: clamp(10.5rem, 25vw, 16rem); --hero-logo-inline-end: 3vw; }
+  .home-delivery-layout { grid-template-columns:minmax(0, .86fr) minmax(0, 1.14fr); }
   .skyline-scrim { background:
-    linear-gradient(var(--hero-scrim-direction), rgb(1 13 28 / .76) 0%, rgb(1 13 28 / .6) 40%, rgb(1 13 28 / .18) 62%, transparent 74%),
-    linear-gradient(180deg, rgb(2 20 38 / .45) 0%, transparent 14%); }
+    linear-gradient(var(--hero-scrim-direction), rgb(6 24 52 / .68) 0%, rgb(6 24 52 / .38) 38%, transparent 64%),
+    linear-gradient(180deg, rgb(6 24 52 / .48) 0%, transparent 18%); }
 }
 @media(max-width:900px){
   .home-journey-layout { grid-template-columns:1fr; }
@@ -193,14 +203,13 @@ body:has(.reference-home) .sig-footer { margin-top:0; background:#021426; }
   .reference-home .discovery-form { order:0; }
 }
 @media(max-width:760px){
-  /* Phones: copy on top, logo in normal flow below the buttons (never over them), video behind both. */
-  .skyline-hero { display:flex; flex-direction:column; min-height:0; padding-block:2rem 0; --hero-video-position: 70% 50%; --hero-video-zoom: 1.04; }
-  .hero-logo { position:relative; inset:auto; align-self:flex-end; width:var(--hero-logo-width-sm); margin:1.5rem 5% 1.75rem; translate:none; }
+  .skyline-hero { min-height:clamp(37rem, 86svh, 46rem); align-content: end; --hero-fade: 5.5rem; padding-block:clamp(9.5rem, 19svh, 13.5rem) clamp(2rem, 5svh, 3.25rem); --hero-video-position: 62% 38%; --hero-video-zoom: 1.025; }
   .skyline-scrim { background:
-    linear-gradient(180deg, rgb(1 13 28 / .74) 0%, rgb(1 13 28 / .58) 50%, rgb(1 13 28 / .14) 76%, transparent 90%); }
-  .skyline-scrim::before { background: linear-gradient(180deg, rgb(1 13 28 / .45) 0%, rgb(1 13 28 / .36) 52%, transparent 78%); }
+    linear-gradient(0deg, #061834 0%, rgb(6 24 52 / .82) 32%, rgb(6 24 52 / .52) 60%, rgb(6 24 52 / .24) 84%),
+    linear-gradient(180deg, rgb(6 24 52 / .55) 0%, transparent 18%); }
+  .skyline-scrim::before { background: linear-gradient(0deg, rgb(6 24 52 / .5) 0%, rgb(6 24 52 / .3) 56%, transparent 82%); }
   .skyline-copy { width:90%; }
-  .skyline-copy h1 { font-size:clamp(2.5rem,8vw,3.5rem); }
+  .skyline-copy h1 { max-width: 18ch; font-size:clamp(1.85rem, 6.8vw, 2.7rem); }
   .skyline-copy .sig-eyebrow { font-size:.7rem; }
   .skyline-intro { max-width:46ch; }
   .home-service-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -217,60 +226,68 @@ body:has(.reference-home) .sig-footer { margin-top:0; background:#021426; }
   .home-service h3 { max-width:none; }
   .home-service p { padding-inline-end:0; margin-block-end:1.1rem; }
   .service-arrow { width:1.32rem; height:1.32rem; bottom:.4rem; inset-inline-end:.6rem; }
-  .stage-hotspot { font-size:.72rem; }
 }
 /* Landscape phones: a short, wide screen. Keep the headline and both buttons in the first view. */
 @media (min-width:761px) and (max-height:540px){
-  .skyline-hero { min-height:calc(100svh - clamp(4rem, 4.4vw, 5rem)); padding-block:1.25rem 1.5rem;
-    /* Sit above the floating assistant button, which covers the bottom-right corner here. */
-    --hero-logo-width: clamp(8rem, 19vw, 12rem); --hero-logo-bottom: 5.5rem; }
+  .skyline-hero { min-height:calc(100svh - 2rem); align-content:center; padding-block:clamp(4.75rem, 12vh, 5.75rem) 2rem; }
   .skyline-copy h1 { font-size:clamp(1.85rem, 4vw, 2.4rem); margin-block:.35rem .45rem; }
-  .skyline-intro { max-width:min(46ch, 50vw); }
+  .skyline-intro { max-width:min(54ch, 80vw); }
   .skyline-actions { margin-block-start:.75rem; }
 }
-@media(prefers-reduced-motion:reduce){ .home-service .service-art { transition:none; } }
 
 
-/* ===================== 3D motion layer ===================== */
 
-/* Service cards: pointer-tracked 3D tilt, popping artwork, moving glare */
-.reference-home .home-service { -webkit-backdrop-filter: none; backdrop-filter: none; transform: perspective(900px) rotateX(calc(var(--ty, 0) * -9deg)) rotateY(calc(var(--tx, 0) * 11deg)); transition: transform .5s cubic-bezier(.22,1,.36,1), border-color .3s, box-shadow .3s; will-change: transform; }
-.reference-home .home-service.is-tilting { transform: perspective(900px) rotateX(calc(var(--ty, 0) * -9deg)) rotateY(calc(var(--tx, 0) * 11deg)) translateY(-6px); transition-duration: .12s, .3s, .3s; border-color: rgb(86 190 255 / .8); box-shadow: 0 24px 48px -24px #000, 0 0 36px -8px rgb(0 139 255 / .55); }
-.reference-home .home-service::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
-  background: radial-gradient(circle at calc((var(--tx, 0) + .5) * 100%) calc((var(--ty, 0) + .5) * 100%), rgb(160 215 255 / .22), transparent 45%); }
+/* ===================== Apple / Google studio motion layer ===================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  .reference-home .skyline-copy .sig-eyebrow {
+    animation: hero-copy-in .6s cubic-bezier(.22, 1, .36, 1) .04s both;
+  }
+  .reference-home .skyline-copy h1 {
+    animation: hero-copy-in .72s cubic-bezier(.22, 1, .36, 1) .12s both;
+  }
+  .reference-home .skyline-intro {
+    animation: hero-copy-in .72s cubic-bezier(.22, 1, .36, 1) .2s both;
+  }
+  .reference-home .skyline-actions {
+    animation: hero-copy-in .72s cubic-bezier(.22, 1, .36, 1) .28s both;
+  }
+  html:not([data-motion-paused="true"]) .hero-scroll svg {
+    animation: hero-cue-bob 2.6s ease-in-out infinite;
+  }
+  @supports (animation-timeline: scroll()) {
+    html:not([data-motion-paused="true"]) .waterfront {
+      animation: hero-depth-scroll linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 92vh;
+    }
+  }
+}
+
+@keyframes hero-copy-in {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes hero-cue-bob {
+  0%, 100% { transform: translateY(0); opacity: .78; }
+  50% { transform: translateY(4px); opacity: 1; }
+}
+@keyframes hero-depth-scroll {
+  from { transform: scale(var(--hero-video-zoom, 1.035)); filter: brightness(1); }
+  to { transform: scale(1.1); filter: brightness(.82); }
+}
+
+.reference-home .home-service {
+  transition: transform .42s cubic-bezier(.22, 1, .36, 1), border-color .3s, box-shadow .3s;
+}
+.reference-home .home-service::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(circle at calc((var(--tx, 0) + .5) * 100%) calc((var(--ty, 0) + .5) * 100%), rgb(148 210 255 / .12), transparent 52%);
+}
 .reference-home .home-service.is-tilting::before { opacity: 1; }
-.home-service .service-art { transform: perspective(700px) rotateY(calc(var(--tx, 0) * -22deg)) rotateX(calc(var(--ty, 0) * 14deg)) translate3d(calc(var(--tx, 0) * 10px), calc(var(--ty, 0) * 6px), 0); transition: transform .5s cubic-bezier(.22,1,.36,1), scale .4s, filter .4s; }
-.home-service:is(.is-tilting, :focus-visible) .service-art { scale: 1.1; filter: drop-shadow(0 0 14px rgb(56 168 255 / .55)) brightness(1.12); transition-duration: .12s, .4s, .4s; }
 .service-arrow { transition: translate .3s, background-color .3s; }
-.home-service:is(.is-tilting, :focus-visible) .service-arrow { translate: 3px 0; background: #0a63d8; }
-[dir="rtl"] .home-service:is(.is-tilting, :focus-visible) .service-arrow { translate: -3px 0; }
-@media (prefers-reduced-motion: no-preference) {
-  .home-service .service-art { animation: art-float 6s ease-in-out infinite; }
-  .home-service:nth-child(2) .service-art { animation-delay: -1.5s; }
-  .home-service:nth-child(3) .service-art { animation-delay: -3s; }
-  .home-service:nth-child(4) .service-art { animation-delay: -4.5s; }
-}
-@keyframes art-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
-
-/* Lifecycle + globe scenes: pointer tilt, idle float, glowing hotspots */
-.lifecycle-art, .delivery-art { transform: perspective(1300px) rotateX(calc(var(--ty, 0) * -7deg)) rotateY(calc(var(--tx, 0) * 9deg)); transition: transform .7s cubic-bezier(.22,1,.36,1); }
-.lifecycle-art.is-tilting, .delivery-art.is-tilting { transition-duration: .15s; }
-.stage-hotspot { transition: scale .3s, background-color .3s, box-shadow .3s; }
-.stage-hotspot:hover, .stage-hotspot:focus-visible { scale: 1.08; box-shadow: 0 0 26px -2px rgb(56 168 255 / .8); }
-.stage-hotspot[aria-pressed="true"] { box-shadow: 0 0 0 1px rgb(102 223 255 / .55), 0 0 30px -4px rgb(56 168 255 / .7); background: rgb(5 45 86 / .55); }
-@media (prefers-reduced-motion: no-preference) {
-  /* No idle float on the lifecycle scene: its hotspot buttons must stay put to be clickable. */
-  .stage-hotspot[aria-pressed="true"]::before { animation: hotspot-pulse 2.4s ease-in-out infinite; }
-  .delivery-art img { animation: globe-sway 14s ease-in-out infinite alternate; transform-origin: 50% 50%; }
-}
-.stage-hotspot::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; box-shadow: 0 0 0 1px rgb(102 223 255 / .8), 0 0 34px -2px rgb(56 168 255 / .9); }
-@keyframes hotspot-pulse { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
-@keyframes globe-sway { 0% { transform: perspective(900px) rotateY(-12deg) translateY(0); } 50% { transform: perspective(900px) rotateY(0deg) translateY(-8px); } 100% { transform: perspective(900px) rotateY(12deg) translateY(0); } }
-
-/* Icons: spin / flip on hover */
-.reference-home :is(#hero-stats li, section[aria-label] .inline-flex, .home-delivery li) svg,
-.contact-icon-list svg, body:has(.reference-home) .sig-social svg { transition: transform .7s cubic-bezier(.22,1,.36,1); }
-.reference-home #hero-stats li:hover svg, .reference-home .home-delivery li:hover svg { transform: rotateY(360deg) scale(1.12); }
+.home-service:is(.is-tilting, :focus-visible) .service-arrow { translate: 2px 0; }
+[dir="rtl"] .home-service:is(.is-tilting, :focus-visible) .service-arrow { translate: -2px 0; }
 .reference-home section[aria-label] .inline-flex:hover svg { transform: rotate(360deg); }
 .contact-icon-list li:hover svg { transform: scale(1.18) rotate(-10deg); }
 body:has(.reference-home) .sig-social:is(:hover, :focus-visible) svg { transform: rotateY(360deg); }
@@ -278,5 +295,5 @@ body:has(.reference-home) .sig-social:is(:hover, :focus-visible) svg { transform
 .skyline-actions a:hover span[aria-hidden], .skyline-actions a:hover svg { transform: translate(2px, -2px); }
 
 @media (prefers-reduced-motion: reduce) {
-  .reference-home .home-service, .home-service .service-art, .lifecycle-art, .delivery-art, .lifecycle-art img, .delivery-art img { animation: none !important; transform: none !important; transition: none !important; }
+  .reference-home .home-service, .delivery-art { animation: none !important; transform: none !important; transition: none !important; }
 }

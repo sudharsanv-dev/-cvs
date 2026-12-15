@@ -1,3 +1,5 @@
+import { getLocale } from "@/lib/i18n-server";
+import { DeliveryMap } from "./delivery-map";
 import type { home } from "@/content/site";
 
 type GlobalDeliveryData = typeof home.globalDelivery;
@@ -8,31 +10,57 @@ const ICONS: Record<string, React.ReactNode> = {
   shield: <><path d="M12 3 4.5 6v6c0 4.8 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.7 7.5-9.5V6L12 3Z" /><path d="m9 12 2 2 4-4" /></>,
 };
 
-export function GlobalDelivery({ data }: { data: GlobalDeliveryData }) {
+const DELIVERY_CARD_META: Record<string, { photo: string; en: string; ar: string }> = {
+  globe: { photo: "global-delivery", en: "Onshore & Offshore", ar: "محلي ودولي" },
+  people: { photo: "distributed-teams", en: "Unified Practice", ar: "ممارسة موحدة" },
+  shield: { photo: "enterprise-support", en: "24/7 Operations", ar: "عمليات 24/7" },
+};
+
+export async function GlobalDelivery({ data }: { data: GlobalDeliveryData }) {
+  const ar = (await getLocale()) === "ar";
   return (
     <section aria-labelledby="global-delivery-title" className="home-delivery">
       <div className="home-delivery-layout">
-        <div className="delivery-art" data-tilt="scene">
-          <img src="/images/homepage/globe.webp" width="503" height="258" loading="lazy" alt="" />
-        </div>
-        <div>
+        <div className="delivery-intro">
           <p className="sig-eyebrow">{data.eyebrow}</p>
-          <h2 id="global-delivery-title" className="mt-3 text-[clamp(1.9rem,3.4vw,2.6rem)] font-semibold leading-tight tracking-tight text-[#EAF2FF]">
+          <h2 id="global-delivery-title" className="mt-3 text-[clamp(1.9rem,3.2vw,2.65rem)] font-semibold leading-tight tracking-tight text-[#F8FAFC]">
             {data.titleWhite} <span className="sig-h1-accent block">{data.titleAccent}</span>
           </h2>
-          <p className="mt-4 max-w-[52ch] text-[rgb(234_242_255/0.82)]">{data.lead}</p>
-          <ul className="mt-8 grid gap-6 sm:grid-cols-3 sm:gap-0">
-            {data.points.map((p, i) => (
-              <li key={p.title} className={i > 0 ? "sm:border-s sm:border-[rgb(86_170_255/0.2)] sm:ps-5" : "sm:pe-5"}>
-                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="size-7 text-[#56B8FF]">
-                  {ICONS[p.icon]}
-                </svg>
-                <h3 className="mt-3 font-semibold text-[#EAF2FF]">{p.title}</h3>
-                <p className="mt-1 text-sm text-[rgb(234_242_255/0.72)]">{p.text}</p>
-              </li>
-            ))}
-          </ul>
+          <p className="mt-4 max-w-[50ch] text-[rgb(226_232_240/0.82)]">{data.lead}</p>
         </div>
+        <DeliveryMap arabic={ar} />
+        <ul className="delivery-points">
+          {data.points.map((p) => {
+            const meta = DELIVERY_CARD_META[p.icon] ?? DELIVERY_CARD_META.globe;
+            return (
+              <li key={p.title} className="delivery-card sig-glass-card">
+                <div className="delivery-card-media" aria-hidden="true">
+                  <picture>
+                    <source srcSet={`/images/home-delivery/${meta.photo}.avif`} type="image/avif" />
+                    <img
+                      src={`/images/home-delivery/${meta.photo}.webp`}
+                      width={900}
+                      height={360}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </picture>
+                </div>
+                <span className="delivery-chip">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                    {ICONS[p.icon]}
+                  </svg>
+                  <span>{ar ? meta.ar : meta.en}</span>
+                </span>
+                <div className="delivery-card-body">
+                  <h3>{p.title}</h3>
+                  <p>{p.text}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );

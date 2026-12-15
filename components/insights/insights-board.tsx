@@ -73,7 +73,10 @@ export function InsightsBoard({ posts, featured, topics, labels }: {
         <div className="ins-hero-art" aria-hidden="true">
           <div className="ins-globe-float">
             <div className="ins-globe-stage">
-              <img src="/images/insights/hero-globe.webp" width="640" height="264" alt="" fetchPriority="high" decoding="async" />
+              <picture className="block size-full">
+                <source type="image/avif" srcSet="/images/insights/hero-globe.avif" />
+                <img src="/images/insights/hero-globe.webp" width="640" height="264" alt="" fetchPriority="high" decoding="async" />
+              </picture>
               <span className="ins-pedestal" />
               <span className="ins-orbit"><span className="ins-arm"><i /><i /></span></span>
               <span className="ins-glint" />
@@ -100,7 +103,10 @@ export function InsightsBoard({ posts, featured, topics, labels }: {
         <article id={featured.slug} className="ins-feature" aria-labelledby="ins-feature-title">
           <div className="ins-feature-art" data-tilt="scene" aria-hidden="true">
             <div className="ins-feature-stage">
-              <img src={`/images/insights/${featured.image}.webp`} width="856" height="229" alt="" decoding="async" />
+              <picture className="block size-full">
+                <source type="image/avif" srcSet={`/images/insights/${featured.image}.avif`} />
+                <img src={`/images/insights/${featured.image}.webp`} width="856" height="229" alt="" decoding="async" />
+              </picture>
               <span className="ins-feature-glow" />
               <span className="ins-feature-shine" />
             </div>
@@ -146,7 +152,10 @@ export function InsightsBoard({ posts, featured, topics, labels }: {
             {shown.map((p, i) => (
               <li key={p.slug} id={p.slug === featured?.slug ? undefined : p.slug} className="ins-card" data-tilt="card">
                 <div className="ins-thumb" aria-hidden="true">
-                  <img src={`/images/insights/${p.image}.webp`} width="190" height="103" alt="" loading={i < 3 ? "eager" : "lazy"} decoding="async" />
+                  <picture className="block size-full">
+                    <source type="image/avif" srcSet={`/images/insights/${p.image}.avif`} />
+                    <img src={`/images/insights/${p.image}.webp`} width="190" height="103" alt="" loading={i < 3 ? "eager" : "lazy"} decoding="async" />
+                  </picture>
                 </div>
                 <div className="ins-card-body">
                   <p className="ins-kicker">{p.topicLabel}</p>

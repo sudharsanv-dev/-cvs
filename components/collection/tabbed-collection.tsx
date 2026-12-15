@@ -16,6 +16,7 @@ export type TabItem = {
   sections: readonly { title?: string; text: string }[];
   capabilities?: readonly string[];
   highlight?: string;
+  banner?: { avif?: string; webp: string };
   cta: { href: string; label: string };
   links?: readonly { href: string; label: string }[];
 };
@@ -98,48 +99,62 @@ export function TabbedCollection({ base, items, initial, listLabel, linksLabel, 
           hidden={i !== active}
           tabIndex={0}
           className="tab-panel"
-          data-tilt="panel"
         >
-          <span className="tab-panel-shine" aria-hidden="true" />
-          <div className="tab-panel-main">
-            {item.label && <p className="tab-panel-label">{item.label}</p>}
-            {titleAsH1 && i === active ? <h1>{item.title}</h1> : <h2>{item.title}</h2>}
-            <p className="tab-panel-lead">{item.description}</p>
-            {item.highlight && <p className="tab-panel-chip"><span aria-hidden="true" />{item.highlight}</p>}
-            {item.sections.map((s, k) => (
-              <div key={k} className="tab-panel-section">
-                {s.title && <h3>{s.title}</h3>}
-                <p>{s.text}</p>
+          {item.banner && (
+            <div className="tab-panel-media" aria-hidden="true">
+              <picture>
+                {item.banner.avif && <source srcSet={item.banner.avif} type="image/avif" />}
+                <img src={item.banner.webp} width={900} height={360} alt="" loading={i === active ? "eager" : "lazy"} decoding="async" />
+              </picture>
+            </div>
+          )}
+          {(item.label || item.highlight) && (
+            <div className="tab-panel-badges">
+              {item.label && <span className="tab-panel-label">{item.label}</span>}
+              {item.highlight && <span className="tab-panel-chip">{item.highlight}</span>}
+            </div>
+          )}
+          <div className="tab-panel-grid">
+            <div className="tab-panel-main">
+              <span className="tab-accent-bar" aria-hidden="true" />
+              {titleAsH1 && i === active ? <h1>{item.title}</h1> : <h2>{item.title}</h2>}
+              <p className="tab-panel-lead">{item.description}</p>
+              {item.sections.map((s, k) => (
+                <div key={k} className="tab-panel-section">
+                  {s.title && <h3>{s.title}</h3>}
+                  <p>{s.text}</p>
+                </div>
+              ))}
+              <div className="tab-panel-actions">
+                <Link href={item.cta.href} className="tab-cta sig-cta-pill">
+                  <span>{item.cta.label}</span>
+                  <span aria-hidden="true" className="tab-cta-arrow">→</span>
+                </Link>
               </div>
-            ))}
-            <div className="tab-panel-actions">
-              <Link href={item.cta.href} className="tab-cta">
-                {item.cta.label}<span aria-hidden="true" className="tab-cta-arrow">→</span>
-              </Link>
             </div>
-          </div>
-          {(item.capabilities?.length || item.links?.length) ? (
-            <div className="tab-panel-side">
-              {item.capabilities?.length ? (
-                <ul className="tab-caps">
-                  {item.capabilities.map((c) => (
-                    <li key={c}>
-                      <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 10.5l3.5 3.5L16 6" /></svg>
-                      {c}
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-              {item.links?.length ? (
-                <nav aria-label={linksLabel ? `${linksLabel}: ${item.title}` : item.title} className="tab-links">
-                  {linksLabel && <p className="tab-panel-label">{linksLabel}</p>}
-                  <ul>
-                    {item.links.map((l) => <li key={l.href}><Link href={l.href}>{l.label}</Link></li>)}
+            {(item.capabilities?.length || item.links?.length) ? (
+              <div className="tab-panel-side">
+                {item.capabilities?.length ? (
+                  <ul className="tab-caps">
+                    {item.capabilities.map((c) => (
+                      <li key={c}>
+                        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 10.5l3.5 3.5L16 6" /></svg>
+                        <span>{c}</span>
+                      </li>
+                    ))}
                   </ul>
-                </nav>
-              ) : null}
-            </div>
-          ) : null}
+                ) : null}
+                {item.links?.length ? (
+                  <nav aria-label={linksLabel ? `${linksLabel}: ${item.title}` : item.title} className="tab-links">
+                    {linksLabel && <p className="tab-links-heading">{linksLabel}</p>}
+                    <ul>
+                      {item.links.map((l) => <li key={l.href}><Link href={l.href}>{l.label}</Link></li>)}
+                    </ul>
+                  </nav>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
         </section>
       ))}
     </div>

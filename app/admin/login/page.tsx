@@ -11,7 +11,7 @@ export default async function AdminLogin({ searchParams }: { searchParams: Promi
   const locale = await getLocale();
   const error = (await searchParams).error;
   return (
-    <section className="site-container flex justify-center py-20">
+    <section className="sig-page site-container flex justify-center py-16 md:py-20">
       <AdminLoginForm locale={locale} initialError={error && KNOWN_ERRORS.has(error) ? error : null} />
     </section>
   );

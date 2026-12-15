@@ -5,9 +5,9 @@ type ButtonVariant = "primary" | "secondary" | "text";
 
 const buttonStyles: Record<ButtonVariant, string> = {
   primary:
-    "rounded-full bg-action px-6 text-white shadow-action hover:bg-action-hover",
+    "rounded-full border border-[var(--sig-pill-active-border)] bg-[linear-gradient(180deg,#217BF4_0%,#1158C2_100%)] px-6 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.36),0_8px_22px_-8px_rgb(30_116_232/0.65)] hover:brightness-110 hover:-translate-y-0.5",
   secondary:
-    "glass squircle rounded-full px-6 text-ink hover:text-link",
+    "glass squircle rounded-full px-6 text-ink hover:text-link hover:-translate-y-0.5",
   text:
     "px-0 text-link underline underline-offset-4 hover:text-ink",
 };
@@ -22,7 +22,7 @@ export function ButtonLink({
   const base =
     variant === "text"
       ? "inline-flex min-h-11 items-center gap-2 font-semibold transition-colors"
-      : "inline-flex min-h-12 items-center justify-center gap-2 py-2.5 font-semibold transition-colors";
+      : "inline-flex min-h-12 items-center justify-center gap-2 py-2.5 font-semibold transition-all duration-200";
   return (
     <Link className={`${base} ${buttonStyles[variant]} ${className}`} {...props}>
       {children}
@@ -34,9 +34,9 @@ export function ButtonLink({
 export function Eyebrow({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <p
-      className={`glass squircle inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-sm font-semibold text-ink ${className}`}
+      className={`inline-flex items-center gap-2 rounded-full border border-[var(--sig-pill-border)] bg-[var(--sig-pill-bg)] px-3.5 py-1 text-xs font-semibold text-[#C7E2FF] backdrop-blur-md shadow-[inset_0_1px_0_rgb(255_255_255/0.12)] ${className}`}
     >
-      <span aria-hidden="true" className="size-1.5 rounded-full bg-accent-line" />
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-[#60A5FA] shadow-[0_0_8px_#60A5FA]" />
       {children}
     </p>
   );
@@ -46,7 +46,7 @@ export function Eyebrow({ children, className = "" }: { children: ReactNode; cla
 export function BadgeLabel({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <span
-      className={`mb-3 inline-block rounded-full border border-hairline bg-chrome px-3 py-1 text-xs font-semibold text-link ${className}`}
+      className={`mb-3 inline-block rounded-full border border-[var(--sig-pill-border)] bg-[var(--sig-pill-bg)] px-3 py-1 text-xs font-semibold text-[#93C5FD] backdrop-blur-md ${className}`}
     >
       {children}
     </span>

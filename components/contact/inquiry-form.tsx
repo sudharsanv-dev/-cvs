@@ -42,6 +42,7 @@ export function InquiryForm({
   serviceOptions,
   initialService,
   chips = false,
+  optionalLabel,
   heading,
   originPath,
 }: {
@@ -55,11 +56,13 @@ export function InquiryForm({
   /** Validated ?service= slug from a service page ("Interested in: Payroll" pre-selected). */
   initialService?: string;
   chips?: boolean;
+  optionalLabel?: string;
   heading?: string;
   /** Validated ?from= page the visitor came from, saved with the inquiry. */
   originPath?: string;
 }) {
   const f = contactPage.form;
+  const [expanded, setExpanded] = useState(false);
 
   const [values, setValues] = useState<FormValues>(() => ({ ...initialValues, serviceInterest: initialService ?? "" }));
   const [errors, setErrors] = useState<FormErrors>({});
@@ -183,6 +186,7 @@ export function InquiryForm({
     setSubmitError(null);
 
     const validationErrors = validate(values);
+    if (validationErrors.company || validationErrors.phone) setExpanded(true);
     setErrors(validationErrors);
 
     if (Object.keys(validationErrors).length > 0) {
@@ -246,6 +250,7 @@ export function InquiryForm({
           serverErrors[key] = serverFieldMessage(key);
         }
         if (Object.keys(serverErrors).length > 0) {
+          if (serverErrors.company || serverErrors.phone) setExpanded(true);
           setErrors(serverErrors);
           setTimeout(() => errorSummaryRef.current?.focus(), 50);
           return;
@@ -272,6 +277,7 @@ export function InquiryForm({
   function handleReset() {
     setValues({ ...initialValues, serviceInterest: initialService ?? "" });
     setErrors({});
+    setExpanded(false);
     setHasSubmitted(false);
     setReceipt(null);
     setSubmitError(null);
@@ -344,6 +350,7 @@ export function InquiryForm({
     );
   }
 
+  const showOptional = !optionalLabel || expanded || Boolean(errors.company || errors.phone);
   const errorKeys = (Object.keys(errors) as (keyof FormValues)[]).filter((k) => errors[k]);
   const hasErrors = errorKeys.length > 0;
 
@@ -505,6 +512,7 @@ export function InquiryForm({
             </label>
             <input
               id="fullName"
+              placeholder={optionalLabel ? " " : undefined}
               name="fullName"
               type="text"
               required
@@ -533,6 +541,7 @@ export function InquiryForm({
             </label>
             <input
               id="email"
+              placeholder={optionalLabel ? " " : undefined}
               name="email"
               type="email"
               required
@@ -556,8 +565,14 @@ export function InquiryForm({
           </div>
         </div>
 
-        {/* Company & Phone in 2 columns on tablet+ */}
-        <div className="grid gap-6 sm:grid-cols-2">
+        {optionalLabel && (
+          <button type="button" className="optional-contact" aria-expanded={showOptional}
+            aria-controls="company-phone" onClick={() => setExpanded(!showOptional)}
+            disabled={Boolean(errors.company || errors.phone)}>
+            <span aria-hidden="true">{showOptional ? "−" : "+"}</span> {optionalLabel}
+          </button>
+        )}
+        <div id="company-phone" hidden={!showOptional} className={showOptional ? "grid gap-6 sm:grid-cols-2" : "hidden"}>
           <div>
             <label htmlFor="company" className="block text-sm font-semibold text-ink mb-1.5">
               {f.company.label}{" "}
@@ -565,6 +580,7 @@ export function InquiryForm({
             </label>
             <input
               id="company"
+              placeholder={optionalLabel ? " " : undefined}
               name="company"
               type="text"
               autoComplete="organization"
@@ -593,6 +609,7 @@ export function InquiryForm({
             </label>
             <input
               id="phone"
+              placeholder={optionalLabel ? " " : undefined}
               name="phone"
               type="tel"
               autoComplete="tel"

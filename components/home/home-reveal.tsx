@@ -13,11 +13,13 @@ import { useEffect } from "react";
  * jump to its end state (globals.css). Styles: app/home-sections.css ("Scroll reveal").
  */
 const TARGETS = [
+  ".home-services .sig-eyebrow",
   ".home-section-title",
   ".home-service",
   "#hero-stats > div:first-child",
-  ".home-journey .sig-glass-card",
-  ".lifecycle-art",
+  ".journey-copy",
+  ".journey-steps",
+  ".journey-panel",
   ".delivery-art",
   ".home-delivery-layout > div:not(.delivery-art) > :not(ul)",
   ".home-delivery-layout li",
@@ -27,7 +29,7 @@ const TARGETS = [
 ].join(",");
 
 /** Siblings that enter together are staggered by this much (capped). */
-const STEP_MS = 80;
+const STEP_MS = 45;
 const MAX_STEPS = 4;
 
 export function HomeReveal() {
@@ -61,7 +63,7 @@ export function HomeReveal() {
           io.unobserve(entry.target);
         }
       },
-      { rootMargin: "0px 0px -6% 0px", threshold: 0.08 },
+      { rootMargin: "0px 0px 90px 0px", threshold: 0.01 },
     );
     waiting.forEach((el) => io.observe(el));
 

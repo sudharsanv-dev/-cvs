@@ -1,36 +1,74 @@
-/* "Ask Cloud Vantage" in the Signature Blue language (navy glass, blue glow, glossy pills).
+/* "Ask Cloud Vantage" in the unified Obsidian Liquid Glass & Signature Blue language.
    Unlayered on purpose: it refines the Tailwind utility classes in the components. */
 .assistant-launch {
-  border: 1px solid var(--sig-cta-border);
-  background: var(--sig-cta-bg);
-  box-shadow: inset 0 1px 4px #9deaffb5, inset 0 -3px 7px #008eff94, 0 6px 22px -6px rgb(0 110 230 / .75);
+  border: 1px solid var(--sig-pill-active-border, rgb(147 197 253 / .62));
+  background: var(--sig-pill-active-bg, linear-gradient(180deg, #217BF4 0%, #1158C2 100%));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .36), 0 10px 26px -8px rgb(17 88 194 / .65);
+  transition: transform .28s var(--sig-ease), box-shadow .28s var(--sig-ease), filter .28s var(--sig-ease);
 }
-.assistant-launch:hover { background: linear-gradient(175deg, #2a99ff, #0a68d8 34%, #00449f 68%, #1275e0); box-shadow: inset 0 1px 4px #9deaffb5, 0 0 30px -4px rgb(0 160 255 / .9); }
+.assistant-launch:hover {
+  transform: translateY(-2px) scale(1.03);
+  filter: brightness(1.08);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .44), 0 14px 32px -8px rgb(33 123 244 / .75);
+}
 
 .assistant-panel {
-  border: 1px solid rgb(86 170 255 / .45);
-  background: radial-gradient(ellipse 80% 40% at 100% 0%, rgb(0 110 230 / .22), transparent 70%), linear-gradient(170deg, rgb(12 36 66 / .97), rgb(4 18 36 / .98) 55%, rgb(3 14 28 / .98));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 0 30px 70px -24px #000, 0 0 46px -14px rgb(0 139 255 / .55);
+  border: 1px solid var(--sig-card-border, rgb(147 197 253 / .17));
+  background:
+    radial-gradient(ellipse 80% 40% at 100% 0%, rgb(22 72 136 / .28), transparent 70%),
+    linear-gradient(165deg, rgb(11 35 72 / .88), rgb(6 24 52 / .95) 55%, #061834);
+  -webkit-backdrop-filter: blur(26px) saturate(175%);
+  backdrop-filter: blur(26px) saturate(175%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), 0 30px 70px -24px rgb(2 10 26 / .92);
 }
-.assistant-panel .asst-head { background: linear-gradient(100deg, rgb(10 50 100 / .6), rgb(6 24 46 / .5)); border-color: rgb(86 170 255 / .25); }
+.assistant-panel .asst-head {
+  background: linear-gradient(180deg, rgb(147 197 253 / .08), rgb(10 32 68 / .58));
+  border-color: var(--sig-line, rgb(147 197 253 / .14));
+}
 .assistant-panel .asst-head h2 { color: #fff; letter-spacing: .01em; }
 
-.asst-msg-bot { border-color: rgb(120 180 240 / .25) !important; background: linear-gradient(160deg, rgb(20 46 80 / .75), rgb(8 26 48 / .8)) !important; color: #e6f0fc !important; }
-.asst-msg-user { border: 1px solid rgb(120 200 255 / .5); background: linear-gradient(175deg, #138cff, #0058c4 60%, #0a4ea8) !important; box-shadow: 0 6px 18px -10px rgb(0 120 255 / .9); }
+.asst-msg-bot {
+  border-color: var(--sig-card-border, rgb(255 255 255 / .12)) !important;
+  background: var(--sig-tile-bg, linear-gradient(155deg, rgb(255 255 255 / .08), rgb(19 32 51 / .74))) !important;
+  color: #EAF2FF !important;
+}
+.asst-msg-user {
+  border: 1px solid var(--sig-pill-active-border, rgb(147 197 253 / .62));
+  background: var(--sig-pill-active-bg, linear-gradient(180deg, #217BF4 0%, #1158C2 100%)) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), 0 8px 20px -10px rgb(30 116 232 / .7);
+}
 @media (prefers-reduced-motion: no-preference) {
   .asst-msg { animation: asst-in .32s cubic-bezier(.22,1,.36,1) both; }
 }
-@keyframes asst-in { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
+@keyframes asst-in { from { opacity: 0; translate: 0 8px; scale: .985; } to { opacity: 1; translate: 0 0; scale: 1; } }
 
-.asst-card { border-color: rgb(86 190 255 / .4) !important; background: linear-gradient(160deg, rgb(14 60 120 / .45), rgb(6 30 60 / .55)) !important; transition: border-color .25s, box-shadow .25s, translate .25s !important; }
-.asst-card:hover { border-color: #56B8FF !important; box-shadow: 0 0 22px -6px rgb(0 160 255 / .8); translate: 0 -1px; }
-.asst-chip { border-color: rgb(120 180 240 / .3) !important; background: rgb(8 28 52 / .6) !important; color: #9fd4ff !important; }
-.asst-chip:hover { border-color: #56B8FF !important; color: #fff !important; }
+.asst-card {
+  border-color: var(--sig-card-border, rgb(255 255 255 / .12)) !important;
+  background: var(--sig-card-bg) !important;
+  transition: border-color .25s var(--sig-ease), box-shadow .25s var(--sig-ease), translate .25s var(--sig-ease) !important;
+}
+.asst-card:hover {
+  border-color: var(--sig-card-border-hover, rgb(147 197 253 / .34)) !important;
+  box-shadow: var(--sig-card-shadow-hover) !important;
+  translate: 0 -2px;
+}
+.asst-chip {
+  border-color: var(--sig-pill-border, rgb(255 255 255 / .14)) !important;
+  background: var(--sig-pill-bg, rgb(13 22 36 / .68)) !important;
+  color: #C7E2FF !important;
+  transition: border-color .2s var(--sig-ease), color .2s var(--sig-ease), translate .2s var(--sig-ease) !important;
+}
+.asst-chip:hover { border-color: var(--sig-card-border-hover) !important; color: #fff !important; translate: 0 -1px; }
 
-.asst-form { background: rgb(4 18 36 / .9) !important; border-color: rgb(86 170 255 / .22) !important; }
-.asst-input { border-radius: 999px !important; border-color: rgb(169 194 227 / .6) !important; /* ink-3 at 60%: 4.3:1 vs the field (WCAG 1.4.11) */ background: rgb(6 24 46 / .9) !important; color: #eef6ff !important; }
-.asst-input:focus-visible { border-color: #56B8FF !important; }
+.asst-form { background: rgb(6 24 52 / .9) !important; border-color: var(--sig-line, rgb(147 197 253 / .14)) !important; }
+.asst-input { border-radius: 999px !important; border-color: rgb(147 197 253 / .24) !important; background: rgb(10 30 62 / .86) !important; color: #EAF2FF !important; }
+.asst-input:focus-visible { border-color: #60A5FA !important; }
 /* Visible keyboard focus (WCAG 2.4.7): the box-shadows above replace Tailwind's ring, so use an outline. */
 .assistant-launch:focus-visible, .asst-send:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
-.asst-send { border-radius: 999px !important; border: 1px solid var(--sig-cta-border); background: var(--sig-cta-bg) !important; box-shadow: inset 0 1px 4px #9deaffb5, 0 3px 12px #003e8066 !important; }
-.asst-send:not(:disabled):hover { filter: brightness(1.12); }
+.asst-send {
+  border-radius: 999px !important;
+  border: 1px solid var(--sig-pill-active-border, rgb(147 197 253 / .62));
+  background: var(--sig-pill-active-bg) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .34), 0 4px 14px -6px rgb(17 88 194 / .7) !important;
+}
+.asst-send:not(:disabled):hover { filter: brightness(1.1); }

@@ -9,7 +9,7 @@ type Options = { password: boolean; sso: boolean; setupRequired: boolean };
 type Phase = "checking" | "ready" | "unavailable";
 
 const FIELD =
-  "min-h-11 w-full rounded-control border border-line/50 bg-chrome px-3 text-ink placeholder:text-ink-3 focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus aria-invalid:border-invalid";
+  "min-h-11 w-full rounded-xl border border-blue-200/20 bg-[#061834]/85 px-3.5 text-ink placeholder:text-ink-3 transition-colors focus:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 aria-invalid:border-invalid";
 
 /**
  * /admin/login: email + password sign-in (and the company SSO button when it is configured).
@@ -143,7 +143,7 @@ export function AdminLoginForm({ locale, initialError }: { locale: Locale; initi
               </div>
             </div>
             <button type="submit" disabled={busy}
-              className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-action px-6 font-semibold text-white shadow-action hover:bg-action-hover disabled:opacity-60">
+              className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-[var(--sig-pill-active-border)] bg-[linear-gradient(180deg,#217BF4_0%,#1158C2_100%)] px-6 font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.36),0_8px_22px_-8px_rgb(30_116_232/0.65)] transition-all hover:brightness-110 disabled:opacity-60">
               {busy ? t.submitting : t.submit}
             </button>
           </form>
@@ -154,7 +154,7 @@ export function AdminLoginForm({ locale, initialError }: { locale: Locale; initi
               </p>
               {/* Full navigation (not client routing): the API redirects to the company identity provider. */}
               <a href="/api/v1/auth/login"
-                className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-hairline px-6 font-semibold text-ink hover:bg-white/5">
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-white/15 bg-[var(--sig-pill-bg)] px-6 font-semibold text-ink backdrop-blur-md transition-all hover:border-blue-300/35 hover:bg-white/10">
                 {t.sso}
               </a>
             </>

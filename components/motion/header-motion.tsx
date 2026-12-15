@@ -53,12 +53,12 @@ export function HeaderMotion({ children }: { children: ReactNode }) {
   return (
     <div
       ref={ref}
-      className={`border-b transition-[transform,visibility,background-color,border-color,backdrop-filter] duration-300 ease-out ${
+      className={`border-b transition-[transform,visibility,background-color,border-color,backdrop-filter,box-shadow] duration-300 ease-out ${
         hidden ? "invisible -translate-y-full" : "visible translate-y-0"
       } ${
         scrolled
-          ? "border-[rgb(86_170_255/0.22)] bg-[#081321]/85 shadow-[0_12px_36px_-18px_rgba(0,0,0,0.85)] backdrop-blur-xl"
-          : "border-transparent bg-gradient-to-b from-[#081321]/78 to-transparent"
+          ? "border-blue-200/[0.24] bg-[#071A38]/58 shadow-[inset_0_1px_0_rgb(255_255_255/0.24),0_18px_42px_-20px_rgba(2,10,26,0.88)] backdrop-blur-2xl backdrop-saturate-[185%]"
+          : "border-blue-200/[0.22] bg-gradient-to-b from-[#103062]/58 via-[#0B2652]/48 to-[#071A38]/42 shadow-[inset_0_1px_0_rgb(255_255_255/0.24)] backdrop-blur-2xl backdrop-saturate-[185%]"
       }`}
     >
       <div className="site-container flex h-20 items-center justify-between gap-3">

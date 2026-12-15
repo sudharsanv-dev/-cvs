@@ -74,7 +74,8 @@ export default defineConfig({
       url: SITE,
       reuseExistingServer: false,
       timeout: 300_000,
-      env: { NEXT_DIST_DIR: ".next-qa", INQUIRY_API_URL: API },
+      // EMPLOYEE_PORTAL_URL: test-only value so Employee Corner shows "Internal Login" (hidden when unset).
+      env: { NEXT_DIST_DIR: ".next-qa", INQUIRY_API_URL: API, EMPLOYEE_PORTAL_URL: "https://portal.example.test/" },
     },
   ],
 });

@@ -17,9 +17,11 @@ export const metadata: Metadata = {
 export default async function AdminPage() {
   const services = siteFor("en").collections.services.entries;
   return (
-    <StaffInbox
-      locale={await getLocale()}
-      serviceNames={Object.fromEntries(services.map((s) => [s.slug, s.shortTitle ?? s.title]))}
-    />
+    <div className="sig-page">
+      <StaffInbox
+        locale={await getLocale()}
+        serviceNames={Object.fromEntries(services.map((s) => [s.slug, s.shortTitle ?? s.title]))}
+      />
+    </div>
   );
 }
