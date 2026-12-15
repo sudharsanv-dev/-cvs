@@ -27,7 +27,7 @@ export type TabItem = {
  * links pre-select a tab. With JS, a tab click swaps panels in place and pushes a same-document
  * history entry (no scroll, no remount); Back/Forward re-select the tab from the URL.
  */
-export function TabbedCollection({ base, items, initial, listLabel, linksLabel, titleAsH1 = false }: {
+export function TabbedCollection({ base, items, initial, listLabel, linksLabel, titleAsH1 = false, arabic = false }: {
   base: string;
   items: readonly TabItem[];
   initial: number;
@@ -35,6 +35,7 @@ export function TabbedCollection({ base, items, initial, listLabel, linksLabel, 
   linksLabel?: string;
   /** Deep links: the active panel title is the page h1 (audit R-18). */
   titleAsH1?: boolean;
+  arabic?: boolean;
 }) {
   const [active, setActive] = useState(initial);
   const tabs = useRef<(HTMLAnchorElement | null)[]>([]);
@@ -69,8 +70,8 @@ export function TabbedCollection({ base, items, initial, listLabel, linksLabel, 
   };
 
   return (
-    <div className="tab-collection">
-      <div className="tab-strip" role="tablist" aria-label={listLabel} aria-orientation="horizontal">
+    <div className="tab-collection" data-base={base}>
+      <div className="tab-strip" role="tablist" aria-label={listLabel} aria-orientation={base === "services" ? "vertical" : "horizontal"}>
         {items.map((item, i) => (
           <Link
             key={item.slug}
@@ -85,12 +86,23 @@ export function TabbedCollection({ base, items, initial, listLabel, linksLabel, 
             onClick={(e) => { e.preventDefault(); select(i); }}
             onKeyDown={(e) => onKey(e, i)}
           >
+            {base === "industries" && item.banner && (
+              <span className="ind-tab-bg" aria-hidden="true">
+                <picture>
+                  {item.banner.avif && <source srcSet={item.banner.avif} type="image/avif" />}
+                  <img src={item.banner.webp} width={640} height={280} alt="" loading={i < 8 ? "eager" : "lazy"} decoding="async" />
+                </picture>
+              </span>
+            )}
             {item.tabLabel ?? item.title}
           </Link>
         ))}
       </div>
 
-      {items.map((item, i) => (
+      {items.map((item, i) => {
+        const isTime = base === "services" && item.slug === "time-and-absence";
+        const isManufacturing = base === "industries" && item.slug === "manufacturing";
+        return (
         <section
           key={item.slug}
           role="tabpanel"
@@ -99,12 +111,35 @@ export function TabbedCollection({ base, items, initial, listLabel, linksLabel, 
           hidden={i !== active}
           tabIndex={0}
           className="tab-panel"
+          data-showcase={isTime ? "time" : isManufacturing ? "manufacturing" : undefined}
         >
-          {item.banner && (
+          {isTime ? (
+            <div className="tab-shift-visual" aria-hidden="true">
+              <div className="tab-clock-backdrop" />
+              <div className="tab-shift-cards">
+                <div className="tab-shift-card">
+                  <span className="tab-shift-icon" />
+                  <span>{arabic ? "المناوبة المبكرة" : "Early Shift"}</span>
+                </div>
+                <div className="tab-shift-card">
+                  <span className="tab-shift-icon" />
+                  <span>{arabic ? "المناوبة النهارية" : "Day Shift"}</span>
+                </div>
+                <div className="tab-shift-card is-active">
+                  <span className="tab-shift-icon" />
+                  <span>{arabic ? "المناوبة الليلية" : "Night Shift"}</span>
+                </div>
+              </div>
+              <div className="tab-shift-approved">
+                <span className="tab-approved-dot" />
+                <span>{arabic ? "معتمد" : "Approved"}</span>
+              </div>
+            </div>
+          ) : item.banner && (
             <div className="tab-panel-media" aria-hidden="true">
               <picture>
                 {item.banner.avif && <source srcSet={item.banner.avif} type="image/avif" />}
-                <img src={item.banner.webp} width={900} height={360} alt="" loading={i === active ? "eager" : "lazy"} decoding="async" />
+                <img src={item.banner.webp} width={960} height={540} alt="" loading={i === active ? "eager" : "lazy"} decoding="async" />
               </picture>
             </div>
           )}
@@ -112,6 +147,11 @@ export function TabbedCollection({ base, items, initial, listLabel, linksLabel, 
             <div className="tab-panel-badges">
               {item.label && <span className="tab-panel-label">{item.label}</span>}
               {item.highlight && <span className="tab-panel-chip">{item.highlight}</span>}
+            </div>
+          )}
+          {base === "industries" && !item.label && (
+            <div className="tab-panel-badges">
+              <span className="tab-panel-label">{arabic ? "القطاع" : "Industry"}</span>
             </div>
           )}
           <div className="tab-panel-grid">
@@ -123,6 +163,18 @@ export function TabbedCollection({ base, items, initial, listLabel, linksLabel, 
                 <div key={k} className="tab-panel-section">
                   {s.title && <h3>{s.title}</h3>}
                   <p>{s.text}</p>
+                  {isManufacturing && k === 0 && (
+                    <div className="ind-workflow-strip" aria-hidden="true">
+                      <div className="ind-workflow-nodes">
+                        <span className="ind-wf-node">{arabic ? "المصنع المصدر" : "Origin plant"}</span>
+                        <span className="ind-wf-arrow rtl:-scale-x-100">→</span>
+                        <span className="ind-wf-node is-active">{arabic ? "نقل" : "Transfer"}</span>
+                        <span className="ind-wf-arrow rtl:-scale-x-100">→</span>
+                        <span className="ind-wf-node">{arabic ? "المصنع المستلم" : "Receiving plant"}</span>
+                      </div>
+                      <p className="ind-wf-caption">{arabic ? "توضيحي" : "Illustrative"}</p>
+                    </div>
+                  )}
                 </div>
               ))}
               <div className="tab-panel-actions">
@@ -130,6 +182,15 @@ export function TabbedCollection({ base, items, initial, listLabel, linksLabel, 
                   <span>{item.cta.label}</span>
                   <span aria-hidden="true" className="tab-cta-arrow">→</span>
                 </Link>
+                {isTime && (
+                  <div className="tab-flow-strip" aria-hidden="true">
+                    <span>{arabic ? "الجدولة" : "Schedule"}</span>
+                    <span className="tab-flow-arrow rtl:-scale-x-100">→</span>
+                    <span>{arabic ? "الاعتماد" : "Approve"}</span>
+                    <span className="tab-flow-arrow rtl:-scale-x-100">→</span>
+                    <span className="is-ready">{arabic ? "جاهز للرواتب" : "Payroll-ready"}</span>
+                  </div>
+                )}
               </div>
             </div>
             {(item.capabilities?.length || item.links?.length) ? (
@@ -156,7 +217,8 @@ export function TabbedCollection({ base, items, initial, listLabel, linksLabel, 
             ) : null}
           </div>
         </section>
-      ))}
+        );
+      })}
     </div>
   );
 }

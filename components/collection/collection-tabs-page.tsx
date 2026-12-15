@@ -8,32 +8,41 @@ import { entryJsonLd, jsonLdString } from "@/lib/seo";
 import { TabbedCollection, type TabItem } from "./tabbed-collection";
 
 const SERVICE_BANNERS: Record<string, { avif?: string; webp: string }> = {
-  "core-hr": { avif: "/images/home-cards/core-hr.avif", webp: "/images/home-cards/core-hr.webp" },
-  payroll: { avif: "/images/home-cards/payroll.avif", webp: "/images/home-cards/payroll.webp" },
+  "core-hr": { avif: "/images/explore/core-hr.avif", webp: "/images/explore/core-hr.webp" },
+  payroll: { avif: "/images/explore/payroll.avif", webp: "/images/explore/payroll.webp" },
   "time-and-absence": { avif: "/images/home-lifecycle/time.avif", webp: "/images/home-lifecycle/time.webp" },
-  talent: { avif: "/images/home-cards/talent.avif", webp: "/images/home-cards/talent.webp" },
-  redwood: { avif: "/images/home-lifecycle/growth.avif", webp: "/images/home-lifecycle/growth.webp" },
-  integrations: { avif: "/images/home-cards/reporting.avif", webp: "/images/home-cards/reporting.webp" },
+  talent: { avif: "/images/explore/talent.avif", webp: "/images/explore/talent.webp" },
+  redwood: { avif: "/images/explore/core-hr.avif", webp: "/images/explore/core-hr.webp" },
+  integrations: { avif: "/images/explore/reporting.avif", webp: "/images/explore/reporting.webp" },
+};
+
+const INDUSTRY_BANNERS_BY_SLUG: Record<string, { avif?: string; webp: string }> = {
+  manufacturing: { avif: "/images/industries/manufacturing.avif", webp: "/images/industries/manufacturing.webp" },
+  "financial-services": { avif: "/images/home-cards/payroll.avif", webp: "/images/home-cards/payroll.webp" },
+  "retail-and-distribution": { avif: "/images/industries/retail-and-distribution.avif", webp: "/images/industries/retail-and-distribution.webp" },
+  "real-estate": { webp: "/images/case-studies/skyline.webp" },
+  pharmacy: { avif: "/images/industries/pharmacy.avif", webp: "/images/industries/pharmacy.webp" },
+  "oil-and-gas": { webp: "/images/case-studies/energy.webp" },
+  automotive: { webp: "/images/case-studies/rollout.webp" },
+  drilling: { avif: "/images/insights/architecture.avif", webp: "/images/insights/architecture.webp" },
+  construction: { avif: "/images/home-delivery/global-delivery.avif", webp: "/images/home-delivery/global-delivery.webp" },
+  logistics: { webp: "/images/case-studies/logistics.webp" },
+  science: { avif: "/images/home-cards/reporting.avif", webp: "/images/home-cards/reporting.webp" },
+  health: { avif: "/images/industries/health.avif", webp: "/images/industries/health.webp" },
 };
 
 const INDUSTRY_BANNER_POOL: readonly { avif?: string; webp: string }[] = [
-  { webp: "/images/case-studies/manufacturing.webp" },
+  { avif: "/images/industries/manufacturing.avif", webp: "/images/industries/manufacturing.webp" },
   { avif: "/images/home-cards/payroll.avif", webp: "/images/home-cards/payroll.webp" },
-  { avif: "/images/home-delivery/global-delivery.avif", webp: "/images/home-delivery/global-delivery.webp" },
-  { avif: "/images/home-lifecycle/core-hr.avif", webp: "/images/home-lifecycle/core-hr.webp" },
-  { avif: "/images/home-lifecycle/hire.avif", webp: "/images/home-lifecycle/hire.webp" },
-  { avif: "/images/home-delivery/enterprise-support.avif", webp: "/images/home-delivery/enterprise-support.webp" },
-  { avif: "/images/home-delivery/distributed-teams.avif", webp: "/images/home-delivery/distributed-teams.webp" },
-  { avif: "/images/home-lifecycle/payroll.avif", webp: "/images/home-lifecycle/payroll.webp" },
-  { avif: "/images/home-cards/core-hr.avif", webp: "/images/home-cards/core-hr.webp" },
-  { avif: "/images/home-lifecycle/growth.avif", webp: "/images/home-lifecycle/growth.webp" },
-  { avif: "/images/home-cards/talent.avif", webp: "/images/home-cards/talent.webp" },
-  { avif: "/images/home-lifecycle/time.avif", webp: "/images/home-lifecycle/time.webp" },
-  { avif: "/images/home-cards/reporting.avif", webp: "/images/home-cards/reporting.webp" },
+  { avif: "/images/industries/retail-and-distribution.avif", webp: "/images/industries/retail-and-distribution.webp" },
+  { webp: "/images/case-studies/skyline.webp" },
+  { avif: "/images/industries/pharmacy.avif", webp: "/images/industries/pharmacy.webp" },
+  { webp: "/images/case-studies/energy.webp" },
 ];
 
 /** Expertise (/services) and Industries (/industries) as one page each with in-page tabs. */
 export async function CollectionTabsPage({ base, slug }: { base: "services" | "industries"; slug?: string }) {
+  const locale = await getLocale();
   const site = await getSite();
   const { collections, collectionLabels, home, primaryNav, brand } = site;
   const services = collections.services.entries;
@@ -46,9 +55,9 @@ export async function CollectionTabsPage({ base, slug }: { base: "services" | "i
         banner: SERVICE_BANNERS[e.slug],
         cta: { href: contactHref({ service: e.slug, from: `/services/${e.slug}` }), label: collectionLabels.consultCta },
       }))
-    : industryTabs(site).map((e, i) => ({
+      : industryTabs(site).map((e, i) => ({
         ...e,
-        banner: INDUSTRY_BANNER_POOL[i % INDUSTRY_BANNER_POOL.length],
+        banner: INDUSTRY_BANNERS_BY_SLUG[e.slug] ?? INDUSTRY_BANNER_POOL[i % INDUSTRY_BANNER_POOL.length],
         // Project enquiry: same label as the Expertise panels (navigation audit, fix B).
         cta: { href: contactHref({ from: `/industries/${e.slug}` }), label: collectionLabels.consultCta },
         links: services.map((s) => ({ href: `/services/${s.slug}`, label: s.shortTitle ?? s.title })),
@@ -66,7 +75,7 @@ export async function CollectionTabsPage({ base, slug }: { base: "services" | "i
           type="application/ld+json"
           nonce={nonce}
           // Built from static content only; jsonLdString escapes "<".
-          dangerouslySetInnerHTML={{ __html: jsonLdString(entryJsonLd(base, navLabel(`/${base}`), entry, brand.name, await getLocale())) }}
+          dangerouslySetInnerHTML={{ __html: jsonLdString(entryJsonLd(base, navLabel(`/${base}`), entry, brand.name, locale)) }}
         />
       )}
       <div className="site-container practice-top">
@@ -78,6 +87,7 @@ export async function CollectionTabsPage({ base, slug }: { base: "services" | "i
           listLabel={navLabel(`/${base}`)}
           linksLabel={base === "industries" ? navLabel("/services") : undefined}
           titleAsH1={Boolean(slug)}
+          arabic={locale === "ar"}
         />
       </div>
     </TiltScope>

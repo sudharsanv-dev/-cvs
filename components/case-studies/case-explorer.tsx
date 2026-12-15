@@ -5,6 +5,41 @@ import { useCarousel } from "@/components/motion/use-carousel";
 import Link from "@/components/localized-link";
 import { SigIcon } from "@/components/sig-icon";
 
+const EXPLORE_CASE_ART: Record<string, { avif?: string; webp: string }> = {
+  "global-hr-payroll-consolidation": { avif: "/images/explore/payroll.avif", webp: "/images/explore/payroll.webp" },
+  "talent-transformation-global-workforce": { avif: "/images/explore/talent.avif", webp: "/images/explore/talent.webp" },
+  "workforce-modernization-complex-industry": { webp: "/images/case-studies/energy.webp" },
+  "planning-a-global-hcm-rollout": { avif: "/images/explore/core-hr.avif", webp: "/images/explore/core-hr.webp" },
+};
+
+function ReconcilingRecordsArt() {
+  return (
+    <svg viewBox="0 0 320 180" className="cs-reconcile-svg" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="rec-pane" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#93C5FD" stopOpacity=".24" />
+          <stop offset="100%" stopColor="#0D1B30" stopOpacity=".92" />
+        </linearGradient>
+        <linearGradient id="rec-clasp" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#F59E0B" />
+          <stop offset="50%" stopColor="#FDE68A" />
+          <stop offset="100%" stopColor="#D97706" />
+        </linearGradient>
+      </defs>
+      <rect x="22" y="34" width="122" height="112" rx="12" fill="url(#rec-pane)" stroke="#60A5FA" strokeOpacity=".55" strokeWidth="1.5" />
+      <circle cx="52" cy="70" r="11" fill="#60A5FA" fillOpacity=".35" />
+      <path d="M36 96a16 14 0 0 1 32 0" fill="#60A5FA" fillOpacity=".28" />
+      <path d="M80 64h44M80 78h34M38 116h86M38 128h64" stroke="#93C5FD" strokeOpacity=".6" strokeWidth="3" strokeLinecap="round" />
+      <rect x="176" y="34" width="122" height="112" rx="12" fill="url(#rec-pane)" stroke="#60A5FA" strokeOpacity=".55" strokeWidth="1.5" />
+      <circle cx="206" cy="70" r="11" fill="#60A5FA" fillOpacity=".35" />
+      <path d="M190 96a16 14 0 0 1 32 0" fill="#60A5FA" fillOpacity=".28" />
+      <path d="M234 64h44M234 78h34M192 116h86M192 128h64" stroke="#93C5FD" strokeOpacity=".6" strokeWidth="3" strokeLinecap="round" />
+      <rect x="132" y="76" width="56" height="28" rx="9" fill="#081321" stroke="url(#rec-clasp)" strokeWidth="2.5" />
+      <path d="M144 90h32" stroke="url(#rec-clasp)" strokeWidth="4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export type CaseCard = {
   slug: string;
   title: string;
@@ -76,19 +111,37 @@ export function CaseExplorer({ cards, filters, industries, labels }: {
         </div>
       ) : (
         <ul ref={track} className="cs-track" key={`${moduleId}-${industry}`}>
-          {shown.map((c, i) => (
-            <li key={c.slug} className="cs-card" data-tilt="card">
-              <div className="cs-card-media" aria-hidden="true">
-                <img src={`/images/case-studies/${c.image}.webp`} width="480" height="106" alt="" loading={i < 3 ? "eager" : "lazy"} decoding="async" />
+          {shown.map((c, i) => {
+            const isFeatured = c.slug === "workforce-modernization-complex-industry";
+            const isReconcile = c.slug === "reconciling-worker-records";
+            return (
+            <li key={c.slug} className="cs-card" data-tilt="card" data-featured={isFeatured ? "true" : undefined} data-slug={c.slug}>
+              <div className="cs-card-head">
+                <span className="cs-badge">{labels.badge}</span>
+                <p className="cs-chip"><SigIcon name={c.icon} /><span>{c.industryLabel}</span></p>
+              </div>
+              <div className="cs-card-split">
+                <div className="cs-card-copy">
+                  <span className="cs-card-bar" aria-hidden="true" />
+                  <h3>{c.title}</h3>
+                  <p className="cs-card-text">{c.description}</p>
+                </div>
+                <div className="cs-card-media" aria-hidden="true">
+                  {isReconcile ? (
+                    <ReconcilingRecordsArt />
+                  ) : EXPLORE_CASE_ART[c.slug] ? (
+                    <picture>
+                      {EXPLORE_CASE_ART[c.slug].avif && <source srcSet={EXPLORE_CASE_ART[c.slug].avif} type="image/avif" />}
+                      <img src={EXPLORE_CASE_ART[c.slug].webp} width="960" height="600" alt="" loading={i < 3 ? "eager" : "lazy"} decoding="async" />
+                    </picture>
+                  ) : (
+                    <img src={`/images/case-studies/${c.image}.webp`} width="480" height="270" alt="" loading={i < 3 ? "eager" : "lazy"} decoding="async" />
+                  )}
+                </div>
               </div>
               <span className="cs-card-shine" aria-hidden="true" />
-              <p className="cs-chip"><SigIcon name={c.icon} /><span>{c.industryLabel}</span></p>
-              <span className="cs-badge">{labels.badge}</span>
               <div className="cs-card-body">
-                <h3>{c.title}</h3>
-                <p className="cs-card-text">{c.description}</p>
                 <div className="cs-metrics-wrap">
-                  <p className="cs-metrics-qualifier">{labels.badge}</p>
                   <ul className="cs-metrics">
                     {c.metrics.map((m) => (
                       <li key={m.label}>
@@ -111,7 +164,8 @@ export function CaseExplorer({ cards, filters, industries, labels }: {
                 )}
               </div>
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
 

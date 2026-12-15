@@ -27,84 +27,162 @@ interface JourneyInteractiveProps {
   stages: JourneyStageItem[];
 }
 
-const VALID_STAGE_PHOTOS = new Set(["hire", "core-hr", "time", "payroll", "growth", "retirement"]);
+const VALID_STAGE_PHOTOS = new Set(["hire", "core-hr", "payroll", "growth", "retirement"]);
 
-type HandoffCopy = {
+type StageVisualCopy = {
   worker: string;
   badge: string;
-  detail: string;
-  nextStage?: string;
-  nextLabel?: string;
+  caption?: string;
   tone: "shift" | "payroll" | "neutral";
+  trailLabel?: string;
+  trailNodes?: readonly { text: string; state?: "done" | "active" }[];
+  actionTarget?: string;
+  actionLabel?: string;
+  tiles?: readonly { icon: "briefcase" | "receipt"; label: string }[];
 };
 
-function getHandoffCopy(stageId: string, arabic: boolean): HandoffCopy {
+function getStageVisualCopy(stageId: string, arabic: boolean): StageVisualCopy {
   if (arabic) {
     switch (stageId) {
+      case "hire":
+        return {
+          worker: "نادية المنصور · مثال توضيحي",
+          badge: "تم قبول العرض",
+          tone: "neutral",
+          trailLabel: "محطة التوظيف",
+          trailNodes: [
+            { text: "تقديم الطلب", state: "done" },
+            { text: "الفرز", state: "done" },
+            { text: "قبول العرض", state: "done" },
+          ],
+        };
+      case "core-hr":
+        return {
+          worker: "نادية المنصور · مثال توضيحي",
+          badge: "التعيين الوظيفي نشط",
+          caption: "كل مرحلة تحدّث سجل موظف واحدًا متصلاً",
+          tone: "neutral",
+          trailNodes: [
+            { text: "التوظيف", state: "done" },
+            { text: "التعيين", state: "active" },
+            { text: "جاهز للرواتب" },
+          ],
+        };
       case "time":
         return {
           worker: "نادية المنصور · العمليات (مثال توضيحي)",
           badge: "تم اعتماد الوردية",
-          detail: "38.5 ساعة مُدققة وجاهزة للترحيل",
-          nextStage: "payroll",
-          nextLabel: "ترحيل الساعات إلى الرواتب",
+          caption: "38.5 ساعة مُدققة · بطاقة الوقت معتمدة",
           tone: "shift",
+          trailNodes: [
+            { text: "الجدولة", state: "done" },
+            { text: "الاعتماد", state: "active" },
+            { text: "جاهز للرواتب" },
+          ],
+          actionTarget: "payroll",
+          actionLabel: "ترحيل الساعات إلى الرواتب",
         };
       case "payroll":
         return {
           worker: "نادية المنصور · العمليات (مثال توضيحي)",
           badge: "الساعات جاهزة للرواتب",
-          detail: "تمت مزامنة 38.5 ساعة معتمدة والتحقق من الاستحقاق",
-          nextStage: "time",
-          nextLabel: "مراجعة اعتماد الوردية",
+          caption: "تمت مزامنة 38.5 ساعة معتمدة",
           tone: "payroll",
+          actionTarget: "time",
+          actionLabel: "مراجعة اعتماد الوردية",
+        };
+      case "growth":
+        return {
+          worker: "نادية المنصور · مثال توضيحي",
+          badge: "توافق الأهداف والتعلّم",
+          tone: "neutral",
+          trailNodes: [
+            { text: "الأهداف" },
+            { text: "التعلّم" },
+            { text: "النمو", state: "active" },
+          ],
         };
       default:
         return {
-          worker: "نادية المنصور · سجل موظف موحّد",
-          badge: stageId === "hire" ? "تم قبول العرض" : stageId === "core-hr" ? "السجل الوظيفي نشط" : stageId === "growth" ? "توافق الأهداف والتعلّم" : "احتساب مستحقات نهاية الخدمة",
-          detail: "تدفق موحّد على سجل الموظف",
-          nextStage: "time",
-          nextLabel: "معاينة: اعتماد الوردية ← جاهزية الرواتب",
+          worker: "نادية المنصور · مثال توضيحي",
+          badge: "استمرارية الأجر والسجل",
           tone: "neutral",
+          tiles: [
+            { icon: "briefcase", label: "إنهاء الخدمة" },
+            { icon: "receipt", label: "المستحقات النهائية" },
+          ],
         };
     }
   }
 
   switch (stageId) {
+    case "hire":
+      return {
+        worker: "Sample worker: Nadia Al-Mansoor",
+        badge: "Offer accepted",
+        tone: "neutral",
+        trailLabel: "Recruitment checkpoint",
+        trailNodes: [
+          { text: "Applied", state: "done" },
+          { text: "Screened", state: "done" },
+          { text: "Offer accepted", state: "done" },
+        ],
+      };
+    case "core-hr":
+      return {
+        worker: "Sample worker: Nadia Al-Mansoor",
+        badge: "Worker assignment active",
+        caption: "Every stage updates one continuous employee record",
+        tone: "neutral",
+        trailNodes: [
+          { text: "Hire", state: "done" },
+          { text: "Assignment", state: "active" },
+          { text: "Payroll ready" },
+        ],
+      };
     case "time":
       return {
         worker: "Sample worker: Nadia Al-Mansoor · Operations",
         badge: "Shift approved",
-        detail: "38.5 hrs validated · Time card locked",
-        nextStage: "payroll",
-        nextLabel: "Send approved hours to Payroll",
+        caption: "38.5 hrs validated · Time card locked",
         tone: "shift",
+        trailNodes: [
+          { text: "Schedule", state: "done" },
+          { text: "Approve", state: "active" },
+          { text: "Payroll-ready" },
+        ],
+        actionTarget: "payroll",
+        actionLabel: "Send approved hours to Payroll",
       };
     case "payroll":
       return {
-        worker: "Sample worker: Nadia Al-Mansoor · Operations",
+        worker: "Sample: Nadia Al-Mansoor · Operations",
         badge: "Hours ready for payroll",
-        detail: "38.5 approved hrs synced · Retro & costing verified",
-        nextStage: "time",
-        nextLabel: "Review Shift approved state",
+        caption: "38.5 approved hrs synced",
         tone: "payroll",
+        actionTarget: "time",
+        actionLabel: "Review shift approval",
+      };
+    case "growth":
+      return {
+        worker: "Sample worker: Nadia Al-Mansoor",
+        badge: "Goals & learning aligned",
+        tone: "neutral",
+        trailNodes: [
+          { text: "Goals" },
+          { text: "Learning" },
+          { text: "Growth", state: "active" },
+        ],
       };
     default:
       return {
-        worker: "Sample worker: Nadia Al-Mansoor · Unified record",
-        badge:
-          stageId === "hire"
-            ? "Offer accepted"
-            : stageId === "core-hr"
-              ? "Worker assignment active"
-              : stageId === "growth"
-                ? "Goals & learning aligned"
-                : "Final pay & record continuity",
-        detail: "Every stage updates one continuous employee record",
-        nextStage: "time",
-        nextLabel: "Try handoff: Shift approved → Payroll ready",
+        worker: "Sample worker: Nadia Al-Mansoor",
+        badge: "Final pay & record continuity",
         tone: "neutral",
+        tiles: [
+          { icon: "briefcase", label: "Offboarding" },
+          { icon: "receipt", label: "Final pay" },
+        ],
       };
   }
 }
@@ -122,13 +200,14 @@ export function JourneyInteractive({
 }: JourneyInteractiveProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const current = stages[activeIndex] ?? stages[0];
+  const isTime = current.id === "time";
   const photo = VALID_STAGE_PHOTOS.has(current.id) ? current.id : "hire";
   const go = (delta: number) => setActiveIndex((i) => (i + delta + stages.length) % stages.length);
   const selectById = (id: string) => {
     const idx = stages.findIndex((s) => s.id === id);
     if (idx >= 0) setActiveIndex(idx);
   };
-  const handoff = getHandoffCopy(current.id, arabic);
+  const visual = getStageVisualCopy(current.id, arabic);
 
   return (
     <section id="journey" aria-labelledby="journey-title" className="home-journey">
@@ -166,36 +245,63 @@ export function JourneyInteractive({
           })}
         </ol>
 
-        <div className="journey-panel sig-glass-card">
-          <div className="journey-card-media" aria-hidden="true">
-            <picture key={photo}>
-              <source srcSet={`/images/home-lifecycle/${photo}.avif`} type="image/avif" />
-              <img
-                src={`/images/home-lifecycle/${photo}.webp`}
-                width={900}
-                height={360}
-                alt=""
-                loading="eager"
-                decoding="async"
-              />
-            </picture>
-          </div>
+        <div className="journey-panel sig-glass-card" data-stage-view={current.id}>
+          {isTime ? (
+            <div className="journey-shift-visual" aria-hidden="true">
+              <div className="journey-shift-clock" />
+              <div className="journey-shift-cards">
+                <div className="journey-shift-card">
+                  <span className="journey-shift-icon" />
+                  <span>{arabic ? "المناوبة المبكرة" : "Early Shift"}</span>
+                </div>
+                <div className="journey-shift-card">
+                  <span className="journey-shift-icon" />
+                  <span>{arabic ? "المناوبة النهارية" : "Day Shift"}</span>
+                </div>
+                <div className="journey-shift-card is-active">
+                  <span className="journey-shift-icon" />
+                  <span>{arabic ? "المناوبة الليلية" : "Night Shift"}</span>
+                </div>
+              </div>
+              <div className="journey-shift-approved">
+                <span className="journey-approved-dot" />
+                <span>{arabic ? "معتمد" : "Approved"}</span>
+              </div>
+            </div>
+          ) : (
+            <div className="journey-card-media" aria-hidden="true">
+              <picture key={photo}>
+                <source srcSet={`/images/home-lifecycle/${photo}.avif`} type="image/avif" />
+                <img
+                  src={`/images/home-lifecycle/${photo}.webp`}
+                  width={822}
+                  height={300}
+                  sizes="(max-width: 760px) 100vw, 42vw"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            </div>
+          )}
 
-          <span className="journey-chip">
-            <StageIcon id={current.id} />
-            <span>{current.record}</span>
-          </span>
-
-          <div className="journey-controls">
-            <button type="button" onClick={() => go(-1)} aria-label={prevLabel} aria-controls="journey-detail" className="sig-round-btn">
-              <span aria-hidden="true">‹</span>
-            </button>
-            <span className="journey-index" dir="ltr">
-              {String(activeIndex + 1).padStart(2, "0")} / {String(stages.length).padStart(2, "0")}
+          <div className="journey-panel-top">
+            <span className="journey-chip">
+              <StageIcon id={current.id} />
+              <span>{current.record}</span>
             </span>
-            <button type="button" onClick={() => go(1)} aria-label={nextLabel} aria-controls="journey-detail" className="sig-round-btn">
-              <span aria-hidden="true">›</span>
-            </button>
+
+            <div className="journey-controls">
+              <button type="button" onClick={() => go(-1)} aria-label={prevLabel} aria-controls="journey-detail" className="sig-round-btn">
+                <span aria-hidden="true">‹</span>
+              </button>
+              <span className="journey-index" dir="ltr">
+                {String(activeIndex + 1).padStart(2, "0")} / {String(stages.length).padStart(2, "0")}
+              </span>
+              <button type="button" onClick={() => go(1)} aria-label={nextLabel} aria-controls="journey-detail" className="sig-round-btn">
+                <span aria-hidden="true">›</span>
+              </button>
+            </div>
           </div>
 
           <div id="journey-detail" aria-live="polite" aria-atomic="true" className="journey-detail">
@@ -205,27 +311,77 @@ export function JourneyInteractive({
                 <h3 className="text-[#F8FAFC]">{current.step}</h3>
                 <span className="journey-record-caption">{recordLabel}: {current.record}</span>
               </div>
-              <div className="journey-handoff" data-tone={handoff.tone}>
+
+              <div className="journey-handoff" data-tone={visual.tone}>
                 <div className="journey-handoff-top">
-                  <span className="journey-handoff-worker">{handoff.worker}</span>
-                  <span className="journey-handoff-badge">{handoff.badge}</span>
+                  <span className="journey-handoff-worker">{visual.worker}</span>
+                  <span className="journey-handoff-badge">{visual.badge}</span>
                 </div>
-                <div className="journey-handoff-foot">
-                  <p>{handoff.detail}</p>
-                  {handoff.nextStage && handoff.nextLabel && (
+
+                {visual.caption && (
+                  <p className="journey-handoff-caption">{visual.caption}</p>
+                )}
+
+                {visual.trailNodes && (
+                  <div className="journey-trail-block">
+                    {visual.trailLabel && <span className="journey-trail-label">{visual.trailLabel}</span>}
+                    <div className="journey-trail" aria-label={visual.trailLabel ?? current.step}>
+                      {visual.trailNodes.map((node, idx) => (
+                        <span key={node.text} className="journey-trail-item">
+                          <span
+                            className={`journey-trail-pill${node.state === "active" ? " is-active" : node.state === "done" ? " is-done" : ""}`}
+                          >
+                            {node.state === "done" && <span aria-hidden="true">✓ </span>}
+                            {node.text}
+                          </span>
+                          {idx < visual.trailNodes!.length - 1 && (
+                            <span aria-hidden="true" className="journey-trail-arrow rtl:-scale-x-100">→</span>
+                          )}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {visual.tiles && (
+                  <div className="journey-mini-tiles">
+                    {visual.tiles.map((t) => (
+                      <div key={t.label} className="journey-mini-tile">
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+                          {t.icon === "briefcase" ? (
+                            <>
+                              <rect x="3" y="7" width="18" height="13" rx="2" />
+                              <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                            </>
+                          ) : (
+                            <>
+                              <path d="M14 2H6a2 2 0 0 0-2 2v16l3-2 3 2 3-2 3 2V8Z" />
+                              <path d="M8 10h6M8 14h4" />
+                            </>
+                          )}
+                        </svg>
+                        <span>{t.label}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {visual.actionTarget && visual.actionLabel && (
+                  <div className="journey-handoff-foot">
                     <button
                       type="button"
                       className="journey-handoff-btn"
-                      onClick={() => selectById(handoff.nextStage!)}
+                      onClick={() => selectById(visual.actionTarget!)}
                     >
-                      <span>{handoff.nextLabel}</span>
+                      <span>{visual.actionLabel}</span>
                       <span aria-hidden="true" className="inline-block rtl:-scale-x-100">
-                        {handoff.nextStage === "time" && handoff.tone === "payroll" ? "←" : "→"}
+                        {visual.actionTarget === "time" ? "←" : "→"}
                       </span>
                     </button>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
+
               <ul className="journey-highlights">
                 {current.highlights.map((item) => (
                   <li key={item}>

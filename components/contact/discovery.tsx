@@ -32,6 +32,22 @@ export async function Discovery({ home = false, service, from }: { home?: boolea
         <h2 id="home-contact">{band.titleWhite} <span className="sig-h1-accent">{band.titleAccent}</span></h2>
         <p className="practice-lead">{band.lead}</p>
       </header> : <PracticeHeading page="contact" lead={contactPage.description} level={home ? 2 : 1} />}
+      {band && (
+        <div className="discovery-office-media sig-glass-card" aria-hidden="true">
+          <picture>
+            <source srcSet="/images/home-delivery/contact-office.avif" type="image/avif" />
+            <img
+              src="/images/home-delivery/contact-office.webp"
+              width={822}
+              height={300}
+              sizes="(max-width: 1050px) 92vw, 38vw"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
+        </div>
+      )}
       {band ? <ul className="contact-icon-list">
         {offices.map(office => <li key={office.city}>{PIN}<span><strong>{office.city}</strong> · {office.label}<span className="office-address">{office.address}</span></span></li>)}
         <li>{PHONE}<a href={brand.phoneHref}><span dir="ltr">{brand.phone}</span></a></li>

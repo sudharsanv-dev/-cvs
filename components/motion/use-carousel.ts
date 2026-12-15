@@ -21,7 +21,8 @@ export function useCarousel<T extends HTMLElement>(count: number, resetKey: stri
     const second = el.children[1] as HTMLElement | undefined;
     const step = second ? Math.abs(second.offsetLeft - first.offsetLeft) : first.offsetWidth;
     if (!step) return null;
-    return { el, step, perView: Math.max(1, Math.round(el.clientWidth / step)) };
+    const perView = Math.max(1, Math.round(el.clientWidth / step));
+    return { el, first, step, perView };
   }, []);
 
   useEffect(() => {
@@ -47,9 +48,13 @@ export function useCarousel<T extends HTMLElement>(count: number, resetKey: stri
   const goTo = useCallback((i: number) => {
     const m = measure();
     if (!m) return;
+    const target = m.el.children[i] as HTMLElement | undefined;
     const rtl = getComputedStyle(m.el).direction === "rtl";
+    const left = target
+      ? (rtl ? -(m.el.scrollWidth - target.offsetLeft - target.offsetWidth) : target.offsetLeft)
+      : (rtl ? -1 : 1) * i * m.step;
     const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    m.el.scrollTo({ left: (rtl ? -1 : 1) * i * m.step, behavior: smooth ? "smooth" : "auto" });
+    m.el.scrollTo({ left, behavior: smooth ? "smooth" : "auto" });
   }, [measure]);
 
   return { track, active, positions, goTo };

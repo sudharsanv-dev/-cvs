@@ -71,16 +71,12 @@ export function InsightsBoard({ posts, featured, topics, labels }: {
     <>
       <section className="ins-hero" data-tilt="hero" aria-labelledby="ins-title">
         <div className="ins-hero-art" aria-hidden="true">
-          <div className="ins-globe-float">
-            <div className="ins-globe-stage">
-              <picture className="block size-full">
-                <source type="image/avif" srcSet="/images/insights/hero-globe.avif" />
-                <img src="/images/insights/hero-globe.webp" width="640" height="264" alt="" fetchPriority="high" decoding="async" />
-              </picture>
-              <span className="ins-pedestal" />
-              <span className="ins-orbit"><span className="ins-arm"><i /><i /></span></span>
-              <span className="ins-glint" />
-            </div>
+          <div className="ins-prism-stage">
+            <picture className="block size-full">
+              <source type="image/avif" srcSet="/images/insights/header-prism.avif" />
+              <img src="/images/insights/header-prism.webp" width="960" height="540" alt="" fetchPriority="high" decoding="async" />
+            </picture>
+            <span className="ins-feature-glow" />
           </div>
         </div>
         <div className="ins-hero-copy">
@@ -104,11 +100,10 @@ export function InsightsBoard({ posts, featured, topics, labels }: {
           <div className="ins-feature-art" data-tilt="scene" aria-hidden="true">
             <div className="ins-feature-stage">
               <picture className="block size-full">
-                <source type="image/avif" srcSet={`/images/insights/${featured.image}.avif`} />
-                <img src={`/images/insights/${featured.image}.webp`} width="856" height="229" alt="" decoding="async" />
+                <source type="image/avif" srcSet="/images/insights/featured-panels.avif" />
+                <img src="/images/insights/featured-panels.webp" width="960" height="540" alt="" decoding="async" />
               </picture>
               <span className="ins-feature-glow" />
-              <span className="ins-feature-shine" />
             </div>
           </div>
           <div className="ins-feature-copy">
@@ -149,22 +144,25 @@ export function InsightsBoard({ posts, featured, topics, labels }: {
           <p id="ins-latest-list" className="ins-empty">{labels.empty}</p>
         ) : (
           <ul id="ins-latest-list" ref={track} className="ins-track" key={topic}>
-            {shown.map((p, i) => (
-              <li key={p.slug} id={p.slug === featured?.slug ? undefined : p.slug} className="ins-card" data-tilt="card">
-                <div className="ins-thumb" aria-hidden="true">
-                  <picture className="block size-full">
-                    <source type="image/avif" srcSet={`/images/insights/${p.image}.avif`} />
-                    <img src={`/images/insights/${p.image}.webp`} width="190" height="103" alt="" loading={i < 3 ? "eager" : "lazy"} decoding="async" />
-                  </picture>
-                </div>
-                <div className="ins-card-body">
-                  <p className="ins-kicker">{p.topicLabel}</p>
-                  <h3>{p.href ? <Link href={p.href} className="ins-card-link">{p.title}</Link> : p.title}</h3>
-                  <Meta post={p} labels={labels} />
-                </div>
-                <span className="ins-card-shine" aria-hidden="true" />
-              </li>
-            ))}
+            {shown.map((p, i) => {
+              const thumb = p.slug === "top-oracle-fusion-hcm-trends-2027" ? "trends-blocks" : p.image;
+              return (
+                <li key={p.slug} id={p.slug === featured?.slug ? undefined : p.slug} className="ins-card" data-tilt="card">
+                  <div className="ins-thumb" aria-hidden="true">
+                    <picture className="block size-full">
+                      <source type="image/avif" srcSet={`/images/insights/${thumb}.avif`} />
+                      <img src={`/images/insights/${thumb}.webp`} width="640" height="400" alt="" loading={i < 3 ? "eager" : "lazy"} decoding="async" />
+                    </picture>
+                  </div>
+                  <div className="ins-card-body">
+                    <p className="ins-kicker">{p.topicLabel}</p>
+                    <h3>{p.href ? <Link href={p.href} className="ins-card-link">{p.title}</Link> : p.title}</h3>
+                    <Meta post={p} labels={labels} />
+                  </div>
+                  <span className="ins-card-shine" aria-hidden="true" />
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>

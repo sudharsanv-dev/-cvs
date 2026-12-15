@@ -120,17 +120,17 @@
 .reference-home .service-card-media {
   position: relative;
   width: 100%;
-  height: clamp(4.25rem, 5.8vw, 5.25rem);
+  height: clamp(9.25rem, 12.2vw, 12.25rem);
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(0deg, transparent, #000 50%);
-  mask-image: linear-gradient(0deg, transparent, #000 50%);
+  -webkit-mask-image: linear-gradient(0deg, transparent, #000 34%);
+  mask-image: linear-gradient(0deg, transparent, #000 34%);
 }
 .reference-home .service-card-media img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  object-position: center 42%;
   transform: scale(1.03);
   transition: transform .6s var(--home-ease), filter .4s;
 }
@@ -168,16 +168,12 @@
   flex: 1;
   flex-direction: column;
   min-width: 0;
-  margin-block-start: -.55rem;
-  padding: 0 clamp(.85rem, 1.15vw, 1.1rem) clamp(.85rem, 1.15vw, 1.05rem);
+  margin-block-start: -2.4rem;
+  padding: 2rem clamp(.95rem, 1.25vw, 1.2rem) clamp(.9rem, 1.2vw, 1.15rem);
+  background: linear-gradient(180deg, transparent 0%, rgb(8 19 33 / .86) 28%, rgb(8 19 33 / .96) 100%);
 }
 .reference-home .service-body::before {
-  content: "";
-  width: 1.75rem;
-  height: 2px;
-  border-radius: 2px;
-  background: rgb(96 165 250 / .55);
-  margin-block-end: .55rem;
+  display: none;
 }
 .reference-home .home-service h3 {
   position: relative; margin: 0; max-width: none;
@@ -196,16 +192,15 @@
   justify-content: space-between;
   gap: .5rem;
   margin-block-start: auto;
-  padding-block-start: .65rem;
-  border-top: 1px solid rgb(191 219 254 / .16);
+  padding-block-start: .55rem;
 }
 .reference-home .service-pill {
   display: inline-flex;
   align-items: center;
-  gap: .3rem;
+  gap: .38rem;
   font-size: .84rem;
   font-weight: 600;
-  color: #BAE6FD;
+  color: #7CC4FF;
   transition: color .2s var(--home-ease);
 }
 .reference-home .home-service:is(.is-tilting, :hover, :focus-visible) .service-pill {
@@ -215,8 +210,11 @@
   display: inline-block;
   transition: translate .25s var(--home-ease);
 }
-.reference-home .home-service:is(.is-tilting, :focus-visible) .service-pill-arrow {
-  translate: 2px -2px;
+.reference-home .home-service:is(.is-tilting, :hover, :focus-visible) .service-pill-arrow {
+  translate: 3px 0;
+}
+[dir="rtl"] .reference-home .home-service:is(.is-tilting, :hover, :focus-visible) .service-pill-arrow {
+  translate: -3px 0;
 }
 .reference-home .service-card-go {
   display: grid;
@@ -279,18 +277,18 @@
 @media (max-width: 1279px) { #trust-strip-heading { text-align: center; } }
 
 /* Shared Case-Study photo fade header & metallic card glint (Solutions + Lifecycle + Delivery). */
-.reference-home :is(.service-card-media, .journey-card-media, .delivery-card-media) {
+.reference-home :is(.service-card-media, .delivery-card-media) {
   position: relative;
   overflow: hidden;
   -webkit-mask-image: linear-gradient(0deg, transparent, #000 50%);
   mask-image: linear-gradient(0deg, transparent, #000 50%);
 }
-.reference-home :is(.service-card-media, .journey-card-media, .delivery-card-media) picture {
+.reference-home :is(.service-card-media, .journey-card-media, .delivery-card-media, .discovery-office-media) picture {
   display: block;
   width: 100%;
   height: 100%;
 }
-.reference-home :is(.service-card-media, .journey-card-media, .delivery-card-media) img {
+.reference-home :is(.service-card-media, .journey-card-media, .delivery-card-media, .discovery-office-media) img {
   display: block;
   width: 100%;
   height: 100%;
@@ -488,6 +486,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  min-height: clamp(21.5rem, 25vw, 24.5rem);
   overflow: hidden;
   border: 1px solid var(--home-card-border);
   border-radius: 16px;
@@ -501,15 +500,176 @@
   border-color: rgb(255 255 255 / .22);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .15), 0 30px 64px -26px rgb(0 0 0 / .96);
 }
+.journey-panel-top {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .95rem clamp(1rem, 1.5vw, 1.4rem) .35rem;
+}
+.journey-panel-top .journey-chip {
+  position: static;
+  flex-shrink: 0;
+}
 .journey-card-media {
+  position: relative;
   width: 100%;
-  height: clamp(7.5rem, 11vw, 10.5rem);
+  height: 11.5rem;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(0deg, transparent, #000 32%);
+  mask-image: linear-gradient(0deg, transparent, #000 32%);
+}
+.journey-shift-visual {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: .7rem;
+  padding: 1.15rem 1rem 1.25rem;
+  min-height: 11.5rem;
+  background:
+    radial-gradient(circle at 76% 24%, rgb(245 158 11 / .14), transparent 58%),
+    radial-gradient(circle at 46% 62%, rgb(14 116 144 / .18), transparent 65%),
+    #081321;
+  border-bottom: 1px solid rgb(148 163 184 / .14);
+}
+.journey-shift-clock {
+  position: absolute;
+  top: -1rem;
+  inset-inline-end: -.85rem;
+  width: 8.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1.5px solid rgb(245 158 11 / .28);
+  background: radial-gradient(circle, rgb(13 27 48 / .65), transparent 72%);
+  pointer-events: none;
+}
+.journey-shift-clock::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 2px;
+  height: 34%;
+  background: rgb(253 230 138 / .55);
+  transform-origin: bottom center;
+  transform: translate(-50%, -100%) rotate(38deg);
+}
+.journey-shift-cards {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .5rem;
+  width: 100%;
+  max-width: 21rem;
+}
+.journey-shift-card {
+  display: grid;
+  justify-items: center;
+  gap: .38rem;
+  padding: .75rem .45rem;
+  border: 1px solid rgb(148 163 184 / .24);
+  border-radius: 10px;
+  background: linear-gradient(155deg, rgb(255 255 255 / .08), rgb(13 27 48 / .86));
+  font-size: .72rem;
+  font-weight: 600;
+  color: #E2E8F0;
+  text-align: center;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 0 12px 22px -16px rgb(0 0 0 / .85);
+}
+.journey-shift-card.is-active {
+  border-color: rgb(45 212 191 / .65);
+  background: linear-gradient(155deg, rgb(45 212 191 / .16), rgb(13 27 48 / .92));
+  color: #FFFFFF;
+}
+.journey-shift-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 1.5px solid rgb(147 197 253 / .7);
+  border-radius: 4px;
+  position: relative;
+}
+.journey-shift-icon::before {
+  content: "";
+  position: absolute;
+  inset-inline: 2px;
+  top: 3px;
+  height: 1.5px;
+  background: rgb(147 197 253 / .7);
+}
+.journey-shift-approved {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .26rem .82rem;
+  border-radius: 999px;
+  border: 1px solid rgb(45 212 191 / .7);
+  background: linear-gradient(180deg, rgb(20 184 166 / .28), rgb(15 118 110 / .45));
+  color: #CCFBF1;
+  font-size: .76rem;
+  font-weight: 650;
+}
+.journey-approved-dot {
+  width: .48rem;
+  height: .48rem;
+  border-radius: 50%;
+  background: #2DD4BF;
+}
+@media (min-width: 761px) {
+  .journey-card-media {
+    position: absolute;
+    z-index: 0;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: 53%;
+    height: 100%;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgb(0 0 0 / .48) 14%, #000 32%), linear-gradient(0deg, transparent 0%, #000 22%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(90deg, transparent 0%, rgb(0 0 0 / .48) 14%, #000 32%), linear-gradient(0deg, transparent 0%, #000 22%);
+    mask-composite: intersect;
+  }
+  [dir="rtl"] .journey-card-media {
+    -webkit-mask-image: linear-gradient(270deg, transparent 0%, rgb(0 0 0 / .48) 14%, #000 32%), linear-gradient(0deg, transparent 0%, #000 22%);
+    mask-image: linear-gradient(270deg, transparent 0%, rgb(0 0 0 / .48) 14%, #000 32%), linear-gradient(0deg, transparent 0%, #000 22%);
+  }
+  /* The stage art is a wide strip; cover-cropping it into this tall box showed only its middle third.
+     Render it at a fixed width, centred, so the whole object stays in view, and fade its top and bottom
+     edges into the card. */
+  .reference-home .journey-card-media img {
+    position: absolute;
+    top: 42%;
+    left: 56%;
+    width: 150%;
+    max-width: none;
+    height: auto;
+    object-fit: contain;
+    translate: -50% -50%;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+    mask-image: linear-gradient(180deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  }
+  [dir="rtl"] .reference-home .journey-card-media img { left: 50%; }
+  .journey-shift-visual {
+    position: absolute;
+    z-index: 1;
+    top: 3.6rem;
+    inset-inline-end: 1.25rem;
+    width: 45%;
+    min-height: 12.25rem;
+    border: 1px solid rgb(148 163 184 / .2);
+    border-radius: 14px;
+  }
+  .journey-detail-body > :not(.journey-highlights) {
+    max-width: 52%;
+  }
 }
 .journey-controls {
-  position: absolute;
+  position: static;
   z-index: 3;
-  top: .6rem;
-  inset-inline-end: .75rem;
   display: inline-flex;
   align-items: center;
   gap: .3rem;
@@ -538,48 +698,59 @@
   padding-inline: .35rem;
 }
 .journey-detail {
+  position: relative;
+  z-index: 2;
   display: flex;
+  flex: 1;
   flex-direction: column;
-  margin-block-start: -.65rem;
-  padding: 0 clamp(1rem, 1.5vw, 1.4rem) clamp(.95rem, 1.35vw, 1.25rem);
+  margin-block-start: 0;
+  padding: .35rem clamp(1rem, 1.5vw, 1.4rem) clamp(.95rem, 1.35vw, 1.25rem);
 }
 .journey-detail-body {
   position: relative;
   z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
 }
 .journey-accent-bar {
   display: block;
   width: 2rem;
   height: 2px;
   border-radius: 2px;
-  background: rgb(96 165 250 / .72);
-  margin-block-end: .55rem;
+  background: #38BDF8;
+  margin-block-end: .45rem;
 }
 .journey-heading-row {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: .4rem .85rem;
-  margin-bottom: .75rem;
+  gap: .35rem .85rem;
+  margin-bottom: .65rem;
 }
 .journey-detail h3 {
-  font-size: clamp(1.18rem, 1.48vw, 1.45rem);
-  font-weight: 650;
-  line-height: 1.2;
+  font-size: clamp(1.3rem, 1.65vw, 1.65rem);
+  font-weight: 660;
+  line-height: 1.18;
   letter-spacing: -.025em;
   margin: 0;
 }
+/* Photo stages carry a larger stage title, as in the lifecycle references. Time & Absence keeps its own. */
+.journey-panel:not([data-stage-view="time"]) .journey-detail h3 {
+  font-size: clamp(1.65rem, 2.5vw, 2.25rem);
+}
 .journey-record-caption {
-  font-size: .8rem;
+  font-size: .78rem;
   font-weight: 500;
-  color: rgb(148 163 184 / .88);
+  color: rgb(148 163 184 / .86);
 }
 .journey-highlights {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: .5rem;
-  margin-bottom: .85rem;
+  margin-top: auto;
+  margin-bottom: .75rem;
 }
 .journey-highlights li {
   display: flex;
@@ -600,34 +771,36 @@
   font-weight: 700;
   flex-shrink: 0;
 }
-/* Signature interaction: Approved Shift -> Payroll Ready handoff card */
+/* Signature interaction: Contextual lifecycle stage strip & handoff */
 .journey-handoff {
   display: grid;
-  gap: .65rem;
+  gap: .58rem;
   margin-bottom: .85rem;
   padding: .75rem .9rem;
   border: 1px solid var(--home-card-border);
   border-radius: .75rem;
-  background: #0A1728;
+  background: rgb(10 23 40 / .88);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   transition: border-color 200ms var(--home-ease), background-color 200ms var(--home-ease), transform 200ms var(--home-ease), opacity 200ms var(--home-ease);
 }
 .journey-handoff[data-tone="shift"] {
   border-color: rgb(96 165 250 / .38);
-  background: #0B1B30;
+  background: rgb(11 27 48 / .9);
 }
 .journey-handoff[data-tone="payroll"] {
-  border-color: rgb(52 211 153 / .4);
-  background: #0A1D29;
+  border-color: rgb(52 211 153 / .42);
+  background: rgb(10 29 41 / .9);
 }
 .journey-handoff-top {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: .5rem .8rem;
+  gap: .45rem .75rem;
 }
 .journey-handoff-worker {
-  font-size: .88rem;
+  font-size: .86rem;
   font-weight: 600;
   color: #F8FAFC;
   font-variant-numeric: tabular-nums;
@@ -636,9 +809,9 @@
   display: inline-flex;
   align-items: center;
   gap: .38rem;
-  padding: .24rem .68rem;
+  padding: .22rem .66rem;
   border-radius: 999px;
-  border: 1px solid rgb(148 163 184 / .25);
+  border: 1px solid rgb(148 163 184 / .28);
   background: #0D2038;
   font-size: .74rem;
   font-weight: 600;
@@ -655,21 +828,88 @@
   background: rgb(6 78 59 / .34);
   color: #D1FAE5;
 }
+.journey-handoff-caption {
+  margin: 0;
+  font-size: .8rem;
+  line-height: 1.4;
+  color: rgb(203 213 225 / .86);
+}
+.journey-trail-block {
+  display: grid;
+  gap: .36rem;
+}
+.journey-trail-label {
+  font-size: .74rem;
+  font-weight: 560;
+  color: rgb(148 163 184 / .9);
+}
+.journey-trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem .45rem;
+}
+.journey-trail-item {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+}
+.journey-trail-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: .22rem .62rem;
+  border-radius: 999px;
+  border: 1px solid rgb(148 163 184 / .24);
+  background: #0B192E;
+  font-size: .74rem;
+  font-weight: 560;
+  color: #CBD5E1;
+}
+.journey-trail-pill.is-done {
+  border-color: rgb(45 212 191 / .4);
+  color: #99F6E4;
+}
+.journey-trail-pill.is-active {
+  border-color: rgb(56 189 248 / .62);
+  background: rgb(14 116 144 / .28);
+  color: #E0F2FE;
+}
+.journey-trail-arrow {
+  color: #F59E0B;
+  font-size: .8rem;
+  font-weight: 700;
+}
+.journey-mini-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+}
+.journey-mini-tile {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .48rem .7rem;
+  border: 1px solid rgb(148 163 184 / .22);
+  border-radius: 10px;
+  background: rgb(13 27 48 / .78);
+  font-size: .8rem;
+  font-weight: 580;
+  color: #E2E8F0;
+}
+.journey-mini-tile svg {
+  width: 1rem;
+  height: 1rem;
+  color: #F59E0B;
+  flex-shrink: 0;
+}
 .journey-handoff-foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: .65rem .9rem;
-  padding-block-start: .55rem;
+  padding-block-start: .5rem;
   border-top: 1px solid rgb(148 163 184 / .14);
-}
-.journey-handoff-foot > p,
-.journey-handoff-foot > span {
-  margin: 0;
-  font-size: .8rem;
-  line-height: 1.4;
-  color: rgb(203 213 225 / .85);
 }
 .journey-handoff-btn {
   display: inline-flex;
@@ -857,13 +1097,66 @@
 @media (max-width: 900px) {
   .delivery-points { grid-template-columns: minmax(0, 1fr); }
 }
+.delivery-map-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  margin-bottom: .55rem;
+}
+.delivery-map-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: .95rem;
+  font-weight: 660;
+  color: #F8FAFC;
+}
+.delivery-map-heading::before {
+  content: "";
+  width: 2.5px;
+  height: 1rem;
+  border-radius: 2px;
+  background: #FBBF24;
+}
+.delivery-map-legend {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+  padding: .34rem .82rem;
+  border: 1px solid rgb(148 163 184 / .24);
+  border-radius: 999px;
+  background: rgb(8 19 33 / .82);
+  font-size: .78rem;
+  color: #E2E8F0;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+}
+.legend-dot-hub {
+  width: .58rem;
+  height: .58rem;
+  border-radius: 50%;
+  background: #FBBF24;
+}
+.legend-swatch-region {
+  width: 1rem;
+  height: .65rem;
+  border-radius: 3px;
+  border: 1px solid #56B8FF;
+  background: rgb(29 111 216 / .65);
+}
 .delivery-world { width: 100%; display: block; }
 .delivery-route { stroke-dasharray: 5 5; transition: opacity .3s; }
-.location-options { display: flex; justify-content: center; flex-wrap: wrap; gap: .45rem; margin-top: .45rem; }
+.location-options { display: flex; justify-content: center; flex-wrap: wrap; gap: .48rem; margin-top: .65rem; }
 .location-options button {
-  min-height: 44px; padding: .4rem .95rem; font-size: .88rem; font-weight: 600;
-  border-radius: 2rem; border: 1px solid rgb(255 255 255 / .14); color: var(--color-ink);
-  background: rgb(255 255 255 / .045);
+  min-height: 44px; padding: .4rem .95rem; font-size: .86rem; font-weight: 600;
+  border-radius: 999px; border: 1px solid rgb(255 255 255 / .16); color: var(--color-ink);
+  background: rgb(255 255 255 / .05);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   transition: border-color .25s, background-color .25s, box-shadow .25s;
@@ -876,9 +1169,10 @@
   border-color: rgb(96 165 250 / .72); background: linear-gradient(180deg, #1E74E8, #1158C2); color: white;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .22);
 }
-.delivery-art > p { margin-top: 1rem; text-align: center; color: var(--color-ink-2); min-height: 3em; }
+.delivery-live-detail { margin-top: .85rem; text-align: center; font-size: .86rem; color: var(--color-ink-2); min-height: 2.4em; }
 @media (max-width: 540px) {
-  .location-options { display: grid; grid-template-columns: 1fr 1fr; }
+  .location-options { gap: .42rem; }
+  .location-options button { flex: 1 1 auto; padding-inline: .75rem; font-size: .82rem; }
 }
 
 .reference-home :is(.journey-steps, .location-options) button:focus-visible,
@@ -927,6 +1221,15 @@
   display: none;
 }
 .reference-home .discovery-intro { padding: 0; min-width: 0; }
+.reference-home .discovery-office-media {
+  margin-block-start: 1.15rem;
+  height: clamp(8.25rem, 11vw, 10.75rem);
+  overflow: hidden;
+  border: 1px solid var(--home-card-border);
+  border-radius: 12px;
+  background: var(--home-card-bg);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .08), 0 14px 32px -20px rgb(0 0 0 / .85);
+}
 .reference-home .contact-icon-list :is(a, bdi) { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 365px) {
   .reference-home .contact-icon-list li { gap: .65rem; }
@@ -1069,6 +1372,7 @@ body:has(.reference-home) .sig-footer > div:last-child > div {
   .reference-home .home-service { padding: 0; }
   .reference-home .home-journey-layout,
   .reference-home .home-delivery-layout { width: var(--home-width); padding-block: clamp(2.5rem, 9vw, 3.5rem); }
+  .reference-home .journey-panel-top { order: -1; }
   .reference-home .delivery-points { gap: .9rem; }
   .reference-home .discovery-form fieldset > div:last-child { justify-content: stretch; }
   .reference-home .discovery-form button[type="submit"] { width: 100%; }
@@ -1089,7 +1393,7 @@ body:has(.reference-home) .sig-footer > div:last-child > div {
   .reference-home .home-services { margin-block-start: 0; padding-block-start: 1.5rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .reference-home .home-service, .reference-home .service-badge, .reference-home .service-arrow, .reference-home .journey-handoff, .reference-home .journey-handoff-badge, .reference-home .journey-handoff-btn { transform: none !important; transition: none !important; }
+  .reference-home .home-service, .reference-home .service-badge, .reference-home .service-arrow, .reference-home .journey-handoff, .reference-home .journey-handoff-badge, .reference-home .journey-handoff-btn, .reference-home .delivery-pulse, .reference-home .delivery-route, .reference-home .delivery-region-group path { transform: none !important; transition: none !important; animation: none !important; }
 }
 
 /* ---------- Scroll reveal (components/home/home-reveal.tsx) ----------
