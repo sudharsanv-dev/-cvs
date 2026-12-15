@@ -533,7 +533,7 @@ export const collections = {
           "Customize and elevate your Oracle HCM user interface using Redwood design standards and VBS business rules.",
         sections: [
           {
-            text: "Transform your user experience with Oracle Redwood UI. Our technical team leverages Oracle Visual Builder Studio (VBS) to build bespoke page extensions, configure Express & Advanced Business Rules, and create intuitive guided workflows that fit your exact corporate identity while maintaining 100% upgrade safety.",
+            text: "Transform your user experience with Oracle Redwood UI. Our technical team leverages Oracle Visual Builder Studio (VBS) to build bespoke page extensions, configure Express & Advanced Business Rules, and create intuitive guided workflows that fit your exact corporate identity and stay aligned with Oracle quarterly updates.",
           },
         ],
         capabilities: [
@@ -542,9 +542,9 @@ export const collections = {
           "Custom Fields & Dynamic Layouts",
           "Guided Journeys Personalization",
           "JavaScript Action Chains",
-          "Zero Upgrade-Impact Extensibility",
+          "Update-Safe VBS Extensibility",
         ],
-        highlight: "Sub-Second Page Telemetry",
+        highlight: "VBS Telemetry & Responsive Performance",
       },
       {
         slug: "integrations",

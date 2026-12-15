@@ -120,6 +120,7 @@ const T = {
     insights: "Read our insights",
     insightsReply: (titles: string) => `Latest insights: ${titles}.`,
     careers: "View open positions",
+    careersUnavailableCta: "See how to apply",
     careersReply: (n: number, titles: string) => `We have ${n} open position${n === 1 ? "" : "s"}: ${titles}. You can apply online from the Careers page.`,
     careersEmptyReply: (title: string, text: string) => `${title}. ${text}`,
     careersUnavailableReply: (title: string, text: string, email: string) => `${title}. ${text} (${email})`,
@@ -148,6 +149,7 @@ const T = {
     insights: "قراءة الرؤى",
     insightsReply: (titles: string) => `أحدث الرؤى: ${titles}.`,
     careers: "عرض الوظائف المتاحة",
+    careersUnavailableCta: "اطّلع على طريقة التقديم",
     careersReply: (n: number, titles: string) => `${n === 1 ? "لدينا وظيفة متاحة" : `لدينا ${n} وظائف متاحة`}: ${titles}. يمكنك التقديم إلكترونيًا من صفحة الوظائف.`,
     careersEmptyReply: (title: string, text: string) => `${title}. ${text}`,
     careersUnavailableReply: (title: string, text: string, email: string) => `${title}. ${text} (${email})`,
@@ -293,7 +295,11 @@ function intentsFor(site: SiteContent, locale: Locale, openingsState: OpeningsSt
           reply: openingsState.status === "empty"
             ? t.careersEmptyReply(avail.title, avail.text)
             : t.careersUnavailableReply(avail.title, avail.text, LTR(site.brand.email)),
-          cards: [{ title: t.careers, route: "/careers#open-positions", description: avail.title }],
+          cards: [{
+            title: openingsState.status === "unavailable" ? t.careersUnavailableCta : t.careers,
+            route: "/careers#open-positions",
+            description: avail.title,
+          }],
         };
       },
     },

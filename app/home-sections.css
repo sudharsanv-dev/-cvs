@@ -116,7 +116,7 @@
   border-color: rgb(255 255 255 / .24);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), 0 28px 56px -26px rgb(0 0 0 / .95);
 }
-.reference-home .home-service:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.reference-home .home-service:focus-visible { outline: 2px solid #93C5FD; outline-offset: 3px; }
 .reference-home .service-card-media {
   position: relative;
   width: 100%;
@@ -187,8 +187,8 @@
 
 [dir="rtl"] .reference-home .home-service h3 { letter-spacing: normal; line-height: 1.35; }
 .reference-home .home-service p {
-  margin-block: .35rem .75rem; padding-inline-end: 0; text-wrap: pretty;
-  font-size: clamp(.8125rem, .84vw, .875rem); line-height: 1.42; color: rgb(226 232 240 / .78);
+  margin-block: .4rem .8rem; padding-inline-end: 0; text-wrap: pretty;
+  font-size: clamp(.84rem, .88vw, .92rem); line-height: 1.5; color: rgb(238 245 255 / .9);
 }
 .reference-home .service-card-foot {
   display: flex;
@@ -197,15 +197,19 @@
   gap: .5rem;
   margin-block-start: auto;
   padding-block-start: .65rem;
-  border-top: 1px solid rgb(255 255 255 / .08);
+  border-top: 1px solid rgb(191 219 254 / .16);
 }
 .reference-home .service-pill {
   display: inline-flex;
   align-items: center;
   gap: .3rem;
-  font-size: .82rem;
+  font-size: .84rem;
   font-weight: 600;
-  color: #7CC4FF;
+  color: #BAE6FD;
+  transition: color .2s var(--home-ease);
+}
+.reference-home .home-service:is(.is-tilting, :hover, :focus-visible) .service-pill {
+  color: #FFFFFF;
 }
 .reference-home .service-pill-arrow {
   display: inline-block;

@@ -45,7 +45,7 @@ test.describe("Site navigator", () => {
     await expect(dialog.getByText(/talk to ai|voice/i)).toHaveCount(0);
 
     await ask(page, "Are you currently hiring?");
-    await expect(dialog.getByRole("link", { name: /open positions/i })).toBeVisible();
+    await expect(dialog.getByRole("link", { name: /open positions|see how to apply/i })).toBeVisible();
     expect(await page.evaluate(() => (window as unknown as { __mic: number }).__mic)).toBe(0);
     expect(external.filter((h) => /google|gemini/.test(h))).toEqual([]);
   });
@@ -72,7 +72,7 @@ test.describe("Site navigator", () => {
     await ask(page, "office enga iruku");
     await expect(dialog.getByText(/Madurai/).last()).toBeVisible();
     await ask(page, "வேலை இருக்கா?");
-    await expect(dialog.getByRole("link", { name: /open positions/i }).last()).toBeVisible();
+    await expect(dialog.getByRole("link", { name: /open positions|see how to apply/i }).last()).toBeVisible();
     await ask(page, "integrtion with erp");
     await expect(dialog.getByRole("link", { name: /Explore .*Integrat|Explore HDL/ }).last()).toBeVisible();
   });
