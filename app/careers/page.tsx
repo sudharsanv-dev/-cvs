@@ -114,7 +114,7 @@ export default async function CareersPage() {
           {openings.status === "live" ? <CareerOpenings jobs={openings.openings} search={page.search} all={page.allRoles} empty={page.empty} results={page.results} resultsFor={page.resultsFor}
             apply={careers.applyCta} categories={page.categories} icons={page.roleIcons} locationLabel={page.locationLabel}
             typeLabel={page.typeLabel} filtersLabel={page.rolesEyebrow} cityLabel={page.cityLabel} removeFilter={page.removeFilter} clearFilters={page.clearFilters} applyStrings={careers.apply} privacyNoticeVersion={contactPage.privacyNoticeVersion} />
-            : <OpeningsNotice state={openings.status} strings={page.availability[openings.status]} cta={page.availability.cta} mailto={mailto} />}
+            : <OpeningsNotice state={openings.status} strings={page.availability[openings.status]} cta={page.availability.cta} mailto={mailto} retryLabel={page.availability.retry} checkingLabel={page.availability.checking} />}
         </div>
       </section>
 

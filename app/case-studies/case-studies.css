@@ -194,7 +194,10 @@
 .cs-card h3 { max-width: 24ch; font-size: clamp(1.04rem, 1.25vw, 1.35rem); font-weight: 650; line-height: 1.18; letter-spacing: -.02em; color: #f4f8ff; }
 [dir="rtl"] .cs-card h3 { letter-spacing: 0; line-height: 1.35; }
 .cs-card-text { margin-block: .42rem .9rem; font-size: clamp(.8rem, .86vw, .92rem); line-height: 1.48; color: rgb(226 238 255 / .8); }
-.cs-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block-start: auto; padding: clamp(.55rem, .8vw, .82rem) .3rem; border: 1px solid var(--sig-line, rgb(147 197 253 / .14)); border-radius: 12px; background: var(--sig-surface-inset, rgb(6 24 52 / .66)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .08); }
+.cs-metrics-wrap { margin-block-start: auto; display: grid; gap: .35rem; }
+.cs-metrics-qualifier { font-size: .68rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: #ffd49a; }
+[dir="rtl"] .cs-metrics-qualifier { letter-spacing: 0; }
+.cs-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: clamp(.55rem, .8vw, .82rem) .3rem; border: 1px solid var(--sig-line, rgb(147 197 253 / .14)); border-radius: 12px; background: var(--sig-surface-inset, rgb(6 24 52 / .66)); box-shadow: inset 0 1px 0 rgb(255 255 255 / .08); }
 .cs-metrics li { display: flex; align-items: center; gap: .45rem; min-width: 0; padding-inline: clamp(.35rem, .65vw, .75rem); }
 .cs-metrics li + li { border-inline-start: 1px solid var(--sig-line, rgb(255 255 255 / .09)); }
 .cs-metrics svg { flex: none; width: clamp(1.15rem, 1.45vw, 1.55rem); height: auto; color: #93C5FD; transition: transform .65s var(--sig-ease); }
@@ -225,7 +228,7 @@
 .cs-dots button:focus-visible { outline: 2px solid var(--sig-focus); outline-offset: 1px; }
 
 .cs-empty { display: grid; justify-items: center; gap: 1rem; padding: 2.5rem 1rem; border: 1px dashed var(--sig-card-border); border-radius: 16px; background: var(--sig-card-bg); text-align: center; color: rgb(234 242 255 / .8); }
-.cs-note { width: var(--wrap); margin: 0 auto; padding-block: .65rem clamp(2.8rem, 5vw, 4.75rem); font-size: .82rem; color: rgb(226 238 255 / .56); text-align: center; line-height: 1.55; }
+.cs-note { width: var(--wrap); margin: 0 auto; padding-block: .65rem clamp(2.8rem, 5vw, 4.75rem); font-size: .84rem; color: rgb(226 238 255 / .78); text-align: center; line-height: 1.55; }
 
 /* ---------- Motion ---------- */
 @media (prefers-reduced-motion: no-preference) {

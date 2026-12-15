@@ -1,7 +1,7 @@
 import { getLocale } from "@/lib/i18n-server";
 
 const titles = {
-  services: ["Oracle Fusion HCM practice", "Precision-engineered", "cloud architecture."],
+  services: ["Oracle Fusion HCM practice", "Implementation, integrations", "and managed support."],
   industries: ["Sector workforce blueprints", "Architected for", "complex sectors."],
   "case-studies": ["Project scenarios", "HCM projects at", "enterprise scale."],
   insights: ["Technical briefings & architecture", "Enterprise", "insights."],
@@ -10,7 +10,7 @@ const titles = {
   contact: ["Start a conversation", "Architect your", "next cloud move."],
 } as const;
 const arabic: Record<keyof typeof titles, readonly string[]> = {
-  services: ["خدمات Oracle Fusion HCM", "تصميم دقيق", "للبنية السحابية"],
+  services: ["خدمات Oracle Fusion HCM", "تنفيذ وتكامل", "ودعم مُدار للمؤسسات."],
   industries: ["حلول القوى العاملة", "تمكين القطاعات", "حول العالم"],
   "case-studies": ["سيناريوهات المشاريع", "مشاريع الموارد البشرية", "على نطاق المؤسسات"],
   insights: ["موجزات تقنية", "رؤى", "المؤسسات"],

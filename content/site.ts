@@ -456,7 +456,7 @@ export const collections = {
           "Health & Safety Incidents",
           "Workforce Predictions & Modeling",
         ],
-        highlight: "100% Redwood Compatible",
+        highlight: "Oracle Redwood UI Ready",
       },
       {
         slug: "payroll",
@@ -478,7 +478,7 @@ export const collections = {
           "Total Compensation Statements",
           "Costing & GL Journal Mapping",
         ],
-        highlight: "99.98% Calculation Accuracy",
+        highlight: "Automated Payroll Validation",
       },
       {
         slug: "time-and-absence",
@@ -963,6 +963,8 @@ export const careersPage = {
     empty: { title: "No open roles right now", text: "We don’t have any open positions at the moment. New roles are published here first, so please check back soon." },
     unavailable: { title: "Open roles can’t be shown right now", text: "We couldn’t load our current openings, so online applications are paused for the moment. You can still email your CV to our recruitment team, mentioning the role you’re interested in." },
     cta: "Email your CV",
+    retry: "Check again",
+    checking: "Checking open positions…",
     /** Hub button screen-reader action while no live openings can be listed ("{city}" = hub city). */
     hubAction: "See how to apply from {city}",
   },

@@ -38,8 +38,8 @@
   --color-text: #F1F5F9;
   --color-text-muted: rgb(226 232 240 / 0.78);
   --color-ink: #F1F5F9;                         /* primary text */
-  --color-ink-2: rgb(226 232 240 / 0.78);       /* secondary text (WCAG AA checked) */
-  --color-ink-3: #94A3B8;                       /* meta text, captions */
+  --color-ink-2: rgb(232 240 250 / 0.86);       /* secondary text (strengthened AA/AAA contrast) */
+  --color-ink-3: #AEC0D8;                       /* muted captions (strong contrast on #061834) */
   --color-action: #145CC8;                      /* primary action */
   --color-action-hover: #0F4AA8;
   --color-link: #7CC4FF;                        /* inline links */
@@ -277,6 +277,8 @@
       display: inline-block;
       overflow: hidden;
       vertical-align: top;
+      padding-block-end: 0.14em;
+      margin-block-end: -0.14em;
     }
     .word-rise {
       display: inline-block;

@@ -87,14 +87,17 @@ export function CaseExplorer({ cards, filters, industries, labels }: {
               <div className="cs-card-body">
                 <h3>{c.title}</h3>
                 <p className="cs-card-text">{c.description}</p>
-                <ul className="cs-metrics">
-                  {c.metrics.map((m) => (
-                    <li key={m.label}>
-                      <SigIcon name={m.icon} />
-                      <p><strong dir="auto">{m.value}</strong><span>{m.label}</span></p>
-                    </li>
-                  ))}
-                </ul>
+                <div className="cs-metrics-wrap">
+                  <p className="cs-metrics-qualifier">{labels.badge}</p>
+                  <ul className="cs-metrics">
+                    {c.metrics.map((m) => (
+                      <li key={m.label}>
+                        <SigIcon name={m.icon} />
+                        <p><strong dir="auto">{m.value}</strong><span>{m.label}</span></p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
                 {c.href && (
                   <Link href={c.href} className="cs-card-link">
                     <span className="cs-card-cta">

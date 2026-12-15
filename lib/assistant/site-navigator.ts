@@ -9,6 +9,7 @@
  */
 import { siteFor, type SiteContent } from "@/content";
 import { hasDetailPage } from "@/content/site";
+import type { OpeningsState } from "@/lib/careers-openings";
 import type { Locale } from "@/lib/i18n";
 import { industryTabs } from "@/lib/industries";
 
@@ -120,6 +121,8 @@ const T = {
     insightsReply: (titles: string) => `Latest insights: ${titles}.`,
     careers: "View open positions",
     careersReply: (n: number, titles: string) => `We have ${n} open position${n === 1 ? "" : "s"}: ${titles}. You can apply online from the Careers page.`,
+    careersEmptyReply: (title: string, text: string) => `${title}. ${text}`,
+    careersUnavailableReply: (title: string, text: string, email: string) => `${title}. ${text} (${email})`,
     leadership: "Meet our leadership",
     leadershipReply: (people: string) => `Our leadership team: ${people}.`,
     offices: "See offices and contact details",
@@ -146,6 +149,8 @@ const T = {
     insightsReply: (titles: string) => `أحدث الرؤى: ${titles}.`,
     careers: "عرض الوظائف المتاحة",
     careersReply: (n: number, titles: string) => `${n === 1 ? "لدينا وظيفة متاحة" : `لدينا ${n} وظائف متاحة`}: ${titles}. يمكنك التقديم إلكترونيًا من صفحة الوظائف.`,
+    careersEmptyReply: (title: string, text: string) => `${title}. ${text}`,
+    careersUnavailableReply: (title: string, text: string, email: string) => `${title}. ${text} (${email})`,
     leadership: "تعرّف على فريق القيادة",
     leadershipReply: (people: string) => `فريق القيادة: ${people}.`,
     offices: "عرض المكاتب وبيانات التواصل",
@@ -171,7 +176,7 @@ const COMMON = new Set(["oracle", "fusion", "hcm", "cloud", "with", "and", "for"
 const titleWords = (...titles: string[]) =>
   [...new Set(titles.filter(Boolean).flatMap((t) => [t, ...normalize(t).split(" ").filter((w) => w.length >= 4 && !COMMON.has(w))]))];
 
-function intentsFor(site: SiteContent, locale: Locale): Intent[] {
+function intentsFor(site: SiteContent, locale: Locale, openingsState: OpeningsState): Intent[] {
   const t = T[locale];
   const en = siteFor("en");
   const services = site.collections.services.entries;
@@ -220,19 +225,19 @@ function intentsFor(site: SiteContent, locale: Locale): Intent[] {
     }
   }
 
-  // Each open role (title words, location, category), linked to the open positions section.
-  site.careers.openings.forEach((o, i) => {
-    const enRole = en.careers.openings[i];
+  // Only roles confirmed as live by the shared openings feed are offered for online application.
+  const liveOpenings = openingsState.status === "live" ? openingsState.openings : [];
+  liveOpenings.forEach((o) => {
+    const enRole = en.careers.openings.find((x) => x.slug === o.slug);
     intents.push({
       id: `role:${o.slug}`,
-      keywords: titleWords(o.title, enRole?.title ?? "", enRole?.category ?? ""),
+      keywords: titleWords(o.title, enRole?.title ?? "", o.category, enRole?.category ?? ""),
       build: () => ({ reply: t.careersReply(1, `${o.title} (${o.location}, ${o.type})`), cards: [{ title: t.careers, route: "/careers#open-positions", description: o.title }] }),
     });
   });
 
   const allServicesCard: ActionCard = { title: t.allServices, route: "/services", description: site.collections.services.description };
   const contactCard: ActionCard = { title: t.contact, route: "/contact", description: site.contactPage.description };
-  const openings = site.careers.openings;
 
   intents.push(
     {
@@ -276,10 +281,21 @@ function intentsFor(site: SiteContent, locale: Locale): Intent[] {
     {
       id: "careers",
       keywords: WORDS.careers,
-      build: () => ({
-        reply: t.careersReply(openings.length, list(openings.map((o) => `${o.title} (${o.location})`), locale)),
-        cards: [{ title: t.careers, route: "/careers", description: site.careers.description }],
-      }),
+      build: () => {
+        if (openingsState.status === "live") {
+          return {
+            reply: t.careersReply(liveOpenings.length, list(liveOpenings.map((o) => `${o.title} (${o.location})`), locale)),
+            cards: [{ title: t.careers, route: "/careers#open-positions", description: site.careers.description }],
+          };
+        }
+        const avail = site.careersPage.availability[openingsState.status];
+        return {
+          reply: openingsState.status === "empty"
+            ? t.careersEmptyReply(avail.title, avail.text)
+            : t.careersUnavailableReply(avail.title, avail.text, LTR(site.brand.email)),
+          cards: [{ title: t.careers, route: "/careers#open-positions", description: avail.title }],
+        };
+      },
     },
     {
       id: "leadership",
@@ -318,7 +334,18 @@ function intentsFor(site: SiteContent, locale: Locale): Intent[] {
 
 // ---------------------------------------------------------------- entry point
 
-export function navigate(query: string, locale: Locale): NavigatorReply {
+/** Quickly checks whether a visitor query relates to hiring/careers so we only fetch live openings when needed. */
+export function needsLiveOpenings(query: string, locale: Locale): boolean {
+  const site = siteFor(locale);
+  const en = siteFor("en");
+  const careerKeywords = [
+    ...WORDS.careers,
+    ...site.careers.openings.flatMap((o, i) => titleWords(o.title, en.careers.openings[i]?.title ?? "", en.careers.openings[i]?.category ?? "")),
+  ];
+  return score(query, careerKeywords) >= 2;
+}
+
+export function navigate(query: string, locale: Locale, openingsState: OpeningsState = { status: "unavailable" }): NavigatorReply {
   const site = siteFor(locale);
   const t = T[locale];
   const fallbackCards: ActionCard[] = [
@@ -327,7 +354,7 @@ export function navigate(query: string, locale: Locale): NavigatorReply {
     { title: t.contact, route: "/contact", description: site.contactPage.description },
   ];
 
-  const ranked = intentsFor(site, locale)
+  const ranked = intentsFor(site, locale, openingsState)
     .map((intent) => ({ intent, score: score(query, intent.keywords) }))
     .filter((r) => r.score > 0)
     .sort((a, b) => b.score - a.score);

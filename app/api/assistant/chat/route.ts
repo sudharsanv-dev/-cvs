@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { navigate } from "@/lib/assistant/site-navigator";
+import { navigate, needsLiveOpenings } from "@/lib/assistant/site-navigator";
+import { loadOpenings, type OpeningsState } from "@/lib/careers-openings";
 import { isLocale, LOCALE_COOKIE, type Locale } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
@@ -65,6 +66,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "MESSAGE_TOO_LONG", reply: ERRORS[locale].tooLong, actionCards: [] }, { status: 400 });
   }
 
-  const { reply, actionCards } = navigate(message, locale);
+  const openingsState: OpeningsState = needsLiveOpenings(message, locale)
+    ? await loadOpenings(locale, 1200)
+    : { status: "unavailable" };
+
+  const { reply, actionCards } = navigate(message, locale, openingsState);
   return NextResponse.json({ reply, actionCards }, { headers: { "Cache-Control": "no-store" } });
 }

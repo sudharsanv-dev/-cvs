@@ -30,9 +30,9 @@ export function classifyOpenings(data: unknown): OpeningsState {
  * Openings managed in the admin panel (public GET /api/v1/careers/openings), read per request so an
  * edit shows on the careers page right away.
  */
-export async function loadOpenings(locale: Locale): Promise<OpeningsState> {
+export async function loadOpenings(locale: Locale, timeoutMs = 2500): Promise<OpeningsState> {
   try {
-    const res = await fetch(`${API}/api/v1/careers/openings?locale=${locale}`, { cache: "no-store", signal: AbortSignal.timeout(2500) });
+    const res = await fetch(`${API}/api/v1/careers/openings?locale=${locale}`, { cache: "no-store", signal: AbortSignal.timeout(timeoutMs) });
     if (!res.ok) return { status: "unavailable" };
     return classifyOpenings(await res.json());
   } catch {

@@ -252,9 +252,30 @@
 .car-role.is-tilting .car-role-shine::before, .car-role:focus-within .car-role-shine::before { transform: translateX(400%) skewX(-14deg); transition: transform .95s cubic-bezier(.3,.7,.2,1); }
 .car-empty { padding: 2rem 1rem; border: 1px dashed var(--sig-card-border); border-radius: 14px; background: var(--sig-card-bg); text-align: center; color: rgb(234 242 255 / .8); }
 /* Openings API answered "no roles" or could not be reached: a notice with the email path, never Apply buttons. */
-.car-notice { display: grid; justify-items: center; gap: .65rem; padding: clamp(1.3rem, 2.5vw, 2.2rem) 1.2rem; border: 1px dashed var(--sig-card-border); border-radius: var(--sig-radius-card, 16px); text-align: center; color: rgb(226 238 255 / .85); background: var(--sig-card-bg); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); box-shadow: var(--sig-card-shadow); }
+.car-notice { display: grid; justify-items: center; gap: .65rem; padding: clamp(1.3rem, 2.5vw, 2.2rem) 1.2rem; border: 1px dashed var(--sig-card-border); border-radius: var(--sig-radius-card, 16px); text-align: center; color: rgb(226 238 255 / .88); background: var(--sig-card-bg); -webkit-backdrop-filter: blur(22px) saturate(165%); backdrop-filter: blur(22px) saturate(165%); box-shadow: var(--sig-card-shadow); }
 .car-notice h3 { margin: 0; font-size: clamp(1.02rem, 1.25vw, 1.25rem); color: #f5f9ff; }
 .car-notice p { max-width: 60ch; margin: 0; line-height: 1.5; }
+.car-notice-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .65rem; margin-top: .35rem; }
+.car-retry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: .48rem 1.2rem;
+  border: 1px solid var(--sig-pill-border, rgb(191 219 254 / .24));
+  border-radius: 999px;
+  background: var(--sig-pill-bg, rgb(12 40 84 / .52));
+  color: #EAF2FF;
+  font-size: clamp(.82rem, .88vw, .94rem);
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+  transition: border-color .24s var(--sig-ease), background-color .24s var(--sig-ease), translate .24s var(--sig-ease), opacity .24s;
+}
+.car-retry:hover:not(:disabled) { border-color: var(--sig-card-border-hover); background: rgb(255 255 255 / .1); translate: 0 -1px; }
+.car-retry:focus-visible { outline: 2px solid var(--sig-focus); outline-offset: 3px; }
+.car-retry:disabled { opacity: .65; cursor: progress; }
 .car-notice-icon { width: 2rem; height: 2rem; color: #93C5FD; }
 
 /* ---------- Recruitment journey ---------- */
