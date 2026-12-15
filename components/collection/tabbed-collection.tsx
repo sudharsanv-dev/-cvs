@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { usePathname } from "next/navigation";
 import Link from "@/components/localized-link";
+import { IndustryArt, type IndustryArtId } from "./industry-art";
 import "./tabbed-collection.css";
 
 export type TabItem = {
@@ -16,6 +17,8 @@ export type TabItem = {
   sections: readonly { title?: string; text: string }[];
   capabilities?: readonly string[];
   highlight?: string;
+  artId?: IndustryArtId;
+  detailArtId?: IndustryArtId;
   banner?: { avif?: string; webp: string };
   cta: { href: string; label: string };
   links?: readonly { href: string; label: string }[];
@@ -86,12 +89,16 @@ export function TabbedCollection({ base, items, initial, listLabel, linksLabel, 
             onClick={(e) => { e.preventDefault(); select(i); }}
             onKeyDown={(e) => onKey(e, i)}
           >
-            {base === "industries" && item.banner && (
+            {base === "industries" && (item.artId || item.banner) && (
               <span className="ind-tab-bg" aria-hidden="true">
-                <picture>
-                  {item.banner.avif && <source srcSet={item.banner.avif} type="image/avif" />}
-                  <img src={item.banner.webp} width={640} height={280} alt="" loading={i < 8 ? "eager" : "lazy"} decoding="async" />
-                </picture>
+                {item.artId ? (
+                  <IndustryArt id={item.artId} />
+                ) : item.banner ? (
+                  <picture>
+                    {item.banner.avif && <source srcSet={item.banner.avif} type="image/avif" />}
+                    <img src={item.banner.webp} width={640} height={280} alt="" loading={i < 8 ? "eager" : "lazy"} decoding="async" />
+                  </picture>
+                ) : null}
               </span>
             )}
             {item.tabLabel ?? item.title}
@@ -115,25 +122,56 @@ export function TabbedCollection({ base, items, initial, listLabel, linksLabel, 
         >
           {isTime ? (
             <div className="tab-shift-visual" aria-hidden="true">
-              <div className="tab-clock-backdrop" />
+              <svg viewBox="0 0 180 180" className="tab-clock-backdrop" focusable="false">
+                <defs>
+                  <linearGradient id="clk-rim" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#FDE68A" stopOpacity=".85" />
+                    <stop offset="60%" stopColor="#D97706" stopOpacity=".5" />
+                    <stop offset="100%" stopColor="#78350F" stopOpacity=".25" />
+                  </linearGradient>
+                  <radialGradient id="clk-face" cx=".5" cy=".5" r=".5">
+                    <stop offset="0%" stopColor="#12243D" stopOpacity=".86" />
+                    <stop offset="85%" stopColor="#081321" stopOpacity=".9" />
+                    <stop offset="100%" stopColor="#081321" stopOpacity="0" />
+                  </radialGradient>
+                </defs>
+                <circle cx="90" cy="90" r="80" fill="url(#clk-face)" stroke="url(#clk-rim)" strokeWidth="2.5" />
+                <circle cx="90" cy="90" r="71" fill="none" stroke="#FDE68A" strokeOpacity=".22" strokeDasharray="2 7.3" strokeWidth="4" />
+                <line x1="90" y1="90" x2="60" y2="62" stroke="#FDE68A" strokeOpacity=".78" strokeWidth="3.2" strokeLinecap="round" />
+                <line x1="90" y1="90" x2="136" y2="54" stroke="#FEF3C7" strokeOpacity=".92" strokeWidth="2.4" strokeLinecap="round" />
+                <circle cx="90" cy="90" r="4.5" fill="#FDE68A" />
+              </svg>
               <div className="tab-shift-cards">
                 <div className="tab-shift-card">
-                  <span className="tab-shift-icon" />
+                  <svg className="tab-shift-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                    <rect x="4" y="5" width="16" height="15" rx="3" />
+                    <path d="M8 3v3M16 3v3M4 10h16" />
+                  </svg>
                   <span>{arabic ? "المناوبة المبكرة" : "Early Shift"}</span>
                 </div>
                 <div className="tab-shift-card">
-                  <span className="tab-shift-icon" />
+                  <svg className="tab-shift-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                    <rect x="4" y="5" width="16" height="15" rx="3" />
+                    <path d="M8 3v3M16 3v3M4 10h16" />
+                  </svg>
                   <span>{arabic ? "المناوبة النهارية" : "Day Shift"}</span>
                 </div>
                 <div className="tab-shift-card is-active">
-                  <span className="tab-shift-icon" />
+                  <svg className="tab-shift-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                    <rect x="4" y="5" width="16" height="15" rx="3" />
+                    <path d="M8 3v3M16 3v3M4 10h16" />
+                  </svg>
                   <span>{arabic ? "المناوبة الليلية" : "Night Shift"}</span>
                 </div>
               </div>
               <div className="tab-shift-approved">
-                <span className="tab-approved-dot" />
+                <span className="tab-approved-dot">✓</span>
                 <span>{arabic ? "معتمد" : "Approved"}</span>
               </div>
+            </div>
+          ) : item.detailArtId ? (
+            <div className="tab-panel-media" aria-hidden="true">
+              <IndustryArt id={item.detailArtId} />
             </div>
           ) : item.banner && (
             <div className="tab-panel-media" aria-hidden="true">

@@ -200,7 +200,8 @@
   border-radius: inherit;
 }
 .ind-tab-bg picture,
-.ind-tab-bg img {
+.ind-tab-bg img,
+.ind-tab-bg svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -208,7 +209,7 @@
   object-position: center;
   transition: transform .55s var(--tab-ease), filter .35s;
 }
-.tab-collection[data-base="industries"] .tab-btn:hover .ind-tab-bg img {
+.tab-collection[data-base="industries"] .tab-btn:hover .ind-tab-bg :is(img, svg) {
   transform: scale(1.04);
   filter: brightness(1.08);
 }
@@ -318,95 +319,102 @@
   display: grid;
   align-content: center;
   justify-items: center;
-  gap: .95rem;
+  gap: .85rem;
   padding: clamp(1.3rem, 2.2vw, 2rem);
-  min-height: 15rem;
-  background: radial-gradient(circle at 75% 22%, rgb(245 158 11 / .14), transparent 58%), radial-gradient(circle at 50% 60%, rgb(14 116 144 / .18), transparent 65%), #081321;
-  border-bottom: 1px solid rgb(148 163 184 / .14);
+  min-height: 15.5rem;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 68% 42% at 62% 88%, rgb(245 158 11 / .22), transparent 68%),
+    radial-gradient(ellipse 62% 52% at 45% 58%, rgb(14 116 144 / .18), transparent 72%);
 }
 .tab-clock-backdrop {
   position: absolute;
-  top: -1.5rem;
-  inset-inline-end: -1rem;
-  width: clamp(9rem, 13vw, 13rem);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 2px solid rgb(245 158 11 / .28);
-  background: radial-gradient(circle, rgb(13 27 48 / .65), transparent 72%);
+  top: -1.4rem;
+  inset-inline-end: -.9rem;
+  width: clamp(9.5rem, 13.5vw, 13.5rem);
+  height: clamp(9.5rem, 13.5vw, 13.5rem);
+  opacity: .85;
   pointer-events: none;
-}
-.tab-clock-backdrop::before {
-  content: "";
-  position: absolute;
-  inset: 50% auto auto 50%;
-  width: 2px;
-  height: 34%;
-  background: rgb(253 230 138 / .55);
-  transform-origin: bottom center;
-  transform: translate(-50%, -100%) rotate(38deg);
 }
 .tab-shift-cards {
   position: relative;
   z-index: 1;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: .65rem;
+  gap: .68rem;
   width: 100%;
-  max-width: 26rem;
+  max-width: 26.5rem;
+  padding-inline: .25rem;
+  perspective: 900px;
 }
 .tab-shift-card {
+  position: relative;
   display: grid;
   justify-items: center;
-  gap: .45rem;
-  padding: .95rem .6rem;
-  border: 1px solid rgb(148 163 184 / .24);
-  border-radius: 12px;
-  background: linear-gradient(155deg, rgb(255 255 255 / .08), rgb(13 27 48 / .86));
-  font-size: .78rem;
+  gap: .5rem;
+  padding: 1.15rem .6rem 1.05rem;
+  border: 1px solid rgb(186 230 253 / .24);
+  border-radius: 13px;
+  background: linear-gradient(155deg, rgb(255 255 255 / .12) 0%, rgb(17 38 68 / .72) 55%, rgb(8 19 33 / .9) 100%);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+  font-size: .79rem;
   font-weight: 600;
-  color: #E2E8F0;
+  color: #F1F5F9;
   text-align: center;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), 0 14px 28px -18px rgb(0 0 0 / .85);
+  transform: rotateY(-6deg) rotateX(4deg);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .26),
+    inset 0 -1px 0 rgb(245 158 11 / .25),
+    0 18px 34px -18px rgb(0 0 0 / .92);
+}
+.tab-shift-card::after {
+  content: "";
+  position: absolute;
+  inset-inline: 18%;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgb(251 191 36 / .65), transparent);
 }
 .tab-shift-card.is-active {
-  border-color: rgb(45 212 191 / .65);
-  background: linear-gradient(155deg, rgb(45 212 191 / .16), rgb(13 27 48 / .92));
+  border-color: rgb(45 212 191 / .62);
+  background: linear-gradient(155deg, rgb(45 212 191 / .2) 0%, rgb(14 48 80 / .84) 55%, rgb(8 19 33 / .92) 100%);
   color: #FFFFFF;
 }
 .tab-shift-icon {
-  width: 1.35rem;
-  height: 1.35rem;
-  border: 1.5px solid rgb(147 197 253 / .7);
-  border-radius: 5px;
-  position: relative;
-}
-.tab-shift-icon::before {
-  content: "";
-  position: absolute;
-  inset-inline: 2px;
-  top: 4px;
-  height: 1.5px;
-  background: rgb(147 197 253 / .7);
+  width: 1.55rem;
+  height: 1.55rem;
+  color: #E2E8F0;
+  opacity: .9;
 }
 .tab-shift-approved {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: inline-flex;
   align-items: center;
   gap: .45rem;
-  padding: .34rem .95rem;
+  padding: .36rem 1.05rem;
   border-radius: 999px;
-  border: 1px solid rgb(45 212 191 / .7);
-  background: linear-gradient(180deg, rgb(20 184 166 / .28), rgb(15 118 110 / .45));
+  border: 1px solid rgb(94 234 212 / .72);
+  background: linear-gradient(180deg, rgb(20 184 166 / .36), rgb(13 94 94 / .72));
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .28), 0 10px 24px -8px rgb(20 184 166 / .55);
   color: #CCFBF1;
   font-size: .82rem;
   font-weight: 650;
 }
 .tab-approved-dot {
-  width: .55rem;
-  height: .55rem;
+  display: grid;
+  place-items: center;
+  width: 1.1rem;
+  height: 1.1rem;
   border-radius: 50%;
   background: #2DD4BF;
+  color: #062121;
+  font-size: .68rem;
+  font-weight: 800;
 }
 @media (min-width: 901px) {
   .tab-panel[data-showcase="time"] .tab-panel-badges {
@@ -416,12 +424,16 @@
   }
   .tab-panel[data-showcase="time"] .tab-shift-visual {
     position: absolute;
-    top: 1.35rem;
-    inset-inline-end: 1.35rem;
-    width: 46%;
-    min-height: 14.5rem;
-    border: 1px solid rgb(148 163 184 / .18);
-    border-radius: 14px;
+    top: .75rem;
+    inset-inline-end: .75rem;
+    width: 48%;
+    min-height: 16.5rem;
+    padding-bottom: 2.2rem;
+  }
+  .tab-panel[data-showcase="time"] .tab-shift-approved {
+    position: absolute;
+    bottom: 1.2rem;
+    inset-inline-end: 1.85rem;
   }
 }
 
@@ -523,7 +535,8 @@
   -webkit-mask-image: linear-gradient(0deg, transparent, #000 54%);
   mask-image: linear-gradient(0deg, transparent, #000 54%);
 }
-.tab-panel-media img {
+.tab-panel-media img,
+.tab-panel-media svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -532,7 +545,7 @@
   transform: scale(1.03);
   transition: transform .65s var(--tab-ease), filter .4s var(--tab-ease);
 }
-.tab-panel:hover .tab-panel-media img {
+.tab-panel:hover .tab-panel-media :is(img, svg) {
   transform: scale(1.06);
   filter: brightness(1.07);
 }
@@ -725,7 +738,7 @@
 }
 @keyframes tab-in { from { opacity: .96; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .tab-panel, .tab-btn, .tab-panel-media img { transform: none !important; transition: none !important; animation: none !important; }
+  .tab-panel, .tab-btn, .tab-panel-media :is(img, svg), .ind-tab-bg :is(img, svg), .tab-shift-card { transform: none !important; transition: none !important; animation: none !important; }
 }
 
 @media (max-width: 1024px) {

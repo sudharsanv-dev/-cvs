@@ -5,6 +5,7 @@ import { TiltScope } from "@/components/home/tilt-scope";
 import { contactHref } from "@/lib/contact-link";
 import { industryTabs } from "@/lib/industries";
 import { entryJsonLd, jsonLdString } from "@/lib/seo";
+import type { IndustryArtId } from "./industry-art";
 import { TabbedCollection, type TabItem } from "./tabbed-collection";
 
 const SERVICE_BANNERS: Record<string, { avif?: string; webp: string }> = {
@@ -20,15 +21,27 @@ const INDUSTRY_BANNERS_BY_SLUG: Record<string, { avif?: string; webp: string }> 
   manufacturing: { avif: "/images/industries/manufacturing.avif", webp: "/images/industries/manufacturing.webp" },
   "financial-services": { avif: "/images/home-cards/payroll.avif", webp: "/images/home-cards/payroll.webp" },
   "retail-and-distribution": { avif: "/images/industries/retail-and-distribution.avif", webp: "/images/industries/retail-and-distribution.webp" },
-  "real-estate": { webp: "/images/case-studies/skyline.webp" },
   pharmacy: { avif: "/images/industries/pharmacy.avif", webp: "/images/industries/pharmacy.webp" },
   "oil-and-gas": { webp: "/images/case-studies/energy.webp" },
-  automotive: { webp: "/images/case-studies/rollout.webp" },
-  drilling: { avif: "/images/insights/architecture.avif", webp: "/images/insights/architecture.webp" },
-  construction: { avif: "/images/home-delivery/global-delivery.avif", webp: "/images/home-delivery/global-delivery.webp" },
   logistics: { webp: "/images/case-studies/logistics.webp" },
-  science: { avif: "/images/home-cards/reporting.avif", webp: "/images/home-cards/reporting.webp" },
   health: { avif: "/images/industries/health.avif", webp: "/images/industries/health.webp" },
+};
+
+const INDUSTRY_ART_BY_SLUG: Record<string, IndustryArtId> = {
+  "real-estate": "real-estate",
+  automotive: "automotive",
+  drilling: "drilling",
+  construction: "construction",
+  science: "science",
+};
+
+const INDUSTRY_DETAIL_ART_BY_SLUG: Record<string, IndustryArtId> = {
+  manufacturing: "manufacturing-detail",
+  "real-estate": "real-estate",
+  automotive: "automotive",
+  drilling: "drilling",
+  construction: "construction",
+  science: "science",
 };
 
 const INDUSTRY_BANNER_POOL: readonly { avif?: string; webp: string }[] = [
@@ -57,7 +70,11 @@ export async function CollectionTabsPage({ base, slug }: { base: "services" | "i
       }))
       : industryTabs(site).map((e, i) => ({
         ...e,
-        banner: INDUSTRY_BANNERS_BY_SLUG[e.slug] ?? INDUSTRY_BANNER_POOL[i % INDUSTRY_BANNER_POOL.length],
+        artId: INDUSTRY_ART_BY_SLUG[e.slug],
+        detailArtId: INDUSTRY_DETAIL_ART_BY_SLUG[e.slug],
+        banner: INDUSTRY_ART_BY_SLUG[e.slug]
+          ? undefined
+          : (INDUSTRY_BANNERS_BY_SLUG[e.slug] ?? INDUSTRY_BANNER_POOL[i % INDUSTRY_BANNER_POOL.length]),
         // Project enquiry: same label as the Expertise panels (navigation audit, fix B).
         cta: { href: contactHref({ from: `/industries/${e.slug}` }), label: collectionLabels.consultCta },
         links: services.map((s) => ({ href: `/services/${s.slug}`, label: s.shortTitle ?? s.title })),
