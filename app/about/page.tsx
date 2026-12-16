@@ -21,6 +21,13 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 const WAVE = "M0 126C50 126 80 120 118 120C200 120 260 102 339 120C420 138 480 136 560 120C640 104 700 100 781 120C860 140 930 134 1002 120C1050 111 1090 110 1120 112";
 
+const CAPABILITY_MEDIA: Record<string, { src: string; width: number; height: number; slot: "wide" | "narrow"; isPhoto: boolean }> = {
+  "cap-consulting": { src: "/images/about/about-capability-strategy.webp", width: 1344, height: 756, slot: "wide", isPhoto: true },
+  "cap-implementation": { src: "/images/about/about-capability-implementation.webp", width: 1152, height: 864, slot: "narrow", isPhoto: true },
+  "cap-integration": { src: "/images/about/about-capability-integration.webp", width: 1024, height: 682, slot: "narrow", isPhoto: true },
+  "cap-support": { src: "/images/about/about-capability-support.webp", width: 1344, height: 756, slot: "wide", isPhoto: true },
+};
+
 /** About (approved Signature Blue mockup, 2026-11-28). Copy: content/site.ts `aboutPage` + `about`. */
 export default async function AboutPage() {
   const { about, aboutPage: page, brand, home, leaders, ui } = await getSite();
@@ -39,10 +46,7 @@ export default async function AboutPage() {
         <div className="abt-hero-art" aria-hidden="true">
           <div className="abt-hero-drift">
             <div className="abt-hero-stage">
-              <img src="/images/about/hero.webp" width="700" height="246" alt="" fetchPriority="high" decoding="async" />
-              <span className="abt-cloud-glow" />
-              <span className="abt-arc"><i /></span>
-              <span className="abt-glint" />
+              <img src="/images/about/about-hero-vantage-atrium.webp" width="1922" height="818" alt="" fetchPriority="high" decoding="sync" />
             </div>
           </div>
         </div>
@@ -131,14 +135,33 @@ export default async function AboutPage() {
           <p className="abt-band-lead">{page.capsLead}</p>
         </div>
         <ul className="abt-cap-list">
-          {page.capabilities.map((c) => (
-            <li key={c.title} className="abt-cap" data-tilt="card">
-              <img src={`/images/about/${c.image}.webp`} width="110" height="80" alt="" loading="lazy" decoding="async" className="abt-cap-art" />
-              <h3>{c.title}</h3>
-              <p>{c.text}</p>
-              <span className="abt-cap-shine" aria-hidden="true" />
-            </li>
-          ))}
+          {page.capabilities.map((c) => {
+            const media = CAPABILITY_MEDIA[c.image] ?? { src: `/images/about/${c.image}.webp`, width: 330, height: 240, slot: "narrow" as const, isPhoto: false };
+            return (
+              <li
+                key={c.title}
+                className={`abt-cap abt-cap--${media.slot}${media.isPhoto ? "" : " abt-cap--fallback-art"}`}
+                data-tilt="card"
+              >
+                <div className="abt-cap-media" aria-hidden="true">
+                  <img
+                    src={media.src}
+                    width={media.width}
+                    height={media.height}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="abt-cap-art"
+                  />
+                </div>
+                <div className="abt-cap-copy">
+                  <h3>{c.title}</h3>
+                  <p>{c.text}</p>
+                </div>
+                <span className="abt-cap-shine" aria-hidden="true" />
+              </li>
+            );
+          })}
         </ul>
       </section>
 

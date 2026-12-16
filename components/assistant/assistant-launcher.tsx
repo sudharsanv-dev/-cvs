@@ -21,6 +21,7 @@ export function AssistantLauncher(props: AssistantStrings & { locale: Locale; pr
   const launcherBtnRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
   const hidden = pathname.startsWith("/admin"); // not on the private staff inbox
+  const isCareers = pathname === "/careers" || pathname === "/ar/careers";
 
   // A link in the chat navigated: show the new page (the conversation is kept).
   useEffect(() => {
@@ -73,13 +74,14 @@ export function AssistantLauncher(props: AssistantStrings & { locale: Locale; pr
 
   if (hidden) return null;
 
+  const isCompact = isCareers || compact;
   const isMinimized = !isOpen && obscured;
 
   return (
     <>
       <div
         className={`assistant-launch-wrap fixed z-40 transition-all duration-300 ${
-          compact ? "is-compact bottom-3 end-3 sm:bottom-4 sm:end-4" : "bottom-5 end-4 sm:end-6"
+          isCompact ? "is-compact bottom-3 end-3 sm:bottom-4 sm:end-4" : "bottom-5 end-4 sm:end-6"
         } ${isMinimized ? "pointer-events-none scale-90 opacity-0" : "opacity-100"}`}
       >
         <button
@@ -92,13 +94,13 @@ export function AssistantLauncher(props: AssistantStrings & { locale: Locale; pr
           aria-expanded={isOpen}
           aria-label={isOpen ? ui.launcherCloseLabel : ui.launcherOpenLabel}
           className={`assistant-launch group relative flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-action text-white shadow-action transition-[background-color,scale,padding] duration-300 hover:scale-105 hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-focus active:scale-95 ${
-            compact && !isOpen ? "size-11 p-0" : "gap-2.5 px-4 py-2.5"
+            isCompact && !isOpen ? "size-11 p-0" : "gap-2.5 px-4 py-2.5"
           }`}
         >
           <span className="flex size-6 items-center justify-center">
             <RobotIcon className="size-7 overflow-visible" />
           </span>
-          <span className={`text-sm font-semibold tracking-tight ${compact && !isOpen ? "sr-only" : "sr-only sm:not-sr-only"}`}>
+          <span className={`text-sm font-semibold tracking-tight ${isCompact && !isOpen ? "sr-only" : "sr-only sm:not-sr-only"}`}>
             {ui.launcher}
           </span>
           <span aria-hidden="true" className="assistant-dot absolute -end-0.5 -top-0.5 size-2 rounded-full bg-accent-line" />

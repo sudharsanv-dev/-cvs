@@ -15,7 +15,24 @@ export type OpeningsState =
   | { status: "empty" }
   | { status: "unavailable" };
 
-const API = (process.env.INQUIRY_API_URL || "http://localhost:8080").replace(/\/api\/v1\/?$/, "").replace(/\/$/, "");
+const DEFAULT_API_ORIGIN = "http://localhost:8080";
+
+function resolveApiOrigin(): { origin: string; configured: boolean } {
+  const raw = process.env.INQUIRY_API_URL?.trim();
+  const origin = (raw || DEFAULT_API_ORIGIN).replace(/\/api\/v1\/?$/, "").replace(/\/$/, "");
+  return { origin, configured: Boolean(raw) };
+}
+
+function sanitizeErrorReason(err: unknown): string {
+  if (!(err instanceof Error)) return "fetch_failed";
+  const cause = err.cause as { code?: unknown; errors?: Array<{ code?: unknown }> } | undefined;
+  const code = typeof cause?.code === "string"
+    ? cause.code
+    : typeof cause?.errors?.[0]?.code === "string"
+      ? cause.errors[0].code
+      : undefined;
+  return code ? `${err.name}:${code}` : err.name;
+}
 
 const isOpening = (o: unknown): o is Opening =>
   !!o && typeof o === "object" && ["slug", "title", "location", "type", "category"].every((k) => typeof (o as Record<string, unknown>)[k] === "string");
@@ -31,9 +48,9 @@ export function classifyOpenings(data: unknown): OpeningsState {
  * edit shows on the careers page right away.
  */
 export async function loadOpenings(locale: Locale, timeoutMs = 2500): Promise<OpeningsState> {
-  const configured = Boolean(process.env.INQUIRY_API_URL?.trim());
+  const { origin, configured } = resolveApiOrigin();
   try {
-    const res = await fetch(`${API}/api/v1/careers/openings?locale=${locale}`, { cache: "no-store", signal: AbortSignal.timeout(timeoutMs) });
+    const res = await fetch(`${origin}/api/v1/careers/openings?locale=${locale}`, { cache: "no-store", signal: AbortSignal.timeout(timeoutMs) });
     if (!res.ok) {
       console.warn(JSON.stringify({ event: "careers_openings_read", locale, configured, result: "unavailable", httpStatus: res.status }));
       return { status: "unavailable" };
@@ -42,7 +59,7 @@ export async function loadOpenings(locale: Locale, timeoutMs = 2500): Promise<Op
     console.info(JSON.stringify({ event: "careers_openings_read", locale, configured, result: state.status, count: state.status === "live" ? state.openings.length : 0 }));
     return state;
   } catch (err) {
-    console.warn(JSON.stringify({ event: "careers_openings_read", locale, configured, result: "unavailable", reason: err instanceof Error ? err.name : "fetch_failed" }));
+    console.warn(JSON.stringify({ event: "careers_openings_read", locale, configured, result: "unavailable", reason: sanitizeErrorReason(err) }));
     return { status: "unavailable" };
   }
 }

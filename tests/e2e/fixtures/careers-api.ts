@@ -45,16 +45,26 @@ async function ensureStub(): Promise<string | null> {
   return `Port ${port} (INQUIRY_API_URL) is taken by something other than the careers stub API.`;
 }
 
-export const test = base.extend<{ api: (mode: ApiMode) => Promise<void> }>({
+export const test = base.extend<{ api: (mode: ApiMode) => Promise<void>; apiRequests: () => Promise<number> }>({
   api: async ({}, use, testInfo) => {
     let token: string | null = null;
     await use(async (mode) => {
       const problem = await ensureStub();
       testInfo.skip(problem !== null, problem ?? "");
-      const res = await fetch(`${control}/lease`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ mode, openings: liveOpenings }) });
+      const res = await fetch(`${control}/lease`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...(token ? { token } : {}), mode, openings: liveOpenings }),
+      });
       token = (await res.json()).token;
     });
     if (token) await fetch(`${control}/release`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token }) }).catch(() => undefined);
+  },
+  apiRequests: async ({}, use) => {
+    await use(async () => {
+      const res = await fetch(`${control}/health`, { signal: AbortSignal.timeout(1000) });
+      return ((await res.json()) as { requests?: number }).requests ?? 0;
+    });
   },
 });
 

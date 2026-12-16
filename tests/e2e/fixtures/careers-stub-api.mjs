@@ -25,6 +25,7 @@ let openings = { en: [], ar: [] };
 let lease = null; // { token, timer }
 const waiting = []; // { body, res }
 let lastActivity = Date.now();
+let openingsRequests = 0;
 
 const json = (res, status, body, type = "application/json") => {
   res.writeHead(status, { "content-type": type, "cache-control": "no-store" });
@@ -62,9 +63,16 @@ async function readJson(req) {
 async function handle(req, res) {
   lastActivity = Date.now();
   const url = new URL(req.url ?? "/", "http://stub");
-  if (req.method === "GET" && url.pathname === "/__stub/health") return json(res, 200, { stub: "careers", mode });
+  if (req.method === "GET" && url.pathname === "/__stub/health") return json(res, 200, { stub: "careers", mode, requests: openingsRequests });
   if (req.method === "POST" && url.pathname === "/__stub/lease") {
     const body = await readJson(req);
+    if (lease && body.token && body.token === lease.token) {
+      mode = body.mode ?? "live";
+      if (body.openings) openings = body.openings;
+      clearTimeout(lease.timer);
+      lease.timer = setTimeout(() => release(lease.token), LEASE_MS);
+      return json(res, 200, { token: lease.token });
+    }
     if (!lease) return grant(body, res);
     waiting.push({ body, res });
     // The waiting test gave up (timeout/abort): drop it from the queue.
@@ -79,6 +87,7 @@ async function handle(req, res) {
     return json(res, 200, { released: release(body.token) });
   }
   if (req.method === "GET" && url.pathname === "/api/v1/careers/openings") {
+    openingsRequests++;
     const locale = url.searchParams.get("locale") === "ar" ? "ar" : "en";
     switch (mode) {
       case "live": return json(res, 200, openings[locale] ?? []);

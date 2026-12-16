@@ -173,6 +173,31 @@ for (const [locale, site] of locales) {
       });
     }
 
+    test("UNAVAILABLE → Check again → LIVE: retry makes a fresh API request and recovers without a full page reload", async ({ page, context, baseURL, api, apiRequests }) => {
+      await api("unavailable");
+      await useLocale(context, locale, baseURL);
+      await page.goto(`${prefix(locale)}/careers`);
+      await page.evaluate(() => { (window as unknown as { __noReload: number }).__noReload = 1; });
+
+      const retry = page.getByRole("button", { name: page$.availability.retry });
+      await expect(retry).toBeVisible();
+      const beforeRetryCalls = await apiRequests();
+      await retry.click();
+      await expect.poll(() => apiRequests()).toBeGreaterThan(beforeRetryCalls);
+      await expect(page.locator("#car-openings-state")).toHaveAttribute("data-state", "unavailable");
+      await expect(retry).toBeEnabled();
+
+      await api("live");
+      const beforeRecoverCalls = await apiRequests();
+      await retry.click();
+      await expect.poll(() => apiRequests()).toBeGreaterThan(beforeRecoverCalls);
+      await expect(page.locator("#car-role-list > li")).toHaveCount(site.careers.openings.length);
+      await expect(page.locator(".car-apply")).toHaveCount(site.careers.openings.length);
+      await expect(page.locator("#car-openings-state")).toHaveCount(0);
+      await expect(page.locator(".car-hub").first()).toContainText(page$.hubAction.replace("{city}", site.offices[0].city));
+      expect(await page.evaluate(() => (window as unknown as { __noReload: number }).__noReload)).toBe(1);
+    });
+
     test("apply errors: closed role, changed details and an unreachable service each get their own message", async ({ page, context, baseURL, api }) => {
       await api("live");
       await useLocale(context, locale, baseURL);
