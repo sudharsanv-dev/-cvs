@@ -34,52 +34,18 @@ export async function Discovery({ home = false, service, from }: { home?: boolea
       </header> : <PracticeHeading page="contact" lead={contactPage.description} level={home ? 2 : 1} />}
       {band && (
         <div className="discovery-office-media sig-glass-card" aria-hidden="true">
-          <svg viewBox="0 0 640 260" preserveAspectRatio="xMidYMid slice" className="block size-full" focusable="false">
-            <defs>
-              <linearGradient id="rec-wall" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#0C1B2E" />
-                <stop offset="65%" stopColor="#1D2B3D" />
-                <stop offset="100%" stopColor="#2A241E" />
-              </linearGradient>
-              <linearGradient id="rec-cove" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#FDE68A" stopOpacity=".12" />
-                <stop offset="50%" stopColor="#FEF3C7" stopOpacity=".8" />
-                <stop offset="100%" stopColor="#D97706" stopOpacity=".25" />
-              </linearGradient>
-              <linearGradient id="rec-glass" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#7DD3FC" stopOpacity=".16" />
-                <stop offset="100%" stopColor="#081321" stopOpacity=".65" />
-              </linearGradient>
-            </defs>
-            <rect width="640" height="260" fill="url(#rec-wall)" />
-            {/* Left architectural glass conference partitions */}
-            <rect x="0" y="0" width="210" height="240" fill="url(#rec-glass)" />
-            <g stroke="#0F172A" strokeWidth="4">
-              <line x1="65" y1="0" x2="65" y2="230" />
-              <line x1="135" y1="0" x2="135" y2="225" />
-              <line x1="205" y1="0" x2="205" y2="220" />
-            </g>
-            <rect x="18" y="96" width="188" height="28" fill="#7DD3FC" fillOpacity=".08" />
-            {/* Right fluted timber & warm recessed architectural lobby wall */}
-            <g stroke="#3F2E21" strokeWidth="5" strokeOpacity=".55">
-              <line x1="560" y1="0" x2="560" y2="220" />
-              <line x1="576" y1="0" x2="576" y2="220" />
-              <line x1="592" y1="0" x2="592" y2="220" />
-              <line x1="608" y1="0" x2="608" y2="220" />
-              <line x1="624" y1="0" x2="624" y2="220" />
-            </g>
-            {/* Ceiling & wall warm linear cove lighting */}
-            <line x1="230" y1="34" x2="545" y2="34" stroke="url(#rec-cove)" strokeWidth="4" strokeLinecap="round" />
-            <rect x="240" y="38" width="295" height="90" fill="#FDE68A" fillOpacity=".06" />
-            {/* Sculptural clean architectural reception counter (no people, no text, no logos) */}
-            <path d="M235 260V152c0-6 5-10 11-10h272c6 0 11 4 11 10v108Z" fill="#CBD5E1" fillOpacity=".9" />
-            <path d="M235 152h294v8H235Z" fill="#F8FAFC" />
-            <rect x="355" y="132" width="44" height="10" rx="2" fill="#0F172A" />
-            {/* Subtle minimalist interior plant accent */}
-            <ellipse cx="520" cy="142" rx="18" ry="12" fill="#065F46" />
-            <ellipse cx="508" cy="134" rx="13" ry="9" fill="#047857" />
-            <ellipse cx="530" cy="133" rx="12" ry="8" fill="#059669" />
-          </svg>
+          <picture>
+            <img
+              src="/images/home-delivery/contact-reception.webp"
+              width={1024}
+              height={576}
+              sizes="(max-width: 1050px) 92vw, 38vw"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              style={{ objectPosition: "50% 62%" }}
+            />
+          </picture>
         </div>
       )}
       {band ? <ul className="contact-icon-list">

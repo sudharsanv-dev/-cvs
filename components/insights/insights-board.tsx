@@ -145,14 +145,30 @@ export function InsightsBoard({ posts, featured, topics, labels }: {
         ) : (
           <ul id="ins-latest-list" ref={track} className="ins-track" key={topic}>
             {shown.map((p, i) => {
+              const isArchitecture = p.slug === "designing-a-scalable-fusion-hcm-architecture";
               const thumb = p.slug === "top-oracle-fusion-hcm-trends-2027" ? "trends-blocks" : p.image;
               return (
                 <li key={p.slug} id={p.slug === featured?.slug ? undefined : p.slug} className="ins-card" data-tilt="card">
                   <div className="ins-thumb" aria-hidden="true">
-                    <picture className="block size-full">
-                      <source type="image/avif" srcSet={`/images/insights/${thumb}.avif`} />
-                      <img src={`/images/insights/${thumb}.webp`} width="640" height="400" alt="" loading={i < 3 ? "eager" : "lazy"} decoding="async" />
-                    </picture>
+                    {isArchitecture ? (
+                      <picture className="block size-full">
+                        <img
+                          src="/images/insights/architecture-modules.webp"
+                          width="1024"
+                          height="682"
+                          sizes="(max-width: 760px) 34vw, 14vw"
+                          alt=""
+                          loading={i < 3 ? "eager" : "lazy"}
+                          decoding="async"
+                          data-thumb="architecture-modules"
+                        />
+                      </picture>
+                    ) : (
+                      <picture className="block size-full">
+                        <source type="image/avif" srcSet={`/images/insights/${thumb}.avif`} />
+                        <img src={`/images/insights/${thumb}.webp`} width="640" height="400" alt="" loading={i < 3 ? "eager" : "lazy"} decoding="async" />
+                      </picture>
+                    )}
                   </div>
                   <div className="ins-card-body">
                     <p className="ins-kicker">{p.topicLabel}</p>

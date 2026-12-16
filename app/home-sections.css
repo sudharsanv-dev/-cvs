@@ -525,37 +525,35 @@
   position: relative;
   z-index: 1;
   display: grid;
-  align-content: center;
+  align-content: end;
   justify-items: center;
-  gap: .7rem;
-  padding: 1.15rem 1rem 1.25rem;
-  min-height: 11.5rem;
-  background:
-    radial-gradient(circle at 76% 24%, rgb(245 158 11 / .14), transparent 58%),
-    radial-gradient(circle at 46% 62%, rgb(14 116 144 / .18), transparent 65%),
-    #081321;
+  gap: .65rem;
+  overflow: hidden;
+  padding: 4.5rem 1rem 1.1rem;
+  min-height: 13.5rem;
+  background: #081321;
   border-bottom: 1px solid rgb(148 163 184 / .14);
 }
-.journey-shift-clock {
-  position: absolute;
-  top: -1rem;
-  inset-inline-end: -.85rem;
-  width: 8.5rem;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  border: 1.5px solid rgb(245 158 11 / .28);
-  background: radial-gradient(circle, rgb(13 27 48 / .65), transparent 72%);
-  pointer-events: none;
-}
-.journey-shift-clock::before {
+.journey-shift-visual::after {
   content: "";
   position: absolute;
-  inset: 50% auto auto 50%;
-  width: 2px;
-  height: 34%;
-  background: rgb(253 230 138 / .55);
-  transform-origin: bottom center;
-  transform: translate(-50%, -100%) rotate(38deg);
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 22%, rgb(8 19 33 / .45) 64%, rgb(8 19 33 / .84) 100%);
+}
+.journey-shift-art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.journey-shift-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 86% 30%;
 }
 .journey-shift-cards {
   position: relative;
@@ -659,12 +657,16 @@
     top: 3.6rem;
     inset-inline-end: 1.25rem;
     width: 45%;
-    min-height: 12.25rem;
+    min-height: 13.75rem;
+    padding: 5.2rem .95rem 1.05rem;
     border: 1px solid rgb(148 163 184 / .2);
     border-radius: 14px;
   }
   .journey-detail-body > :not(.journey-highlights) {
     max-width: 52%;
+  }
+  .journey-panel[data-stage-view="time"] .journey-detail-body > :not(.journey-highlights) {
+    max-width: 49%;
   }
 }
 .journey-controls {

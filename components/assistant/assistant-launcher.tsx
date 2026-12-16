@@ -30,7 +30,7 @@ export function AssistantLauncher(props: AssistantStrings & { locale: Locale; pr
   // Collapse to an unobtrusive circular icon near bottom forms/footer, and hide while modals or mobile nav occupy the screen.
   useEffect(() => {
     if (hidden) return;
-    const targets = Array.from(document.querySelectorAll(".discovery-form, footer"));
+    const targets = Array.from(document.querySelectorAll(".discovery-form, .ins-subscribe, footer"));
     const intersecting = new Set<Element>();
     const io = new IntersectionObserver(
       (entries) => {
@@ -78,8 +78,8 @@ export function AssistantLauncher(props: AssistantStrings & { locale: Locale; pr
   return (
     <>
       <div
-        className={`fixed z-40 transition-all duration-300 ${
-          compact ? "bottom-3 end-3 sm:bottom-4 sm:end-4" : "bottom-5 end-4 sm:end-6"
+        className={`assistant-launch-wrap fixed z-40 transition-all duration-300 ${
+          compact ? "is-compact bottom-3 end-3 sm:bottom-4 sm:end-4" : "bottom-5 end-4 sm:end-6"
         } ${isMinimized ? "pointer-events-none scale-90 opacity-0" : "opacity-100"}`}
       >
         <button

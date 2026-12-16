@@ -248,7 +248,17 @@ export function JourneyInteractive({
         <div className="journey-panel sig-glass-card" data-stage-view={current.id}>
           {isTime ? (
             <div className="journey-shift-visual" aria-hidden="true">
-              <div className="journey-shift-clock" />
+              <picture className="journey-shift-art">
+                <img
+                  src="/images/home-lifecycle/time-clock.webp"
+                  width={1024}
+                  height={576}
+                  sizes="(max-width: 760px) 92vw, 34vw"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
               <div className="journey-shift-cards">
                 <div className="journey-shift-card">
                   <span className="journey-shift-icon" />

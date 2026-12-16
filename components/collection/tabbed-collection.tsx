@@ -20,6 +20,7 @@ export type TabItem = {
   artId?: IndustryArtId;
   detailArtId?: IndustryArtId;
   banner?: { avif?: string; webp: string };
+  detailBanner?: { avif?: string; webp: string };
   cta: { href: string; label: string };
   links?: readonly { href: string; label: string }[];
 };
@@ -86,6 +87,7 @@ export function TabbedCollection({ base, items, initial, listLabel, linksLabel, 
             aria-controls={`panel-${item.slug}`}
             tabIndex={i === active ? 0 : -1}
             className="tab-btn"
+            data-industry={base === "industries" ? item.slug : undefined}
             onClick={(e) => { e.preventDefault(); select(i); }}
             onKeyDown={(e) => onKey(e, i)}
           >
@@ -96,7 +98,15 @@ export function TabbedCollection({ base, items, initial, listLabel, linksLabel, 
                 ) : item.banner ? (
                   <picture>
                     {item.banner.avif && <source srcSet={item.banner.avif} type="image/avif" />}
-                    <img src={item.banner.webp} width={640} height={280} alt="" loading={i < 8 ? "eager" : "lazy"} decoding="async" />
+                    <img
+                      src={item.banner.webp}
+                      width={item.banner.avif ? 640 : 1024}
+                      height={item.banner.avif ? 280 : 576}
+                      sizes={item.banner.avif ? undefined : "(max-width: 640px) 66vw, (max-width: 900px) 34vw, 22vw"}
+                      alt=""
+                      loading={i < 8 ? "eager" : "lazy"}
+                      decoding="async"
+                    />
                   </picture>
                 ) : null}
               </span>
@@ -119,6 +129,7 @@ export function TabbedCollection({ base, items, initial, listLabel, linksLabel, 
           tabIndex={0}
           className="tab-panel"
           data-showcase={isTime ? "time" : isManufacturing ? "manufacturing" : undefined}
+          data-industry={base === "industries" ? item.slug : undefined}
         >
           {isTime ? (
             <div className="tab-shift-visual" aria-hidden="true">
@@ -173,14 +184,26 @@ export function TabbedCollection({ base, items, initial, listLabel, linksLabel, 
             <div className="tab-panel-media" aria-hidden="true">
               <IndustryArt id={item.detailArtId} />
             </div>
-          ) : item.banner && (
-            <div className="tab-panel-media" aria-hidden="true">
-              <picture>
-                {item.banner.avif && <source srcSet={item.banner.avif} type="image/avif" />}
-                <img src={item.banner.webp} width={960} height={540} alt="" loading={i === active ? "eager" : "lazy"} decoding="async" />
-              </picture>
-            </div>
-          )}
+          ) : (() => {
+            const detailMedia = item.detailBanner ?? item.banner;
+            if (!detailMedia) return null;
+            return (
+              <div className="tab-panel-media" aria-hidden="true">
+                <picture>
+                  {detailMedia.avif && <source srcSet={detailMedia.avif} type="image/avif" />}
+                  <img
+                    src={detailMedia.webp}
+                    width={1024}
+                    height={576}
+                    sizes="(max-width: 900px) 92vw, 48vw"
+                    alt=""
+                    loading={i === active ? "eager" : "lazy"}
+                    decoding="async"
+                  />
+                </picture>
+              </div>
+            );
+          })()}
           {(item.label || item.highlight) && (
             <div className="tab-panel-badges">
               {item.label && <span className="tab-panel-label">{item.label}</span>}

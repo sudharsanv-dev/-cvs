@@ -18,39 +18,31 @@ const SERVICE_BANNERS: Record<string, { avif?: string; webp: string }> = {
 };
 
 const INDUSTRY_BANNERS_BY_SLUG: Record<string, { avif?: string; webp: string }> = {
-  manufacturing: { avif: "/images/industries/manufacturing.avif", webp: "/images/industries/manufacturing.webp" },
-  "financial-services": { avif: "/images/home-cards/payroll.avif", webp: "/images/home-cards/payroll.webp" },
+  manufacturing: { webp: "/images/industries/industry-manufacturing-hd.webp" },
+  "financial-services": { webp: "/images/industries/industry-financial-services-hd.webp" },
   "retail-and-distribution": { avif: "/images/industries/retail-and-distribution.avif", webp: "/images/industries/retail-and-distribution.webp" },
+  "real-estate": { webp: "/images/industries/industry-real-estate.webp" },
   pharmacy: { avif: "/images/industries/pharmacy.avif", webp: "/images/industries/pharmacy.webp" },
-  "oil-and-gas": { webp: "/images/case-studies/energy.webp" },
-  logistics: { webp: "/images/case-studies/logistics.webp" },
+  "oil-and-gas": { webp: "/images/industries/industry-oil-gas-hd.webp" },
+  automotive: { webp: "/images/industries/industry-automotive.webp" },
+  drilling: { avif: "/images/industries/drilling.avif", webp: "/images/industries/drilling.webp" },
+  construction: { webp: "/images/industries/industry-construction.webp" },
+  logistics: { webp: "/images/industries/industry-logistics-hd.webp" },
+  science: { webp: "/images/industries/industry-science.webp" },
   health: { avif: "/images/industries/health.avif", webp: "/images/industries/health.webp" },
 };
 
-const INDUSTRY_ART_BY_SLUG: Record<string, IndustryArtId> = {
-  "real-estate": "real-estate",
-  automotive: "automotive",
-  drilling: "drilling",
-  construction: "construction",
-  science: "science",
-};
+const INDUSTRY_ART_BY_SLUG: Record<string, IndustryArtId> = {};
 
-const INDUSTRY_DETAIL_ART_BY_SLUG: Record<string, IndustryArtId> = {
-  manufacturing: "manufacturing-detail",
-  "real-estate": "real-estate",
-  automotive: "automotive",
-  drilling: "drilling",
-  construction: "construction",
-  science: "science",
-};
+const INDUSTRY_DETAIL_ART_BY_SLUG: Record<string, IndustryArtId> = {};
 
 const INDUSTRY_BANNER_POOL: readonly { avif?: string; webp: string }[] = [
-  { avif: "/images/industries/manufacturing.avif", webp: "/images/industries/manufacturing.webp" },
-  { avif: "/images/home-cards/payroll.avif", webp: "/images/home-cards/payroll.webp" },
+  { webp: "/images/industries/industry-manufacturing-hd.webp" },
+  { webp: "/images/industries/industry-financial-services-hd.webp" },
   { avif: "/images/industries/retail-and-distribution.avif", webp: "/images/industries/retail-and-distribution.webp" },
   { webp: "/images/case-studies/skyline.webp" },
   { avif: "/images/industries/pharmacy.avif", webp: "/images/industries/pharmacy.webp" },
-  { webp: "/images/case-studies/energy.webp" },
+  { webp: "/images/industries/industry-oil-gas-hd.webp" },
 ];
 
 /** Expertise (/services) and Industries (/industries) as one page each with in-page tabs. */

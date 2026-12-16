@@ -10,10 +10,10 @@ const ICONS: Record<string, React.ReactNode> = {
   shield: <><path d="M12 3 4.5 6v6c0 4.8 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.7 7.5-9.5V6L12 3Z" /><path d="m9 12 2 2 4-4" /></>,
 };
 
-const DELIVERY_CARD_META: Record<string, { photo: string; en: string; ar: string }> = {
-  globe: { photo: "global-delivery", en: "Onshore & Offshore", ar: "محلي ودولي" },
-  people: { photo: "distributed-teams", en: "Unified Practice", ar: "ممارسة موحدة" },
-  shield: { photo: "enterprise-support", en: "24/7 Operations", ar: "عمليات 24/7" },
+const DELIVERY_CARD_META: Record<string, { photo: string; focalPoint: string; en: string; ar: string }> = {
+  globe: { photo: "global-delivery-routes", focalPoint: "50% 28%", en: "Onshore & Offshore", ar: "محلي ودولي" },
+  people: { photo: "distributed-teams-workspace", focalPoint: "50% 64%", en: "Unified Practice", ar: "ممارسة موحدة" },
+  shield: { photo: "enterprise-support-ops", focalPoint: "50% 38%", en: "24/7 Operations", ar: "عمليات 24/7" },
 };
 
 export async function GlobalDelivery({ data }: { data: GlobalDeliveryData }) {
@@ -36,14 +36,15 @@ export async function GlobalDelivery({ data }: { data: GlobalDeliveryData }) {
               <li key={p.title} className="delivery-card sig-glass-card">
                 <div className="delivery-card-media" aria-hidden="true">
                   <picture>
-                    <source srcSet={`/images/home-delivery/${meta.photo}.avif`} type="image/avif" />
                     <img
                       src={`/images/home-delivery/${meta.photo}.webp`}
-                      width={900}
-                      height={360}
+                      width={1024}
+                      height={576}
+                      sizes="(max-width: 900px) 92vw, 28vw"
                       alt=""
                       loading="lazy"
                       decoding="async"
+                      style={{ objectPosition: meta.focalPoint }}
                     />
                   </picture>
                 </div>

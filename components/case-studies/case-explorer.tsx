@@ -8,7 +8,7 @@ import { SigIcon } from "@/components/sig-icon";
 const EXPLORE_CASE_ART: Record<string, { avif?: string; webp: string }> = {
   "global-hr-payroll-consolidation": { avif: "/images/explore/payroll.avif", webp: "/images/explore/payroll.webp" },
   "talent-transformation-global-workforce": { avif: "/images/explore/talent.avif", webp: "/images/explore/talent.webp" },
-  "workforce-modernization-complex-industry": { webp: "/images/case-studies/energy.webp" },
+  "workforce-modernization-complex-industry": { avif: "/images/case-studies/case-studies-refinery-portrait.avif", webp: "/images/case-studies/case-studies-refinery-portrait.webp" },
 };
 
 const ROLLOUT_MAP_PATH =
@@ -197,7 +197,15 @@ export function CaseExplorer({ cards, filters, industries, labels }: {
                   ) : EXPLORE_CASE_ART[c.slug] ? (
                     <picture>
                       {EXPLORE_CASE_ART[c.slug].avif && <source srcSet={EXPLORE_CASE_ART[c.slug].avif} type="image/avif" />}
-                      <img src={EXPLORE_CASE_ART[c.slug].webp} width="960" height="600" alt="" loading={i < 3 ? "eager" : "lazy"} decoding="async" />
+                      <img
+                        src={EXPLORE_CASE_ART[c.slug].webp}
+                        width={isFeatured ? 1024 : 960}
+                        height={isFeatured ? 1536 : 600}
+                        sizes={isFeatured ? "(max-width: 760px) 84vw, (max-width: 1100px) 42vw, 34vw" : "(max-width: 760px) 84vw, 32vw"}
+                        alt=""
+                        loading={i < 3 ? "eager" : "lazy"}
+                        decoding="async"
+                      />
                     </picture>
                   ) : (
                     <img src={`/images/case-studies/${c.image}.webp`} width="480" height="270" alt="" loading={i < 3 ? "eager" : "lazy"} decoding="async" />

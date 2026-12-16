@@ -213,6 +213,38 @@
   transform: scale(1.04);
   filter: brightness(1.08);
 }
+.tab-collection[data-base="industries"] .tab-btn[data-industry="manufacturing"] .ind-tab-bg img { object-position: 78% 48%; }
+.tab-collection[data-base="industries"] .tab-btn[data-industry="financial-services"] .ind-tab-bg img { object-position: 80% 42%; }
+.tab-collection[data-base="industries"] .tab-btn[data-industry="real-estate"] .ind-tab-bg img { object-position: 86% 48%; }
+.tab-collection[data-base="industries"] .tab-btn[data-industry="oil-and-gas"] .ind-tab-bg img { object-position: 82% 48%; }
+.tab-collection[data-base="industries"] .tab-btn[data-industry="automotive"] .ind-tab-bg img { object-position: 88% 52%; }
+.tab-collection[data-base="industries"] .tab-btn[data-industry="construction"] .ind-tab-bg img { object-position: 88% 36%; }
+.tab-collection[data-base="industries"] .tab-btn[data-industry="logistics"] .ind-tab-bg img { object-position: 78% 56%; }
+.tab-collection[data-base="industries"] .tab-btn[data-industry="science"] .ind-tab-bg img { object-position: 88% 40%; }
+[dir="rtl"] .tab-collection[data-base="industries"] .tab-btn:is([data-industry="manufacturing"], [data-industry="financial-services"], [data-industry="real-estate"], [data-industry="oil-and-gas"], [data-industry="automotive"], [data-industry="construction"], [data-industry="logistics"], [data-industry="science"])::before {
+  background: linear-gradient(270deg, #081321 18%, rgb(8 19 33 / .76) 46%, rgb(8 19 33 / .08) 100%);
+}
+[dir="rtl"] .tab-collection[data-base="industries"] .tab-btn:is([data-industry="manufacturing"], [data-industry="financial-services"], [data-industry="real-estate"], [data-industry="oil-and-gas"], [data-industry="automotive"], [data-industry="construction"], [data-industry="logistics"], [data-industry="science"]) .ind-tab-bg img {
+  position: absolute;
+  inset-block: 0;
+  right: auto;
+  height: 100%;
+  max-width: none;
+}
+[dir="rtl"] .tab-collection[data-base="industries"] .tab-btn[data-industry="manufacturing"] .ind-tab-bg img { left: -56%; width: 158%; object-position: 50% 48%; }
+[dir="rtl"] .tab-collection[data-base="industries"] .tab-btn[data-industry="financial-services"] .ind-tab-bg img { left: -52%; width: 152%; object-position: 50% 42%; }
+[dir="rtl"] .tab-collection[data-base="industries"] .tab-btn[data-industry="real-estate"] .ind-tab-bg img { left: -56%; width: 156%; object-position: 50% 48%; }
+[dir="rtl"] .tab-collection[data-base="industries"] .tab-btn[data-industry="oil-and-gas"] .ind-tab-bg img { left: -58%; width: 158%; object-position: 50% 48%; }
+[dir="rtl"] .tab-collection[data-base="industries"] .tab-btn[data-industry="automotive"] .ind-tab-bg img { left: -56%; width: 158%; object-position: 50% 52%; }
+[dir="rtl"] .tab-collection[data-base="industries"] .tab-btn[data-industry="construction"] .ind-tab-bg img { left: -66%; width: 168%; object-position: 50% 36%; }
+[dir="rtl"] .tab-collection[data-base="industries"] .tab-btn[data-industry="logistics"] .ind-tab-bg img { left: -48%; width: 150%; object-position: 50% 56%; }
+[dir="rtl"] .tab-collection[data-base="industries"] .tab-btn[data-industry="science"] .ind-tab-bg img { left: -62%; width: 164%; object-position: 50% 40%; }
+
+/* Per-sector focal framing across desktop and mobile detail headers */
+.tab-collection[data-base="industries"] .tab-panel[data-industry="manufacturing"] .tab-panel-media img { object-position: 64% 48%; }
+.tab-collection[data-base="industries"] .tab-panel[data-industry="financial-services"] .tab-panel-media img { object-position: 58% 36%; }
+.tab-collection[data-base="industries"] .tab-panel[data-industry="oil-and-gas"] .tab-panel-media img { object-position: 60% 46%; }
+.tab-collection[data-base="industries"] .tab-panel[data-industry="logistics"] .tab-panel-media img { object-position: 60% 52%; }
 
 /* ---------- CVS_03: Industries Split Detail Showcase + Plant Transfers Workflow ---------- */
 @media (min-width: 901px) {
@@ -236,6 +268,23 @@
     clip-path: polygon(0 0, 84% 0, 100% 100%, 0 100%);
     -webkit-mask-image: linear-gradient(270deg, transparent 0%, rgb(0 0 0 / .75) 18%, #000 42%), linear-gradient(0deg, transparent 0%, #000 14%);
     mask-image: linear-gradient(270deg, transparent 0%, rgb(0 0 0 / .75) 18%, #000 42%), linear-gradient(0deg, transparent 0%, #000 14%);
+  }
+  .tab-collection[data-base="industries"] .tab-panel[data-industry="manufacturing"] .tab-panel-media img { object-position: 62% 48%; }
+  .tab-collection[data-base="industries"] .tab-panel[data-industry="financial-services"] .tab-panel-media img { object-position: 58% 36%; }
+  .tab-collection[data-base="industries"] .tab-panel[data-industry="real-estate"] .tab-panel-media img { object-position: 70% 50%; }
+  .tab-collection[data-base="industries"] .tab-panel[data-industry="oil-and-gas"] .tab-panel-media img { object-position: 58% 46%; }
+  .tab-collection[data-base="industries"] .tab-panel[data-industry="automotive"] .tab-panel-media img { object-position: 68% 52%; }
+  .tab-collection[data-base="industries"] .tab-panel[data-industry="construction"] .tab-panel-media img { object-position: 66% 32%; }
+  .tab-collection[data-base="industries"] .tab-panel[data-industry="logistics"] .tab-panel-media img { object-position: 60% 50%; }
+  .tab-collection[data-base="industries"] .tab-panel[data-industry="science"] .tab-panel-media img { object-position: 68% 42%; }
+  [dir="rtl"] .tab-collection[data-base="industries"] .tab-panel:is([data-industry="manufacturing"], [data-industry="financial-services"], [data-industry="real-estate"], [data-industry="oil-and-gas"], [data-industry="automotive"], [data-industry="construction"], [data-industry="logistics"], [data-industry="science"]) .tab-panel-media img {
+    position: absolute;
+    inset-block: 0;
+    left: -26%;
+    right: auto;
+    width: 126%;
+    height: 100%;
+    max-width: none;
   }
   .tab-collection[data-base="industries"] .tab-panel-badges {
     position: relative;

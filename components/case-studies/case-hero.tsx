@@ -12,7 +12,7 @@ export function CaseHero({ eyebrow, titleWhite, titleJoin, titleAccent, lead, st
       <div className="cs-hero-art" aria-hidden="true">
         <div className="cs-hero-drift">
           <div className="cs-hero-stage">
-            <img src="/images/case-studies/skyline.webp" width="842" height="330" alt="" fetchPriority="high" decoding="async" />
+            <img src="/images/case-studies/case-studies-doha.webp" width="2048" height="682" alt="" fetchPriority="high" decoding="async" />
             <span className="cs-hero-glint" />
             <span className="cs-hero-flare" />
           </div>

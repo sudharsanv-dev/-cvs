@@ -1,5 +1,17 @@
 /* "Ask Cloud Vantage" in the unified Obsidian Liquid Glass & Signature Blue language.
    Unlayered on purpose: it refines the Tailwind utility classes in the components. */
+.assistant-launch-wrap {
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+}
+.assistant-launch-wrap.is-compact {
+  bottom: calc(.75rem + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 640px) {
+  .assistant-launch-wrap.is-compact {
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 .assistant-launch {
   border: 1px solid var(--sig-pill-active-border, rgb(147 197 253 / .62));
   background: var(--sig-pill-active-bg, linear-gradient(180deg, #217BF4 0%, #1158C2 100%));
