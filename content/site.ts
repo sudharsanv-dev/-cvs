@@ -37,7 +37,8 @@ export const offices = [
     region: "Tamil Nadu",
   },
   {
-    label: "Delivery Center",
+    // A contact address only: Chennai is not a delivery centre (owner, 2026-12-17).
+    label: "Office",
     city: "Chennai",
     address: "Pallikaranai, Chennai - 600117, Tamil Nadu, India",
     streetAddress: "Pallikaranai",
@@ -175,14 +176,14 @@ export const home = {
       { icon: "layers", value: "5+", label: "Cloud Offerings" },
     ],
   },
-  /** Global delivery band. Points reuse the about copy (Chennai & Madurai centres, Middle East & USA clients). */
+  /** Global delivery band. Points reuse the about copy (Madurai delivery centre, Middle East & USA clients). */
   globalDelivery: {
     eyebrow: "Global delivery, local impact",
     titleWhite: "Global Workforce /",
     titleAccent: "Delivery Presence",
     lead: "Connected Oracle Fusion HCM delivery and 24/7 support across global hubs.",
     points: [
-      { icon: "globe", title: "Global Delivery", text: "Onshore strategy with hubs in Chennai and Madurai." },
+      { icon: "globe", title: "Global Delivery", text: "Onshore strategy with offshore delivery from Madurai, India." },
       { icon: "people", title: "Distributed Teams", text: "Certified Oracle HCM consultants operating as one team." },
       { icon: "shield", title: "Enterprise Support", text: "24/7 execution across the Middle East and USA." },
     ],
@@ -270,7 +271,7 @@ export const about = {
   story: {
     title: "Our story",
     paragraphs: [
-      "Cloud Vantage Solutions, is the most reliable and preferred partner in Oracle’s illustrious realm of HCM Cloud in the Middle Eastern region and USA. Our prestigious headquarters located in the vibrant city of Madurai radiates commitment while offshore development centres nestled in India specifically Chennai & Madurai amplify our global reach and prowess. Driven by commitment and enthusiasm, our tireless pursuits of innovation propel us forward.",
+      "Cloud Vantage Solutions, is the most reliable and preferred partner in Oracle’s illustrious realm of HCM Cloud in the Middle Eastern region and USA. Our prestigious headquarters located in the vibrant city of Madurai radiates commitment while our offshore development centre in Madurai amplifies our global reach and prowess. Driven by commitment and enthusiasm, our tireless pursuits of innovation propel us forward.",
       "Unleashing the power of Oracle HCM Cloud we facilitate organisations streamline their human capital management processes for unparalleled efficiency. We offer a comprehensive suite of functionalities encompassing from employee Experience to HR and Benefits, to Talent Management and Recruiting, to Workforce Management, HR analytics, payroll management and more.",
       "Dedicated exclusively to Oracle Fusion HCM, we deliver tailored end-to-end human capital solutions encompassing Global HR, Payroll, Talent, Workforce Management, and Redwood UI extensions.",
       "At Cloud Vantage, we pride ourselves on our commitment to customer satisfaction. Our expert team collaborates closely with the clients to empower them with customised features and solutions that align with their unique business goals. We value transparency and open communication, building trust and long-term partnerships with our clients.",
@@ -313,7 +314,7 @@ export const about = {
       },
       {
         q: "Where are you located?",
-        a: "Our registered office and offshore development centre is in Madurai, Tamil Nadu, and our delivery center is in Pallikaranai, Chennai.",
+        a: "Our registered office and offshore development centre is in Madurai, Tamil Nadu, and we also have an office in Pallikaranai, Chennai.",
       },
       {
         q: "Which regions do you work with?",
@@ -997,14 +998,14 @@ export const careersPage = {
 /**
  * About page (approved mockup, 2026-11-28). Values, story text, leaders, FAQ and stats reuse
  * `about`, `leaders` and `home.trustStrip`. Mockup items that would be new factual claims were
- * replaced with existing facts: locations (Middle East & USA clients, Chennai & Madurai delivery),
+ * replaced with existing facts: locations (Middle East & USA clients, Madurai delivery),
  * the stats band, and the "Watch overview" video, which does not exist.
  */
 export const aboutPage = {
   eyebrow: "About Cloud Vantage",
   titleWhite: "A Partner for Your",
   titleAccent: "Oracle Fusion HCM Journey",
-  lead: "A specialized Oracle Fusion HCM consulting company delivering enterprise HR transformation for clients in the Middle East and USA, with delivery centres in Chennai and Madurai, India.",
+  lead: "A specialized Oracle Fusion HCM consulting company delivering enterprise HR transformation for clients in the Middle East and USA, with its delivery centre in Madurai, India.",
   storyCta: "Our Story",
   teamCta: "Meet the Team",
   // [CONTENT_PENDING: owner to approve these shorter vision/mission lines (mockup wording); the originals are about.drivingForce.]
@@ -1024,7 +1025,7 @@ export const aboutPage = {
   // [CONTENT_PENDING: if the owner supplies dated milestones (the mockup showed 2006-2026), switch back to a dated timeline.]
   milestones: [
     { icon: "sprout", label: "Founded", text: "Founded by industry veterans." },
-    { icon: "people", label: "India delivery", text: "Registered office and delivery centres in Madurai and Chennai." },
+    { icon: "people", label: "India delivery", text: "Registered office and offshore development centre in Madurai." },
     { icon: "cloud", label: "Fusion HCM focus", text: "Dedicated exclusively to Oracle Fusion HCM." },
     { icon: "globe", label: "Global reach", text: "Clients across the Middle East and USA." },
     { icon: "rocket", label: "Today", text: "A trusted Oracle Fusion HCM partner for enterprise HR teams." },

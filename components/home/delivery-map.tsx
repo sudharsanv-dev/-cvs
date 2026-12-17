@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 type MapLocation = {
-  id: "usa" | "middle-east" | "australia" | "chennai" | "madurai";
+  id: "usa" | "middle-east" | "australia" | "madurai";
   kind: "region" | "hub";
   label: string;
   focusX: number;
@@ -80,14 +80,6 @@ export function DeliveryMap({ arabic }: { arabic: boolean }) {
         : "Region served: Oracle Fusion HCM implementation and support serving Australia.",
     },
     {
-      id: "chennai",
-      kind: "hub",
-      label: arabic ? "تشيناي" : "Chennai",
-      focusX: 571,
-      focusY: 197,
-      detail: arabic ? "مركز تنفيذ هندي: تشيناي (باليكاراناي)." : "Delivery hub: Pallikaranai, Chennai.",
-    },
-    {
       id: "madurai",
       kind: "hub",
       label: arabic ? "مادوراي" : "Madurai",
@@ -99,8 +91,9 @@ export function DeliveryMap({ arabic }: { arabic: boolean }) {
 
   const selected = locations[shown] ?? locations[3];
   const regionsLabel = arabic ? "المناطق المخدومة" : "Regions served";
-  const hubsLegend = arabic ? "مراكز التنفيذ" : "Delivery hubs";
-  const hubCalloutText = arabic ? "تشيناي · مادوراي" : "Chennai · Madurai";
+  const hubsLegend = arabic ? "مركز التنفيذ" : "Delivery hub";
+  // Madurai is the only delivery hub (Chennai is a contact address only, not a delivery centre).
+  const hubCalloutText = arabic ? "مادوراي" : "Madurai";
   const hubHighlighted = selected.kind === "hub";
   const accentColor = hubHighlighted ? "#FBBF24" : "#56B8FF";
 
@@ -122,8 +115,8 @@ export function DeliveryMap({ arabic }: { arabic: boolean }) {
 
       <p className="sr-only">
         {arabic
-          ? "خريطة الحضور العالمي: مراكز التنفيذ في تشيناي ومادوراي بالهند، والمناطق المخدومة تشمل الولايات المتحدة وقطر وأستراليا."
-          : "Global presence map: Delivery hubs in Chennai and Madurai, India; regions served include USA, Qatar, and Australia."}
+          ? "خريطة الحضور العالمي: مركز التنفيذ في مادوراي بالهند، والمناطق المخدومة تشمل الولايات المتحدة وقطر وأستراليا."
+          : "Global presence map: Delivery hub in Madurai, India; regions served include USA, Qatar, and Australia."}
       </p>
 
       <svg viewBox="0 0 800 375" aria-hidden="true" className="delivery-world">
@@ -186,12 +179,12 @@ export function DeliveryMap({ arabic }: { arabic: boolean }) {
 
         <g className="delivery-india-hub">
           <circle cx="569" cy="201" r="6" fill="#FBBF24" stroke="#081321" strokeWidth="1.75" />
-          <circle cx={selected.id === "madurai" ? 567 : 571} cy={selected.id === "madurai" ? 205 : 197} r="2.2" fill="#FEF3C7" />
+          <circle cx="567" cy="205" r="2.2" fill="#FEF3C7" />
           <line x1="575" y1="201" x2="585" y2="201" stroke="rgb(251 191 36 / .65)" strokeWidth="1.25" />
           <rect
             x="585"
             y="188"
-            width="134"
+            width="80"
             height="25"
             rx="12.5"
             fill="#0A192E"
@@ -199,7 +192,7 @@ export function DeliveryMap({ arabic }: { arabic: boolean }) {
             strokeWidth={hubHighlighted ? 1.4 : 1}
           />
           <text
-            x="652"
+            x="625"
             y="204.5"
             textAnchor="middle"
             fill="#F8FAFC"
