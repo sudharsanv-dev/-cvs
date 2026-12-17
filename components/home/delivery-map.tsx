@@ -28,21 +28,15 @@ const WORLD_LAND_PATH =
   "M683 238L705 238L721 256L698 254Z " +
   "M778 326L787 334L773 350L762 356L773 340Z";
 
-const REGION_PATHS: Record<"usa" | "middle-east" | "australia", { d: string; labelX: number; labelY: number }> = {
+const REGION_PATHS: Record<"usa" | "middle-east" | "australia", { d: string }> = {
   usa: {
     d: "M120 102L124 119L129 140L137 145L150 148L163 153L180 162L185 154L198 154L212 154L218 165L218 149L228 138L231 123L240 120L247 111L238 111L227 115L212 118L209 107L196 103L185 101L152 101L124 101Z",
-    labelX: 180,
-    labelY: 131,
   },
   "middle-east": {
     d: "M470 148L474 133L483 133L493 133L500 152L508 164L519 162L526 172L511 188L494 198L490 198L487 188L480 174L471 153L466 149Z",
-    labelX: 496,
-    labelY: 164,
   },
   australia: {
     d: "M645 291L648 324L663 323L679 318L694 326L700 326L705 335L717 337L725 333L733 308L726 293L715 278L708 261L706 266L695 265L683 264L679 271L664 280L656 287Z M713 342L721 342L719 349L715 347Z",
-    labelX: 690,
-    labelY: 304,
   },
 };
 
@@ -66,13 +60,13 @@ export function DeliveryMap({ arabic }: { arabic: boolean }) {
     {
       id: "middle-east",
       kind: "region",
-      label: arabic ? "الشرق الأوسط" : "Middle East",
+      label: arabic ? "قطر" : "Qatar",
       focusX: 496,
       focusY: 164,
       arcPath: "M569 201 Q532 162 496 164",
       detail: arabic
-        ? "منطقة مخدومة: تنفيذ ودعم Oracle Fusion HCM للعملاء في الشرق الأوسط."
-        : "Region served: Oracle Fusion HCM delivery and support for Middle East clients.",
+        ? "منطقة مخدومة: تنفيذ ودعم Oracle Fusion HCM للعملاء في قطر."
+        : "Region served: Oracle Fusion HCM delivery and support for Qatar clients.",
     },
     {
       id: "australia",
@@ -128,8 +122,8 @@ export function DeliveryMap({ arabic }: { arabic: boolean }) {
 
       <p className="sr-only">
         {arabic
-          ? "خريطة الحضور العالمي: مراكز التنفيذ في تشيناي ومادوراي بالهند، والمناطق المخدومة تشمل الولايات المتحدة والشرق الأوسط وأستراليا."
-          : "Global presence map: Delivery hubs in Chennai and Madurai, India; regions served include USA, Middle East, and Australia."}
+          ? "خريطة الحضور العالمي: مراكز التنفيذ في تشيناي ومادوراي بالهند، والمناطق المخدومة تشمل الولايات المتحدة وقطر وأستراليا."
+          : "Global presence map: Delivery hubs in Chennai and Madurai, India; regions served include USA, Qatar, and Australia."}
       </p>
 
       <svg viewBox="0 0 800 375" aria-hidden="true" className="delivery-world">
@@ -138,7 +132,6 @@ export function DeliveryMap({ arabic }: { arabic: boolean }) {
         </g>
 
         {(["usa", "middle-east", "australia"] as const).map((regionKey) => {
-          const regionLoc = locations.find((l) => l.id === regionKey)!;
           const isSelectedRegion = selected.id === regionKey;
           const meta = REGION_PATHS[regionKey];
           return (
@@ -151,26 +144,6 @@ export function DeliveryMap({ arabic }: { arabic: boolean }) {
                 strokeWidth={isSelectedRegion ? 2 : 1.35}
                 strokeLinejoin="round"
               />
-              <text
-                x={meta.labelX}
-                y={regionKey === "middle-east" && !arabic ? meta.labelY - 5 : meta.labelY}
-                textAnchor="middle"
-                fill={isSelectedRegion ? "#FFFFFF" : "#E0F2FE"}
-                fontSize={arabic ? 12 : regionKey === "middle-east" ? 10.5 : 13}
-                fontWeight="700"
-                stroke="#071930"
-                strokeWidth="3.5"
-                paintOrder="stroke"
-              >
-                {regionKey === "middle-east" && !arabic ? (
-                  <>
-                    <tspan x={meta.labelX} dy="0">Middle</tspan>
-                    <tspan x={meta.labelX} dy="11">East</tspan>
-                  </>
-                ) : (
-                  regionLoc.label
-                )}
-              </text>
             </g>
           );
         })}
