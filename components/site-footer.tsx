@@ -37,8 +37,17 @@ export async function SiteFooter() {
     <footer className="sig-footer">
       <div className="site-container grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1.1fr] lg:gap-8">
         <div className="lg:border-e lg:border-[rgb(86_170_255/0.16)] lg:pe-8">
-          <Link href="/" className="inline-flex items-center gap-3 text-lg font-semibold leading-tight text-white">
-            <img src={brand.logo.src} alt="" width={48} height={41} loading="lazy" decoding="async" className="h-10 w-auto" />
+          <Link href="/" className="inline-flex items-center gap-3.5 text-lg font-semibold leading-tight text-white">
+            <img
+              src="/images/brand/cvs-symbol.webp"
+              alt=""
+              aria-hidden="true"
+              width={320}
+              height={186}
+              loading="lazy"
+              decoding="async"
+              className="h-auto w-12 shrink-0 select-none sm:w-16"
+            />
             <span>{brand.name}</span>
           </Link>
           <p className="mt-4 max-w-[34ch] text-sm text-[rgb(234_242_255/0.72)]">{f.blurb}</p>
