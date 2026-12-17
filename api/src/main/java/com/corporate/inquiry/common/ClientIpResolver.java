@@ -16,13 +16,35 @@ import org.springframework.stereotype.Component;
 public class ClientIpResolver {
     private final int proxyHops;
     private final TrustedProxies trustedProxies;
+    private final boolean directClients;
 
     public ClientIpResolver(
         @Value("${inquiry.trusted-proxies.hops:0}") int proxyHops,
         @Value("${inquiry.trusted-proxies.cidrs:}") String trustedProxyCidrs
     ) {
+        this(proxyHops, trustedProxyCidrs, false);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public ClientIpResolver(
+        @Value("${inquiry.trusted-proxies.hops:0}") int proxyHops,
+        @Value("${inquiry.trusted-proxies.cidrs:}") String trustedProxyCidrs,
+        @Value("${inquiry.trusted-proxies.direct-clients:false}") boolean directClients
+    ) {
         this.proxyHops = proxyHops;
         this.trustedProxies = new TrustedProxies(trustedProxyCidrs);
+        this.directClients = directClients;
+    }
+
+    /**
+     * True when a resolved address can be taken to mean one client rather than a shared hop: the proxy
+     * hop count is configured (or the API is reached directly, inquiry.trusted-proxies.direct-clients=true)
+     * and the address is neither loopback nor a trusted proxy. With hops=0 behind a load balancer every
+     * request resolves to the balancer, so nothing may be trusted per address.
+     */
+    public boolean identifiesOneClient(String ip) {
+        if (proxyHops <= 0 && !directClients) return false;
+        return ip != null && !ip.isBlank() && !"unknown".equals(ip) && !trustedProxies.isTrusted(ip);
     }
 
     public String resolve(HttpServletRequest req) {

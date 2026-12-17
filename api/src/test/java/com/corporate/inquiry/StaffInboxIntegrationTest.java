@@ -182,6 +182,18 @@ class StaffInboxIntegrationTest {
     }
 
     @Test
+    void ssoSessionsOlderThanTheLimitAreSignedOut() throws Exception {
+        // Default staff.oidc.max-session-minutes=120: a role removed at the IdP stops working within it.
+        var fresh = oidcLogin().idToken(t -> t.subject("alice").issuedAt(java.time.Instant.now().minusSeconds(60)))
+            .authorities(new SimpleGrantedAuthority("ROLE_STAFF"));
+        mvc.perform(get("/api/v1/admin/me").with(fresh)).andExpect(status().isOk());
+        var stale = oidcLogin().idToken(t -> t.subject("alice").issuedAt(java.time.Instant.now().minusSeconds(3 * 3600)))
+            .authorities(new SimpleGrantedAuthority("ROLE_STAFF"));
+        mvc.perform(get("/api/v1/admin/me").with(stale)).andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.code").value("signed_out"));
+    }
+
+    @Test
     void writesWithoutCsrfTokenAreRejected() throws Exception {
         String ref = submit("payroll", null);
         mvc.perform(post("/api/v1/admin/inquiries/" + ref + "/claim").with(as(ALICE))).andExpect(status().isForbidden());

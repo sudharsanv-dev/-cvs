@@ -94,7 +94,8 @@ public class ProfileController {
     }
 
     @PostMapping("/password")
-    public ResponseEntity<Profile> changePassword(Authentication auth, @Valid @RequestBody PasswordChange body) {
+    public ResponseEntity<Profile> changePassword(Authentication auth, @Valid @RequestBody PasswordChange body,
+                                                  HttpServletRequest req, HttpServletResponse res) {
         var me = account(auth);
         if (me.source() != AdminAccounts.Source.PASSWORD) {
             throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, "Your password is managed by your company account.");
@@ -109,7 +110,11 @@ public class ProfileController {
         }
         accounts.updatePassword(me.id(), passwords.hash(body.newPassword()), false);
         audit.record(me.subject(), "PASSWORD_CHANGED", "admin_user", me.id(), null);
-        return noStore(profile(accounts.findById(me.id()).orElseThrow()));
+        var updated = accounts.findById(me.id()).orElseThrow();
+        // Re-issue this session with the new credential stamp: it stays signed in, while every other
+        // session of the account no longer matches and is ended by AdminSessionGuard.
+        sessions.save(UsernamePasswordAuthenticationToken.authenticated(updated.principal(), null, updated.role().authorities()), req, res);
+        return noStore(profile(updated));
     }
 
     @PutMapping("/notifications")

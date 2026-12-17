@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { metaDescription, openGraphFor } from "@/lib/seo";
 import { CareerOpenings } from "@/components/career-openings";
-import { HubButton } from "@/components/careers/hub-button";
 import { OpeningsNotice } from "@/components/careers/openings-notice";
 import { SectionLink } from "@/components/careers/section-link";
 import { TiltScope } from "@/components/home/tilt-scope";
@@ -110,7 +109,7 @@ function PerkArt({ kind }: { kind: string }) {
 
 /** Careers (approved Signature Blue mockup, 2026-11-28). Roles and the apply form: content/site.ts `careers`. */
 export default async function CareersPage() {
-  const { brand, careers, careersPage: page, offices, contactPage } = await getSite();
+  const { brand, careers, careersPage: page, contactPage } = await getSite();
   // Openings come from the admin panel; only roles the API confirms as active get an Apply button.
   const openings = await loadOpenings(await getLocale());
   const mailto = `mailto:${brand.email}?subject=${encodeURIComponent(careers.emailSubject)}`;
@@ -142,14 +141,6 @@ export default async function CareersPage() {
             </div>
           </div>
         </div>
-        <aside className="car-hubs" aria-labelledby="car-hubs-title">
-          <h2 id="car-hubs-title">{page.hubsTitle}</h2>
-          <ul>
-            {offices.map((o) => (
-              <li key={o.city}><HubButton city={o.city} label={o.label} action={(openings.status === "live" ? page.hubAction : page.availability.hubAction).replace("{city}", o.city)} /></li>
-            ))}
-          </ul>
-        </aside>
       </section>
 
       <section id="why-join" className="car-band car-why" aria-labelledby="car-why-title">
@@ -160,6 +151,7 @@ export default async function CareersPage() {
         <ul className="car-perks">
           {page.perks.map((p) => (
             <li key={p.title} className="car-perk" data-tilt="card">
+              <span className="sig-card-shine" aria-hidden="true" />
               <div className="car-perk-copy">
                 <SigIcon name={p.icon} className="car-perk-icon" />
                 <h3>{p.title}</h3>

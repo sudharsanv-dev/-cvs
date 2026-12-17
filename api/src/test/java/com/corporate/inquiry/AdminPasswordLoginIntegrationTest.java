@@ -18,6 +18,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -168,6 +169,22 @@ class AdminPasswordLoginIntegrationTest {
         accounts.updateActive(id, true);
         signIn("admin@example.com", PASSWORD).andExpect(status().isOk());
         assertThat(sql.queryForObject("SELECT COUNT(*) FROM admin_audit_log WHERE action = 'LOGIN_LOCKED'", Integer.class)).isEqualTo(1);
+    }
+
+    @Test
+    void behindAnUnconfiguredProxyTheLockHoldsForEveryAddress() throws Exception {
+        // hops=0 here: behind a load balancer every request would share its address, so a "known"
+        // address proves nothing and the lock must not be bypassed (see ClientIpResolver.identifiesOneClient).
+        account("admin@example.com", AdminRole.ADMIN);
+        RequestPostProcessor balancer = request -> { request.setRemoteAddr("10.20.30.40"); return request; };
+        signInFrom(balancer, "admin@example.com", PASSWORD).andExpect(status().isOk());
+        for (int i = 1; i <= 3; i++) signInFrom(balancer, "admin@example.com", "wrong-" + i);
+        signInFrom(balancer, "admin@example.com", PASSWORD).andExpect(status().is(423));
+    }
+
+    ResultActions signInFrom(RequestPostProcessor network, String email, String password) throws Exception {
+        return mvc.perform(post("/api/v1/auth/password-login").with(xsrf()).with(network).contentType(MediaType.APPLICATION_JSON)
+            .content("{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}"));
     }
 
     @Test

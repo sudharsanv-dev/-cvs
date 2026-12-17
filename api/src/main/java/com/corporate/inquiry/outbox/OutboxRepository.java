@@ -145,6 +145,19 @@ public class OutboxRepository {
             """, eventId);
     }
 
+    /**
+     * Admin recovery: puts every FAILED event (and, when asked, SKIPPED ones from the last 7 days, i.e. events
+     * created while mail sending was switched off; older ones are left alone) back in the queue with a fresh attempt budget and 24 h window.
+     * Returns the number of events re-queued. The dispatcher sends them on its next run.
+     */
+    public int replayAll(boolean includeSkipped) {
+        return jdbc.update("""
+            UPDATE outbox_event
+            SET status = 'PENDING', next_attempt_at = UTC_TIMESTAMP(3), attempts = 0, last_error = NULL, created_at = UTC_TIMESTAMP(3)
+            WHERE status = 'FAILED' OR (? AND status = 'SKIPPED' AND created_at > UTC_TIMESTAMP(3) - INTERVAL 7 DAY)
+            """, includeSkipped);
+    }
+
     public void failed(Claim row) {
         failed(row, "DELIVERY_FAILED");
     }

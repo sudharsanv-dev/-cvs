@@ -174,11 +174,11 @@ export function CaseExplorer({ cards, filters, industries, labels }: {
       ) : (
         <ul ref={track} className="cs-track" key={`${moduleId}-${industry}`}>
           {shown.map((c, i) => {
-            const isFeatured = c.slug === "workforce-modernization-complex-industry";
+            const isRefinery = c.slug === "workforce-modernization-complex-industry";
             const isReconcile = c.slug === "reconciling-worker-records";
             const isRollout = c.slug === "planning-a-global-hcm-rollout";
             return (
-            <li key={c.slug} className="cs-card" data-tilt="card" data-featured={isFeatured ? "true" : undefined} data-slug={c.slug}>
+            <li key={c.slug} className="cs-card" data-tilt="card" data-slug={c.slug}>
               <div className="cs-card-head">
                 <span className="cs-badge">{labels.badge}</span>
                 <p className="cs-chip"><SigIcon name={c.icon} /><span>{c.industryLabel}</span></p>
@@ -199,9 +199,9 @@ export function CaseExplorer({ cards, filters, industries, labels }: {
                       {EXPLORE_CASE_ART[c.slug].avif && <source srcSet={EXPLORE_CASE_ART[c.slug].avif} type="image/avif" />}
                       <img
                         src={EXPLORE_CASE_ART[c.slug].webp}
-                        width={isFeatured ? 1024 : 960}
-                        height={isFeatured ? 1536 : 600}
-                        sizes={isFeatured ? "(max-width: 760px) 84vw, (max-width: 1100px) 42vw, 34vw" : "(max-width: 760px) 84vw, 32vw"}
+                        width={isRefinery ? 1024 : 960}
+                        height={isRefinery ? 1536 : 600}
+                        sizes="(max-width: 760px) 84vw, 32vw"
                         alt=""
                         loading={i < 3 ? "eager" : "lazy"}
                         decoding="async"
@@ -212,7 +212,7 @@ export function CaseExplorer({ cards, filters, industries, labels }: {
                   )}
                 </div>
               </div>
-              <span className="cs-card-shine" aria-hidden="true" />
+              <span className="cs-card-shine sig-card-shine" aria-hidden="true" />
               <div className="cs-card-body">
                 <div className="cs-metrics-wrap">
                   <ul className="cs-metrics">

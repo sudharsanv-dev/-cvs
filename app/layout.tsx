@@ -35,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s | ${brand.name}`,
     },
     description: brand.positioning,
-    icons: { icon: "/images/brand/favicon.png" },
+    icons: { icon: [{ url: "/images/brand/cvs-favicon.png", type: "image/png", sizes: "64x64" }] },
     // Shared fallback (no og:url here: the layout cannot know the path). Pages that set
     // `openGraph: openGraphFor(site, locale, path)` replace this block and get og:url = canonical.
     openGraph: openGraphFor(site, await getLocale()),

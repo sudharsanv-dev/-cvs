@@ -30,12 +30,22 @@ public class CvScanner {
     private final int port;
     private final int timeoutMs;
 
+    public CvScanner(String host, int port, int timeoutMs) {
+        this(host, port, timeoutMs, false);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
     public CvScanner(@Value("${careers.clamav.host:}") String host,
                      @Value("${careers.clamav.port:3310}") int port,
-                     @Value("${careers.clamav.timeout-ms:10000}") int timeoutMs) {
+                     @Value("${careers.clamav.timeout-ms:10000}") int timeoutMs,
+                     @Value("${careers.clamav.required:false}") boolean required) {
         this.host = host == null ? "" : host.trim();
         this.port = port;
         this.timeoutMs = timeoutMs;
+        // Opt-in hard guard: a deployment that requires scanning must not start without a scanner.
+        if (required && this.host.isEmpty()) {
+            throw new IllegalStateException("careers.clamav.required=true but CLAMAV_HOST is empty: refusing to accept unscanned CVs.");
+        }
     }
 
     public boolean enabled() {

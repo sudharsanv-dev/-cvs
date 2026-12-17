@@ -1,5 +1,6 @@
 package com.corporate.inquiry.careers;
 
+import com.corporate.inquiry.CaptchaVerifier;
 import com.corporate.inquiry.careers.CareersController.ApplicationForm;
 import com.corporate.inquiry.common.ApiFailure;
 import java.io.IOException;
@@ -47,12 +48,15 @@ public class JobApplicationService {
     private final TransactionTemplate tx;
     private final JobOpenings openings;
     private final CvScanner scanner;
+    private final CaptchaVerifier captcha;
 
-    public JobApplicationService(JobApplications applications, TransactionTemplate tx, JobOpenings openings, CvScanner scanner) {
+    public JobApplicationService(JobApplications applications, TransactionTemplate tx, JobOpenings openings, CvScanner scanner,
+                                 CaptchaVerifier captcha) {
         this.applications = applications;
         this.tx = tx;
         this.openings = openings;
         this.scanner = scanner;
+        this.captcha = captcha;
     }
 
     public UUID submit(UUID key, ApplicationForm form, MultipartFile resume) {
@@ -75,6 +79,10 @@ public class JobApplicationService {
         // 2. Only active openings (admin panel, job_opening) accept new applications; a closed or unknown slug is rejected (audit R-06).
         String jobTitle = openings.activeTitle(form.jobSlug()).orElse(null);
         if (jobTitle == null || jobTitle.isBlank()) throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, UNKNOWN_POSITION);
+
+        // Same CAPTCHA check as the inquiry API (a no-op until inquiry.captcha.* is configured). It runs
+        // after the replay check because a CAPTCHA token is single-use and a retry must still get its receipt.
+        captcha.verify(form.captchaToken());
 
         scanner.check(cv.bytes()); // optional ClamAV scan before anything is stored or emailed (audit R-20)
 

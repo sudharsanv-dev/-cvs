@@ -34,6 +34,10 @@ export default async function AboutPage() {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   const lastMilestone = page.milestones.length - 1;
 
+  const leadWords = `${page.leadTitle} ${page.leadAccent}`.trim().split(/\s+/);
+  const leadWarmAccent = leadWords.pop() ?? "";
+  const leadHeadlineMain = leadWords.join(" ");
+
   return (
     <TiltScope className="sig-page abt-page">
       <svg className="abt-waves" aria-hidden="true" viewBox="0 0 1600 1000" preserveAspectRatio="none" fill="none">
@@ -64,6 +68,7 @@ export default async function AboutPage() {
       {/* Vision / mission / values */}
       <section className="abt-pillars" aria-label={`${page.vision.title} ${page.vision.accent}, ${page.mission.title} ${page.mission.accent}, ${page.valuesTitle} ${page.valuesAccent}`.trim()}>
         <article className="abt-pillar" data-tilt="card">
+          <span className="sig-card-shine" aria-hidden="true" />
           <SigIcon name="target" className="abt-pillar-icon" />
           <div>
             <h2>{page.vision.title} <span className="sig-h1-accent">{page.vision.accent}</span></h2>
@@ -72,6 +77,7 @@ export default async function AboutPage() {
           <span className="abt-pillar-wave" aria-hidden="true" />
         </article>
         <article className="abt-pillar" data-tilt="card">
+          <span className="sig-card-shine" aria-hidden="true" />
           <SigIcon name="layers" className="abt-pillar-icon" />
           <div>
             <h2>{page.mission.title} <span className="sig-h1-accent">{page.mission.accent}</span></h2>
@@ -80,6 +86,7 @@ export default async function AboutPage() {
           <span className="abt-pillar-wave" aria-hidden="true" />
         </article>
         <article className="abt-pillar abt-values" data-tilt="card">
+          <span className="sig-card-shine" aria-hidden="true" />
           <div className="abt-values-head">
             <SigIcon name="diamond" className="abt-pillar-icon" />
             <h2>{page.valuesTitle} <span className="sig-h1-accent">{page.valuesAccent}</span></h2>
@@ -104,7 +111,21 @@ export default async function AboutPage() {
           <p className="abt-band-lead">{page.storyLead}</p>
           <details className="abt-more">
             <summary>{page.storyMore}<span aria-hidden="true" /></summary>
-            {about.story.paragraphs.map((p) => <p key={p}>{p}</p>)}
+            <div className="abt-more-body">
+              <div className="abt-more-copy">
+                {about.story.paragraphs.map((p) => <p key={p}>{p}</p>)}
+              </div>
+              <div className="abt-more-brand" aria-hidden="true">
+                <img
+                  src="/images/brand/cvs-logo-stacked.webp"
+                  alt=""
+                  width={520}
+                  height={421}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            </div>
           </details>
         </div>
         <div className="abt-timeline">
@@ -116,6 +137,7 @@ export default async function AboutPage() {
             {page.milestones.map((m, i) => (
               <li key={m.label} className={i === lastMilestone ? "abt-milestone is-now" : "abt-milestone"}>
                 <div className="abt-milestone-card" data-tilt="card">
+                  <span className="sig-card-shine" aria-hidden="true" />
                   <SigIcon name={m.icon} />
                   <h3>{m.label}</h3>
                   <p>{m.text}</p>
@@ -137,7 +159,11 @@ export default async function AboutPage() {
         <ul className="abt-cap-list">
           {page.capabilities.map((c) => {
             const media = CAPABILITY_MEDIA[c.image] ?? { src: `/images/about/${c.image}.webp`, width: 330, height: 240, slot: "narrow" as const, isPhoto: false };
-            return (
+            const leadWords = `${page.leadTitle} ${page.leadAccent}`.trim().split(/\s+/);
+  const leadWarmAccent = leadWords.pop() ?? "";
+  const leadHeadlineMain = leadWords.join(" ");
+
+  return (
               <li
                 key={c.title}
                 className={`abt-cap abt-cap--${media.slot}${media.isPhoto ? "" : " abt-cap--fallback-art"}`}
@@ -158,22 +184,25 @@ export default async function AboutPage() {
                   <h3>{c.title}</h3>
                   <p>{c.text}</p>
                 </div>
-                <span className="abt-cap-shine" aria-hidden="true" />
+                <span className="abt-cap-shine sig-card-shine" aria-hidden="true" />
               </li>
             );
           })}
         </ul>
       </section>
 
-      {/* Leadership (id + aria-labelledby used by tests/e2e/leadership-modal.spec.ts) */}
+      {/* Leadership Spotlight (id + aria-labelledby used by tests/e2e/leadership-modal.spec.ts) */}
       <section id="leadership" className="abt-band abt-leaders" aria-labelledby="leadership-title">
         <div className="abt-band-head">
           <p className="abt-eyebrow abt-eyebrow-line">{page.leadEyebrow}</p>
-          <h2 id="leadership-title" tabIndex={-1}>{page.leadTitle} <span className="sig-h1-accent">{page.leadAccent}</span></h2>
+          <h2 id="leadership-title" tabIndex={-1}>
+            {leadHeadlineMain}{leadHeadlineMain && leadWarmAccent ? " " : ""}
+            {leadWarmAccent && <span className="abt-lead-warm">{leadWarmAccent}</span>}
+          </h2>
           <p className="abt-band-lead">{page.leadLead}</p>
         </div>
         <LeaderGrid leaders={leaders} labels={{ ...ui.leaders, readMore: ui.leaders.viewProfile, readMoreAbout: ui.leaders.viewProfileOf }}
-          companyLinkedin={brand.socials.find((s) => s.name === "LinkedIn")?.href} />
+          companyLinkedin={brand.socials.find((s) => s.name === "LinkedIn")?.href} directoryLabel={page.leadEyebrow} />
       </section>
 
       {/* Stats + CTA */}

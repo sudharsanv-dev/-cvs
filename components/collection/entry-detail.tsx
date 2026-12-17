@@ -129,7 +129,8 @@ export async function EntryDetail({
             {/* Contextual inquiry block (plan §8.1) */}
             {!entry.capabilities && (
               <Reveal>
-                <div className="glass squircle rounded-card p-5 sm:p-7">
+                <div className="glass squircle sig-hover-card relative overflow-clip rounded-card p-5 sm:p-7">
+                  <span aria-hidden="true" className="sig-card-shine" />
                   <Eyebrow className="mb-3">{collectionLabels.inquiry.eyebrow}</Eyebrow>
                   <h2 className="text-lg font-bold md:text-xl text-ink">{collectionLabels.inquiry.title}</h2>
                   <p className="text-measure mt-2 text-base text-ink-2">{collectionLabels.inquiry.text}</p>
@@ -144,8 +145,9 @@ export async function EntryDetail({
           {/* Related entries */}
           {otherEntries.length > 0 && (
             <aside aria-labelledby="other-entries-title" className="lg:col-span-5 xl:col-span-4">
-              <Reveal y={24}>
-                <div className="glass squircle rounded-card p-5 sm:p-6">
+              <Reveal>
+                <div className="glass squircle sig-hover-card relative overflow-clip rounded-card p-5 sm:p-6">
+                  <span aria-hidden="true" className="sig-card-shine" />
                   <h2 id="other-entries-title" className="text-lg font-semibold text-ink">
                     {otherTitle}
                   </h2>

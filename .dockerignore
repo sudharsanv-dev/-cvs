@@ -37,3 +37,17 @@ scratch
 *.md
 Thumbs.db
 .DS_Store
+
+# Local QA, design and archive material (never part of an image)
+_archive
+audit-reports
+reports
+design-mockups
+experiments
+tests
+.playwright-mcp
+.next-*
+.open-next
+.wrangler
+*.log
+*.tar.gz

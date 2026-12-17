@@ -33,7 +33,8 @@ export async function GlobalDelivery({ data }: { data: GlobalDeliveryData }) {
           {data.points.map((p) => {
             const meta = DELIVERY_CARD_META[p.icon] ?? DELIVERY_CARD_META.globe;
             return (
-              <li key={p.title} className="delivery-card sig-glass-card">
+              <li key={p.title} className="delivery-card sig-glass-card" data-tilt="card" data-tilt-flat="">
+                <span className="delivery-card-shine sig-card-shine" aria-hidden="true" />
                 <div className="delivery-card-media" aria-hidden="true">
                   <picture>
                     <img

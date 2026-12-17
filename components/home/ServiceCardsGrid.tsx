@@ -25,6 +25,7 @@ export async function ServiceCardsGrid({ data }: { data: CardsData }) {
           const photo = CARD_PHOTO[card.slug] ?? "core-hr";
           return (
             <Link key={card.slug} href={`/services/${card.slug}`} className="home-service sig-glass-card" data-tilt="card">
+              <span className="home-service-shine sig-card-shine" aria-hidden="true" />
               <div className="service-card-media" aria-hidden="true">
                 <picture>
                   <source srcSet={`/images/explore/${photo}.avif`} type="image/avif" />

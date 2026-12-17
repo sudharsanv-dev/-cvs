@@ -95,7 +95,11 @@ export function StaffInbox({ serviceNames, locale = "en" }: { serviceNames: Reco
         setMe(m);
         setAuth("ok");
         // Temporary passwords (new users, bootstrap admin): remind until changed.
-        api<Profile>("/profile").then((p) => setMustChangePassword(p.mustChangePassword)).catch(() => null);
+        // The API refuses everything else until a temporary password is changed, so open the profile.
+        api<Profile>("/profile").then((p) => {
+          setMustChangePassword(p.mustChangePassword);
+          if (p.mustChangePassword) setSection("profile");
+        }).catch(() => null);
       })
       .catch((e) => {
         if (e instanceof ApiError && e.status === 401) {

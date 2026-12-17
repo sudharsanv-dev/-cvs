@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AssistantPanel, type AssistantStrings } from "@/components/assistant/assistant-panel";
 import { RobotIcon } from "@/components/assistant/robot-icon";
-import type { Locale } from "@/lib/i18n";
+import { stripLocale, type Locale } from "@/lib/i18n";
 
 /**
  * Floating "Ask Cloud Vantage" button. The panel is created on first open and then kept
@@ -20,8 +20,8 @@ export function AssistantLauncher(props: AssistantStrings & { locale: Locale; pr
   const [obscured, setObscured] = useState(false);
   const launcherBtnRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
-  const hidden = pathname.startsWith("/admin"); // not on the private staff inbox
-  const isCareers = pathname === "/careers" || pathname === "/ar/careers";
+  const hidden = stripLocale(pathname).startsWith("/admin"); // not on the private staff inbox (/admin or /ar/admin)
+  const isCompactRoute = /^\/(?:ar\/)?(?:careers$|services(?:\/|$)|industries(?:\/|$))/.test(pathname);
 
   // A link in the chat navigated: show the new page (the conversation is kept).
   useEffect(() => {
@@ -74,7 +74,7 @@ export function AssistantLauncher(props: AssistantStrings & { locale: Locale; pr
 
   if (hidden) return null;
 
-  const isCompact = isCareers || compact;
+  const isCompact = isCompactRoute || compact;
   const isMinimized = !isOpen && obscured;
 
   return (
@@ -100,7 +100,7 @@ export function AssistantLauncher(props: AssistantStrings & { locale: Locale; pr
           <span className="flex size-6 items-center justify-center">
             <RobotIcon className="size-7 overflow-visible" />
           </span>
-          <span className={`text-sm font-semibold tracking-tight ${isCompact && !isOpen ? "sr-only" : "sr-only sm:not-sr-only"}`}>
+          <span className={`asst-launch-label text-sm font-semibold tracking-tight ${isCompact && !isOpen ? "sr-only" : "sr-only sm:not-sr-only"}`}>
             {ui.launcher}
           </span>
           <span aria-hidden="true" className="assistant-dot absolute -end-0.5 -top-0.5 size-2 rounded-full bg-accent-line" />

@@ -123,6 +123,41 @@ class AdminProfileAndUsersIntegrationTest {
     }
 
     @Test
+    void aTemporaryPasswordOnlyAllowsTheProfileUntilItIsChanged() throws Exception {
+        accounts.createPassword("temp@example.com", "Temp Admin", AdminRole.ADMIN, passwords.hash(PASSWORD), true);
+        var session = session("temp@example.com");
+
+        mvc.perform(get("/api/v1/admin/inquiries").param("view", "unassigned").session(session))
+            .andExpect(status().isForbidden())
+            .andExpect(jsonPath("$.code").value("password_change_required"));
+        mvc.perform(get("/api/v1/admin/users").session(session)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/v1/admin/me").session(session)).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/admin/profile").session(session))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.mustChangePassword").value(true));
+
+        postJson("/api/v1/admin/profile/password", session, "{\"currentPassword\":\"%s\",\"newPassword\":\"%s\"}".formatted(PASSWORD, NEW_PASSWORD))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.mustChangePassword").value(false));
+        mvc.perform(get("/api/v1/admin/inquiries").param("view", "unassigned").session(session)).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/admin/users").session(session)).andExpect(status().isOk());
+    }
+
+    @Test
+    void changingThePasswordEndsTheAccountsOtherSessions() throws Exception {
+        account("two@example.com", AdminRole.STAFF);
+        var laptop = session("two@example.com");
+        var stolen = session("two@example.com");
+
+        postJson("/api/v1/admin/profile/password", laptop, "{\"currentPassword\":\"%s\",\"newPassword\":\"%s\"}".formatted(PASSWORD, NEW_PASSWORD))
+            .andExpect(status().isOk());
+
+        // The session that changed the password stays signed in; the other one is ended.
+        mvc.perform(get("/api/v1/admin/me").session(laptop)).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/admin/me").session(stolen))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.code").value("signed_out"));
+    }
+
+    @Test
     void notificationPreferencesFollowTheRole() throws Exception {
         account("staff@example.com", AdminRole.STAFF);
         account("manager@example.com", AdminRole.MANAGER);

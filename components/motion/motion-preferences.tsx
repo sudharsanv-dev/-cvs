@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { useOffscreenAnimationPause } from "./offscreen-animations";
 
 export type PerformanceTier = "full" | "lite";
 
@@ -104,6 +105,9 @@ export function MotionPreferencesProvider({ children }: { children: React.ReactN
 
   // Same semantics for JS-driven motion: paused behaves like reduced motion.
   const isMotionReduced = reduced || paused;
+
+  // With motion on, decorative loops still stop repainting while they are scrolled out of view.
+  useOffscreenAnimationPause(!isMotionReduced);
 
   return (
     <MotionPreferencesContext.Provider

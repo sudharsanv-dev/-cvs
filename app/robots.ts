@@ -13,7 +13,7 @@ export default function robots(): MetadataRoute.Robots {
   }
   return {
     // The private staff inbox is never crawled (it is also noindex and outside the sitemap).
-    rules: [{ userAgent: "*", allow: "/", disallow: ["/admin", "/api/"] }],
+    rules: [{ userAgent: "*", allow: "/", disallow: ["/admin", "/ar/admin", "/api/"] }],
     sitemap: `${siteUrl()}/sitemap.xml`,
   };
 }

@@ -20,7 +20,19 @@ public class AdminAccounts {
                           AdminRole role, boolean active, int failedAttempts, boolean locked, Instant lastLoginAt,
                           boolean mustChangePassword, boolean notifyInquiries, boolean notifyApplications, Instant createdAt) {
         public AdminPrincipal principal() {
-            return new AdminPrincipal(id, subject, email, displayName, role);
+            return new AdminPrincipal(id, subject, email, displayName, role, credentialStamp(passwordHash));
+        }
+
+        /** First 16 hex characters of SHA-256(password hash); changes whenever the password changes. */
+        static String credentialStamp(String passwordHash) {
+            if (passwordHash == null) return "";
+            try {
+                byte[] digest = java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(passwordHash.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                return java.util.HexFormat.of().formatHex(digest, 0, 8);
+            } catch (java.security.NoSuchAlgorithmException impossible) {
+                throw new IllegalStateException(impossible);
+            }
         }
     }
 
@@ -96,6 +108,14 @@ public class AdminAccounts {
 
     public void recordSuccess(long id) {
         jdbc.update("UPDATE admin_user SET failed_attempts = 0, locked_until = NULL, last_login_at = UTC_TIMESTAMP(3) WHERE id = ?", id);
+    }
+
+    /**
+     * Inside the caller's transaction: locks the active administrators' rows and returns how many there
+     * are, so two administrators demoting each other at the same moment cannot leave none.
+     */
+    public long lockActiveAdmins() {
+        return jdbc.queryForList("SELECT id FROM admin_user WHERE role = 'ADMIN' AND active = 1 FOR UPDATE", Long.class).size();
     }
 
     public long countActive(AdminRole role) {

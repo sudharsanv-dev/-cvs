@@ -47,15 +47,32 @@ test.describe("Leadership modal dialog interaction and styling consistency", () 
       await expect(section).toBeVisible();
       await section.scrollIntoViewIfNeeded();
 
+      // Default spotlight shows the first leader (Jeevanantham R.) with modal closed
+      const defaultSelector = section.locator(".leader-dir-btn", { hasText: leaders[0].name });
+      await expect(defaultSelector).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator("#leader-spotlight")).toContainText(leaders[0].name);
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+
       let expectedWidth: number | null = null;
       let expectedHeight: number | null = null;
 
-      // 1. Open each card one after another and verify dimensions & profile data
+      // 1. Select each directory row, verify spotlight updates in place without opening the modal, then open View Profile
       for (const leader of leaders) {
+        const selectorBtn = section.locator(".leader-dir-btn", { hasText: leader.name });
+        await expect(selectorBtn).toBeVisible();
+        await selectorBtn.click();
+        await expect(selectorBtn).toHaveAttribute("aria-pressed", "true");
+        await expect(page.getByRole("dialog")).toHaveCount(0);
+
+        const spotlight = page.locator("#leader-spotlight");
+        await expect(spotlight.locator(".leader-spotlight-name")).toHaveText(leader.name);
+        await expect(spotlight.locator(".leader-spotlight-role")).toHaveText(leader.role);
+        await expect(spotlight.locator(".leader-spotlight-img")).toHaveAttribute("src", new RegExp(leader.imageName));
+
         const readMoreBtn = page.getByRole("button", { name: `View Profile of ${leader.name}` });
         await expect(readMoreBtn).toBeVisible();
 
-        // Click "Read more"
+        // Click "View Profile"
         await readMoreBtn.click();
 
         // Dialog should be open
@@ -117,8 +134,14 @@ test.describe("Leadership modal dialog interaction and styling consistency", () 
         await expect(readMoreBtn).toBeFocused();
       }
 
-      // 2. Test closing via Escape key and focus return
+      // 2. Test keyboard selection, Escape key close and focus return
       const firstLeader = leaders[0];
+      const firstSelector = section.locator(".leader-dir-btn", { hasText: firstLeader.name });
+      await firstSelector.focus();
+      await page.keyboard.press("Enter");
+      await expect(firstSelector).toHaveAttribute("aria-pressed", "true");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+
       const firstBtn = page.getByRole("button", { name: `View Profile of ${firstLeader.name}` });
       await firstBtn.click();
       const dialog = page.getByRole("dialog");

@@ -88,9 +88,15 @@ export function TabbedCollection({ base, items, initial, listLabel, linksLabel, 
             tabIndex={i === active ? 0 : -1}
             className="tab-btn"
             data-industry={base === "industries" ? item.slug : undefined}
-            onClick={(e) => { e.preventDefault(); select(i); }}
+            onClick={(e) => {
+              // Tabs are real links: Ctrl/Cmd/Shift/Alt or middle click opens the page in a new tab as usual.
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+              e.preventDefault();
+              select(i);
+            }}
             onKeyDown={(e) => onKey(e, i)}
           >
+            <span className="sig-card-shine" aria-hidden="true" />
             {base === "industries" && (item.artId || item.banner) && (
               <span className="ind-tab-bg" aria-hidden="true">
                 {item.artId ? (

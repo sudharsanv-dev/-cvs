@@ -40,8 +40,11 @@ public class AdminUsersController {
     private final AdminAccounts accounts;
     private final AdminPasswords passwords;
     private final AdminAuditLog audit;
+    private final org.springframework.transaction.support.TransactionTemplate tx;
 
-    public AdminUsersController(AdminAccounts accounts, AdminPasswords passwords, AdminAuditLog audit) {
+    public AdminUsersController(AdminAccounts accounts, AdminPasswords passwords, AdminAuditLog audit,
+                                org.springframework.transaction.support.TransactionTemplate tx) {
+        this.tx = tx;
         this.accounts = accounts;
         this.passwords = passwords;
         this.audit = audit;
@@ -78,10 +81,12 @@ public class AdminUsersController {
         if (target.source() != AdminAccounts.Source.PASSWORD) {
             throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, "This person's role comes from the company identity provider.");
         }
-        if (target.role() == AdminRole.ADMIN && body.role() != AdminRole.ADMIN && target.active() && accounts.countActive(AdminRole.ADMIN) <= 1) {
-            throw new ApiFailure(HttpStatus.CONFLICT, "At least one active administrator is required.");
-        }
-        accounts.updateRole(id, body.role());
+        tx.executeWithoutResult(status -> {
+            if (target.role() == AdminRole.ADMIN && body.role() != AdminRole.ADMIN && target.active() && accounts.lockActiveAdmins() <= 1) {
+                throw new ApiFailure(HttpStatus.CONFLICT, "At least one active administrator is required.");
+            }
+            accounts.updateRole(id, body.role());
+        });
         audit.record(actor, "USER_ROLE_CHANGED", "admin_user", id, Map.of("from", target.role().name(), "to", body.role().name()));
         return noStore(user(target(id), actor));
     }
@@ -91,10 +96,12 @@ public class AdminUsersController {
         String actor = StaffDirectory.current(auth).subject();
         var target = target(id);
         if (target.subject().equals(actor)) throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, "You cannot deactivate your own account.");
-        if (target.role() == AdminRole.ADMIN && target.active() && accounts.countActive(AdminRole.ADMIN) <= 1) {
-            throw new ApiFailure(HttpStatus.CONFLICT, "At least one active administrator is required.");
-        }
-        accounts.updateActive(id, false);
+        tx.executeWithoutResult(status -> {
+            if (target.role() == AdminRole.ADMIN && target.active() && accounts.lockActiveAdmins() <= 1) {
+                throw new ApiFailure(HttpStatus.CONFLICT, "At least one active administrator is required.");
+            }
+            accounts.updateActive(id, false);
+        });
         audit.record(actor, "USER_DEACTIVATED", "admin_user", id, null);
         return noStore(user(target(id), actor));
     }

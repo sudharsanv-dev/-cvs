@@ -46,6 +46,12 @@
   "exclude": [
     "node_modules",
     ".next-qa",
-    "experiments"
+    "experiments",
+    "_archive",
+    "audit-reports",
+    "reports",
+    "design-mockups",
+    ".playwright-mcp",
+    ".open-next"
   ]
 }

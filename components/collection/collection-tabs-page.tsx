@@ -77,8 +77,23 @@ export async function CollectionTabsPage({ base, slug }: { base: "services" | "i
   const entry = slug ? (collections[base].entries as readonly (typeof collections.services.entries[number] | typeof collections.industries.entries[number])[]).find((e) => e.slug === slug) : undefined;
   const nonce = entry ? (await headers()).get("x-nonce") ?? undefined : undefined;
 
+  const cornerArtSrc =
+    base === "industries"
+      ? "/images/industries/industries-hero-sector-glass.webp"
+      : "/images/services/expertise-hero-fusion-core.webp";
+
   return (
     <TiltScope className="sig-page tab-page">
+      <div className="tab-hero-corner" data-page={base} aria-hidden="true">
+        <img
+          src={cornerArtSrc}
+          alt=""
+          width={1774}
+          height={887}
+          decoding="async"
+          className="tab-hero-corner-img"
+        />
+      </div>
       {entry && (
         <script
           type="application/ld+json"

@@ -199,7 +199,28 @@ test("admin: email + password sign-in sees contact inquiries and career applicat
   await page.getByLabel("Password", { exact: true }).fill(ADMIN_PASSWORD);
   await submit.click();
   await page.waitForURL(/\/admin$/);
+
+  // The bootstrap administrator starts with a temporary password: until it is changed the API only
+  // serves /me and /profile. Change it (A → B), then back (B → A) so later runs sign in the same way.
+  const profile = await (await page.request.get("/api/v1/admin/profile")).json() as { mustChangePassword: boolean };
+  if (profile.mustChangePassword) {
+    await expect(page.getByRole("button", { name: "Contact inquiries" })).toHaveAttribute("aria-pressed", "false");
+    const blocked = await page.request.get("/api/v1/admin/inquiries?view=unassigned");
+    expect(blocked.status()).toBe(403);
+    expect((await blocked.json()).code).toBe("password_change_required");
+    // Read the CSRF cookie per call: re-issuing the session may rotate it.
+    const change = async (currentPassword: string, newPassword: string) => {
+      const csrf = decodeURIComponent((await context.cookies()).find((c) => c.name === "XSRF-TOKEN")?.value ?? "");
+      return page.request.post("/api/v1/admin/profile/password", { headers: { "X-XSRF-TOKEN": csrf }, data: { currentPassword, newPassword } });
+    };
+    const interim = `${ADMIN_PASSWORD}-rotated`;
+    expect((await change(ADMIN_PASSWORD, interim)).status()).toBe(200);
+    expect((await change(interim, ADMIN_PASSWORD)).status()).toBe(200);
+    expect((await page.request.get("/api/v1/admin/inquiries?view=unassigned")).status()).toBe(200);
+    await page.reload();
+  }
   await expect(page.getByRole("button", { name: "Contact inquiries" })).toBeVisible();
+  await page.getByRole("button", { name: "Contact inquiries" }).click();
   await page.getByRole("button", { name: "Career applications" }).click();
   await expect(page.locator("details").first()).toBeVisible();
 

@@ -36,7 +36,9 @@ public class CareersController {
         @NotNull @AssertTrue Boolean privacyAccepted,
         @NotBlank @Size(max = 20) String privacyNoticeVersion,
         @Size(max = 250) String website, // honeypot
-        @Size(max = 500) @Pattern(regexp = "|/(?![/\\\\])\\S*") String sourcePath
+        @Size(max = 500) @Pattern(regexp = "|/(?![/\\\\])\\S*") String sourcePath,
+        // CAPTCHA response token, verified like the inquiry API; not part of the idempotency hash.
+        @Size(max = 2048) String captchaToken
     ) {}
 
     public record Receipt(String applicationReference) {}

@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
+import com.corporate.inquiry.CaptchaVerifier;
 import com.corporate.inquiry.careers.CareersController.ApplicationForm;
 import com.corporate.inquiry.common.ApiFailure;
 import java.nio.charset.StandardCharsets;
@@ -34,6 +35,7 @@ class JobApplicationServiceTest {
     JobApplications applications;
     JobOpenings openings;
     CvScanner scanner;
+    CaptchaVerifier captcha;
     PlatformTransactionManager txManager;
     JobApplicationService service;
 
@@ -42,13 +44,14 @@ class JobApplicationServiceTest {
         applications = mock(JobApplications.class);
         openings = mock(JobOpenings.class);
         scanner = mock(CvScanner.class);
+        captcha = mock(CaptchaVerifier.class);
         txManager = mock(PlatformTransactionManager.class);
-        service = new JobApplicationService(applications, new TransactionTemplate(txManager), openings, scanner);
+        service = new JobApplicationService(applications, new TransactionTemplate(txManager), openings, scanner, captcha);
     }
 
     static ApplicationForm form(String coverNotes) {
         return new ApplicationForm(JOB, "Test Candidate", "Candidate@Example.com", "+974 5555 0000",
-            "https://www.linkedin.com/in/test-candidate", coverNotes, true, "2026-11", null, "/careers");
+            "https://www.linkedin.com/in/test-candidate", coverNotes, true, "2026-11", null, "/careers", "captcha-token");
     }
 
     static MockMultipartFile pdf() {
@@ -84,7 +87,7 @@ class JobApplicationServiceTest {
         var original = acceptOnce(key);
 
         // The admin closes the opening; the client retries the same request (e.g. lost response).
-        reset(openings, applications, scanner);
+        reset(openings, applications, scanner, captcha);
         when(openings.activeTitle(JOB)).thenReturn(Optional.empty());
         when(applications.byIdempotencyKey(key)).thenReturn(Optional.of(new JobApplications.Stored(original.reference(), original.requestHash())));
 
@@ -92,14 +95,14 @@ class JobApplicationServiceTest {
 
         assertThat(replayed).isEqualTo(original.reference());
         verify(applications, never()).insertWithOutbox(any());
-        verifyNoInteractions(openings, scanner); // the closed role is never consulted for a replay
+        verifyNoInteractions(openings, scanner, captcha); // a replay needs neither the role nor a fresh CAPTCHA token
     }
 
     @Test
     void sameKeyWithAChangedPayloadIsRejectedLikeTheInquiryFlow() {
         UUID key = UUID.randomUUID();
         var original = acceptOnce(key);
-        reset(openings, applications, scanner);
+        reset(openings, applications, scanner, captcha);
         when(applications.byIdempotencyKey(key)).thenReturn(Optional.of(new JobApplications.Stored(original.reference(), original.requestHash())));
 
         assertThatThrownBy(() -> service.submit(key, form("Something else"), pdf()))
@@ -108,14 +111,14 @@ class JobApplicationServiceTest {
                 assertThat(failure.getMessage()).isEqualTo(JobApplicationService.KEY_CONFLICT);
             });
         verify(applications, never()).insertWithOutbox(any());
-        verifyNoInteractions(openings, scanner);
+        verifyNoInteractions(openings, scanner, captcha);
     }
 
     @Test
     void changedPayloadIsRejectedAsAConflictEvenAfterTheRoleWasClosed() {
         UUID key = UUID.randomUUID();
         var original = acceptOnce(key);
-        reset(openings, applications, scanner);
+        reset(openings, applications, scanner, captcha);
         when(openings.activeTitle(anyString())).thenReturn(Optional.empty());
         when(applications.byIdempotencyKey(key)).thenReturn(Optional.of(new JobApplications.Stored(original.reference(), original.requestHash())));
 
@@ -180,8 +183,35 @@ class JobApplicationServiceTest {
 
     @Test
     void honeypotIsAbsorbedWithoutTouchingStorage() {
-        var bot = new ApplicationForm(JOB, "Bot", "bot@example.com", null, null, null, true, "2026-11", "http://spam.example", "/careers");
+        var bot = new ApplicationForm(JOB, "Bot", "bot@example.com", null, null, null, true, "2026-11", "http://spam.example", "/careers", null);
         assertThat(service.submit(UUID.randomUUID(), bot, pdf())).isNotNull();
         verifyNoInteractions(applications, openings, scanner, txManager);
+    }
+
+    @Test
+    void aNewApplicationIsCaptchaCheckedBeforeAnythingIsScannedOrStored() {
+        UUID key = UUID.randomUUID();
+        when(openings.activeTitle(JOB)).thenReturn(Optional.of(TITLE));
+        when(applications.byIdempotencyKey(key)).thenReturn(Optional.empty());
+        doThrow(new ApiFailure(HttpStatus.FORBIDDEN, "CAPTCHA verification failed.")).when(captcha).verify("captcha-token");
+
+        assertThatThrownBy(() -> service.submit(key, form("Ten years of Core HR."), pdf()))
+            .isInstanceOfSatisfying(ApiFailure.class, failure -> assertThat(failure.status).isEqualTo(HttpStatus.FORBIDDEN));
+        verifyNoInteractions(scanner, txManager);
+        verify(applications, never()).insertWithOutbox(any());
+    }
+
+    @Test
+    void theCaptchaTokenIsNotPartOfTheIdempotencyHash() {
+        UUID key = UUID.randomUUID();
+        var original = acceptOnce(key);
+        reset(openings, applications, scanner, captcha);
+        when(applications.byIdempotencyKey(key)).thenReturn(Optional.of(new JobApplications.Stored(original.reference(), original.requestHash())));
+        var retry = form("Ten years of Core HR.");
+        var withNewToken = new ApplicationForm(retry.jobSlug(), retry.candidateName(), retry.email(), retry.phone(), retry.linkedinUrl(),
+            retry.coverNotes(), retry.privacyAccepted(), retry.privacyNoticeVersion(), retry.website(), retry.sourcePath(), "another-token");
+
+        assertThat(service.submit(key, withNewToken, pdf())).isEqualTo(original.reference());
+        verifyNoInteractions(captcha);
     }
 }

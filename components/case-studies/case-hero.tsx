@@ -3,7 +3,7 @@ import { SigIcon } from "@/components/sig-icon";
 
 type Stat = { icon: string; value: string; label: string };
 
-/** Case studies hero: copy and stats on the left, the skyline art drifting and shining on the right. */
+/** Case studies hero: copy and stats on the left, convergence sculpture art drifting and shining on the right. */
 export function CaseHero({ eyebrow, titleWhite, titleJoin, titleAccent, lead, statsLabel, stats }: {
   eyebrow: string; titleWhite: string; titleJoin: string; titleAccent: string; lead: string; statsLabel: string; stats: readonly Stat[];
 }) {
@@ -12,7 +12,7 @@ export function CaseHero({ eyebrow, titleWhite, titleJoin, titleAccent, lead, st
       <div className="cs-hero-art" aria-hidden="true">
         <div className="cs-hero-drift">
           <div className="cs-hero-stage">
-            <img src="/images/case-studies/case-studies-doha.webp" width="2048" height="682" alt="" fetchPriority="high" decoding="async" />
+            <img src="/images/case-studies/case-studies-hero-convergence.webp" width="1774" height="887" alt="" fetchPriority="high" decoding="sync" />
             <span className="cs-hero-glint" />
             <span className="cs-hero-flare" />
           </div>

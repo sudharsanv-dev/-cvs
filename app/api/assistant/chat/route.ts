@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { checkRate, clientKey } from "@/lib/assistant/rate-limit";
 import { navigate, needsLiveOpenings } from "@/lib/assistant/site-navigator";
 import { loadOpenings, type OpeningsState } from "@/lib/careers-openings";
 import { isLocale, LOCALE_COOKIE, type Locale } from "@/lib/i18n";
@@ -14,8 +15,14 @@ export const dynamic = "force-dynamic";
  * Arabic replies just because Arabic was chosen earlier, and vice versa.
  */
 const ERRORS = {
-  en: { invalid: "Invalid request.", empty: "Please type a question.", tooLong: "Please keep your question under 500 characters." },
-  ar: { invalid: "طلب غير صالح.", empty: "يُرجى كتابة سؤالك.", tooLong: "يُرجى ألا يتجاوز سؤالك 500 حرف." },
+  en: {
+    invalid: "Invalid request.", empty: "Please type a question.", tooLong: "Please keep your question under 500 characters.",
+    busy: "You are sending questions very quickly. Please wait a moment and try again.",
+  },
+  ar: {
+    invalid: "طلب غير صالح.", empty: "يُرجى كتابة سؤالك.", tooLong: "يُرجى ألا يتجاوز سؤالك 500 حرف.",
+    busy: "أنت ترسل الأسئلة بسرعة كبيرة. يُرجى الانتظار قليلًا ثم المحاولة مجددًا.",
+  },
 } as const;
 
 /** 500 characters of any script, JSON-escaped, fit well inside 8 KB; anything larger is rejected unread. */
@@ -46,6 +53,13 @@ export async function POST(req: Request) {
     .map((c) => c.trim().split("="))
     .find(([name]) => name === LOCALE_COOKIE)?.[1];
   let locale: Locale = isLocale(cookieLocale) ? cookieLocale : "en";
+
+  // Abuse guard: per-client and site-wide request limits (lib/assistant/rate-limit.ts).
+  const retryAfter = checkRate(clientKey(req.headers));
+  if (retryAfter > 0) {
+    return NextResponse.json({ error: "RATE_LIMITED", reply: ERRORS[locale].busy, actionCards: [] },
+      { status: 429, headers: { "Retry-After": String(retryAfter), "Cache-Control": "no-store" } });
+  }
 
   let body: { message?: unknown; locale?: unknown };
   try {

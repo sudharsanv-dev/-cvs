@@ -6,41 +6,56 @@ import { createPortal } from "react-dom";
 import type { Leader } from "@/content/site";
 
 /**
- * Leadership cards (About page): round portrait, name, role and a profile button (styles: app/about/about.css).
- * Clicking "Read more" opens a focused profile dialog styled to match the site's dark royal aesthetic.
+ * Interactive Leadership Spotlight (About page):
+ * Left 64% featured leader stage (fluted blue-glass portrait bay + role, name and "View Profile" modal CTA)
+ * paired with a 36% four-row directory selector on desktop (stacked directory-first on <=900px mobile).
+ * Row clicks update only the spotlight in place; only "View Profile" opens the existing profile dialog.
  */
+function ArrowUpRightIcon({ className }: { className: string }) {
+  return (
+    <svg className={className} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4.5 11.5 11.5 4.5" />
+      <path d="M5.5 4.5h6v6" />
+    </svg>
+  );
+}
+
 export function LeaderGrid({
   className = "",
   leaders,
   labels,
   companyLinkedin,
+  directoryLabel,
 }: {
   className?: string;
   leaders: readonly Leader[];
   labels: { readMore: string; readMoreAbout: string; closeProfile: string; linkedin: string; linkedinCompany: string };
   /** Company LinkedIn page: linked (and labelled as the company page) when a leader has no personal profile URL. */
   companyLinkedin?: string;
+  directoryLabel?: string;
 }) {
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const triggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [featuredId, setFeaturedId] = useState<string>(() => leaders[0]?.id ?? "");
+  const [modalLeaderId, setModalLeaderId] = useState<string | null>(null);
+  const viewProfileRef = useRef<HTMLButtonElement | null>(null);
   const lastActiveElement = useRef<HTMLElement | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
-  const selectedLeader: Leader | undefined = leaders.find((l) => l.id === selectedId);
-  const linkedinHref = selectedLeader?.linkedin ?? companyLinkedin;
-  const linkedinLabel = selectedLeader?.linkedin
-    ? labels.linkedin.replace("{name}", selectedLeader.name)
+  const activeLeader = leaders.find((l) => l.id === featuredId) ?? leaders[0];
+  const modalLeader: Leader | undefined = leaders.find((l) => l.id === modalLeaderId);
+  const linkedinHref = modalLeader?.linkedin ?? companyLinkedin;
+  const linkedinLabel = modalLeader?.linkedin
+    ? labels.linkedin.replace("{name}", modalLeader.name)
     : labels.linkedinCompany;
 
   const openModal = (id: string) => {
-    lastActiveElement.current = triggerRefs.current[id] || (document.activeElement as HTMLElement);
-    setSelectedId(id);
+    lastActiveElement.current = viewProfileRef.current || (document.activeElement as HTMLElement);
+    setModalLeaderId(id);
   };
 
   const closeModal = useCallback(() => {
-    setSelectedId(null);
-    // Restore focus to the exact "Read more" button that opened the dialog
+    setModalLeaderId(null);
+    // Restore focus to the exact "View Profile" button that opened the dialog
     setTimeout(() => {
       lastActiveElement.current?.focus();
     }, 0);
@@ -48,7 +63,7 @@ export function LeaderGrid({
 
   // Keyboard navigation (Escape to close), focus trapping, and scroll lock
   useEffect(() => {
-    if (!selectedId) return;
+    if (!modalLeaderId) return;
 
     // Move initial focus to the close button inside the modal
     const focusTimer = setTimeout(() => {
@@ -73,7 +88,7 @@ export function LeaderGrid({
       document.body.style.overflow = originalOverflow;
       window.removeEventListener("keydown", handleGlobalKeyDown);
     };
-  }, [selectedId, closeModal]);
+  }, [modalLeaderId, closeModal]);
 
   // Trap focus within the dialog when open
   const handleDialogKeyDown = (e: React.KeyboardEvent) => {
@@ -108,34 +123,77 @@ export function LeaderGrid({
 
   return (
     <>
-      <ul className={`leader-cards ${className}`}>
-        {leaders.map((leader) => (
-          <li key={leader.id} className="leader-card" data-tilt="card">
-            <span className="leader-card-shine" aria-hidden="true" />
-            <div className="leader-card-photo">
-              <img src={leader.image} alt="" width="160" height="160" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover object-top" />
+      <div className={`leader-spotlight-layout ${className}`}>
+        {activeLeader && (
+          <article id="leader-spotlight" className="leader-spotlight" data-leader={activeLeader.id}>
+            <div className="leader-spotlight-stage" aria-hidden="true">
+              <div className="leader-spotlight-flutes" />
+              <div className="leader-spotlight-ring">
+                <img
+                  src={activeLeader.image}
+                  alt=""
+                  width={220}
+                  height={220}
+                  decoding="async"
+                  className="leader-spotlight-img"
+                />
+              </div>
             </div>
-            <div className="leader-card-body">
-              <h3 dir="auto">{leader.name}</h3>
-              <p>{leader.role}</p>
+            <div className="leader-spotlight-body">
+              <p className="leader-spotlight-role" dir="auto">{activeLeader.role}</p>
+              <h3 className="leader-spotlight-name" dir="auto">{activeLeader.name}</h3>
               <button
                 type="button"
-                ref={(el) => { triggerRefs.current[leader.id] = el; }}
-                onClick={() => openModal(leader.id)}
+                ref={viewProfileRef}
+                onClick={() => openModal(activeLeader.id)}
                 aria-haspopup="dialog"
-                aria-expanded={selectedId === leader.id}
-                aria-label={labels.readMoreAbout.replace("{name}", leader.name)}
-                className="leader-card-link"
+                aria-expanded={modalLeaderId === activeLeader.id}
+                aria-label={labels.readMoreAbout.replace("{name}", activeLeader.name)}
+                className="leader-profile-btn"
               >
-                {labels.readMore} <span aria-hidden="true" className="leader-card-arrow">↗</span>
+                <span>{labels.readMore}</span>
+                <ArrowUpRightIcon className="leader-card-arrow" />
               </button>
             </div>
-          </li>
-        ))}
-      </ul>
+          </article>
+        )}
+
+        <ul className="leader-directory" aria-label={directoryLabel}>
+          {leaders.map((leader) => {
+            const isSelected = leader.id === activeLeader?.id;
+            return (
+              <li key={leader.id} className="leader-dir-item">
+                <button
+                  type="button"
+                  aria-pressed={isSelected}
+                  aria-controls="leader-spotlight"
+                  onClick={() => setFeaturedId(leader.id)}
+                  className="leader-dir-btn"
+                >
+                  <span className="leader-dir-thumb" aria-hidden="true">
+                    <img
+                      src={leader.image}
+                      alt=""
+                      width={56}
+                      height={56}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </span>
+                  <span className="leader-dir-copy">
+                    <strong dir="auto">{leader.name}</strong>
+                    <span dir="auto">{leader.role}</span>
+                  </span>
+                  <ArrowUpRightIcon className="leader-dir-arrow" />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
 
       {/* Modal Dialog: portalled to <body> so no page stacking context (isolation, transforms) can put the header above its backdrop. */}
-      {selectedLeader && createPortal(
+      {modalLeader && createPortal(
         <div
           role="presentation"
           onClick={handleBackdropClick}
@@ -149,7 +207,7 @@ export function LeaderGrid({
             aria-describedby="leader-dialog-role"
             onKeyDown={handleDialogKeyDown}
             onClick={(e) => e.stopPropagation()}
-            className="glass glass-static relative w-full max-w-[92vw] sm:max-w-[540px] md:max-w-[760px] h-[82vh] max-h-[600px] md:h-[490px] md:max-h-[88vh] text-ink rounded-card flex flex-col md:flex-row overflow-hidden"
+            className="glass glass-static relative w-full max-w-[92vw] sm:max-w-[540px] md:max-w-[760px] h-[min(600px,82dvh)] md:h-[min(490px,88dvh)] text-ink rounded-card flex flex-col md:flex-row overflow-hidden"
           >
             {/* Close Button in top-right corner */}
             <button
@@ -178,8 +236,8 @@ export function LeaderGrid({
             <div className="w-full md:w-[260px] bg-chrome/40 border-b md:border-b-0 md:border-e border-hairline flex items-center justify-center p-4 sm:p-6 md:p-8 shrink-0">
               <div className="relative size-24 sm:size-28 md:size-36 rounded-full overflow-hidden ring-1 ring-hairline ring-offset-4 sm:ring-offset-[6px] ring-offset-chrome/60 bg-chrome shadow-panel">
                 <img
-                  src={selectedLeader.image}
-                  alt={selectedLeader.name}
+                  src={modalLeader.image}
+                  alt={modalLeader.name}
                   width="160"
                   height="160"
                   className="absolute inset-0 size-full object-cover"
@@ -197,20 +255,20 @@ export function LeaderGrid({
                   dir="auto"
                   className="text-xl sm:text-2xl md:text-[1.65rem] font-bold text-ink tracking-tight leading-tight"
                 >
-                  {selectedLeader.name}
+                  {modalLeader.name}
                 </h2>
                 <p
                   id="leader-dialog-role"
                   className="mt-1 text-xs sm:text-sm font-semibold tracking-wider text-link uppercase break-words"
                 >
-                  {selectedLeader.role}
+                  {modalLeader.role}
                 </p>
                 <div className="my-2.5 sm:my-3 h-0.5 w-10 rounded-full bg-accent-line" aria-hidden="true" />
               </div>
 
               {/* Middle section: Biography (scrollable) */}
               <div className="flex-1 min-h-0 overflow-y-auto pe-2 my-2 text-ink-2 text-sm sm:text-[0.95rem] leading-relaxed space-y-3">
-                <p>{selectedLeader.bio}</p>
+                <p>{modalLeader.bio}</p>
               </div>
 
               {/* Footer section: LinkedIn */}

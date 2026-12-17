@@ -11,6 +11,35 @@
     bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
   }
 }
+/* Compact 44x44 launcher on small screens & landscape phones so hero headlines/CTAs stay clear. */
+@media (max-width: 1023px), (max-height: 540px) {
+  .assistant-launch-wrap {
+    bottom: calc(.75rem + env(safe-area-inset-bottom, 0px)) !important;
+    inset-inline-end: .75rem !important;
+  }
+  .assistant-launch-wrap .assistant-launch {
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+  }
+  .assistant-launch-wrap .assistant-launch .asst-launch-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+  .assistant-panel {
+    bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px)) !important;
+    max-height: calc(100dvh - 5rem - env(safe-area-inset-bottom, 0px)) !important;
+    height: min(560px, calc(100dvh - 5rem - env(safe-area-inset-bottom, 0px))) !important;
+  }
+}
 
 .assistant-launch {
   border: 1px solid var(--sig-pill-active-border, rgb(147 197 253 / .62));

@@ -223,12 +223,19 @@ body:has(.reference-home) .sig-footer { margin-top:0; background:#021426; }
   .home-service p { padding-inline-end:0; margin-block-end:1.1rem; }
   .service-arrow { width:1.32rem; height:1.32rem; bottom:.4rem; inset-inline-end:.6rem; }
 }
-/* Landscape phones: a short, wide screen. Keep the headline and both buttons in the first view. */
-@media (min-width:761px) and (max-height:540px){
-  .skyline-hero { min-height:calc(100svh - 2rem); align-content:center; padding-block:clamp(4.75rem, 12vh, 5.75rem) 2rem; }
-  .skyline-copy h1 { font-size:clamp(1.85rem, 4vw, 2.4rem); margin-block:.35rem .45rem; }
-  .skyline-intro { max-width:min(54ch, 80vw); }
-  .skyline-actions { margin-block-start:.75rem; }
+@media(max-width:374px) and (max-height:620px){
+  .skyline-hero { min-height:clamp(31.5rem, 84svh, 34.5rem); padding-block:5.25rem 4.25rem; }
+  .skyline-copy h1 { font-size:clamp(1.65rem, 6.2vw, 2.1rem); }
+}
+/* Landscape phones: a short, wide screen. Keep the headline and both buttons crisp and clear of fixed UI. */
+@media (max-height:540px){
+  .skyline-hero { min-height:clamp(21rem, 94svh, 27rem); align-content:center; padding-block:clamp(4.25rem, 12vh, 5rem) clamp(1.25rem, 4vh, 2rem); --hero-fade: 3.5rem; }
+  .skyline-copy { width:90%; }
+  .skyline-copy h1 { max-width:22ch; font-size:clamp(1.55rem, 3.6vw, 2.2rem); margin-block:.3rem .4rem; }
+  .skyline-intro { max-width:min(48ch, 78vw); font-size:.9rem; line-height:1.4; }
+  .skyline-actions { margin-block-start:.65rem; display:flex; flex-wrap:wrap; gap:.55rem; }
+  .skyline-actions a { width:auto; justify-content:center; min-height:44px; padding-block:.45rem; }
+  .hero-scroll { display:none; }
 }
 
 
@@ -273,15 +280,12 @@ body:has(.reference-home) .sig-footer { margin-top:0; background:#021426; }
   to { transform: scale(1.1); filter: brightness(.82); }
 }
 
-.reference-home .home-service {
-  transition: transform .42s cubic-bezier(.22, 1, .36, 1), border-color .3s, box-shadow .3s;
-}
 .reference-home .home-service::before {
-  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity var(--dur-hover) var(--sig-ease);
   background: radial-gradient(circle at calc((var(--tx, 0) + .5) * 100%) calc((var(--ty, 0) + .5) * 100%), rgb(148 210 255 / .12), transparent 52%);
 }
 .reference-home .home-service.is-tilting::before { opacity: 1; }
-.service-arrow { transition: translate .3s, background-color .3s; }
+.service-arrow { transition: translate var(--dur-hover) var(--sig-ease), background-color var(--dur-hover) var(--sig-ease); }
 .home-service:is(.is-tilting, :focus-visible) .service-arrow { translate: 2px 0; }
 [dir="rtl"] .home-service:is(.is-tilting, :focus-visible) .service-arrow { translate: -2px 0; }
 .reference-home section[aria-label] .inline-flex:hover svg { transform: rotate(360deg); }

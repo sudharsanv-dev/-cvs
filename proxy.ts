@@ -69,8 +69,11 @@ export function proxy(request: NextRequest) {
     : isArabicUrl ? new URL(sharedPath + request.nextUrl.search, request.url) : null;
 
   if (isPrefetch) {
-    // Prefetches only need the language rewrite (no CSP nonce).
+    // Prefetches only need the language rewrite (no CSP nonce). A visitor-supplied nonce or CSP
+    // request header is dropped, so the app never renders with values the proxy did not choose.
     const h = new Headers(request.headers);
+    h.delete("x-nonce");
+    h.delete("Content-Security-Policy");
     h.set(LOCALE_HEADER, isArabicUrl ? "ar" : "en");
     if (rewriteTo) h.set(SELF_REWRITE_HEADER, selfRewriteToken());
     else h.delete(SELF_REWRITE_HEADER);

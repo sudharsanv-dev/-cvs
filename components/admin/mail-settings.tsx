@@ -14,6 +14,7 @@ type MailStatus = {
   lastSuccessAt: string | null; lastFailureAt: string | null; lastFailureCategory: string | null;
 };
 type TestOutcome = { sent: boolean; category: string | null; recipient: string | null };
+type ReplayOutcome = { replayed: number };
 
 /** Email delivery (ADMIN only; the API enforces it): SMTP readout without credentials, and a test email. */
 export function MailSettings({ locale }: { locale: Locale }) {
@@ -23,6 +24,8 @@ export function MailSettings({ locale }: { locale: Locale }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ ok?: string; error?: string } | null>(null);
+  const [includeSkipped, setIncludeSkipped] = useState(false);
+  const [replayResult, setReplayResult] = useState<{ ok?: string; error?: string } | null>(null);
 
   const load = useCallback(async (signal?: AbortSignal) => {
     try {
@@ -50,6 +53,20 @@ export function MailSettings({ locale }: { locale: Locale }) {
       await load();
     } catch (e) {
       setResult({ error: e instanceof Error ? e.message : t.panel.tryAgain });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function replay() {
+    setBusy(true);
+    setReplayResult(null);
+    try {
+      const outcome = await api<ReplayOutcome>(`/mail/replay?includeSkipped=${includeSkipped}`, { method: "POST" });
+      setReplayResult({ ok: `${m.replayDone} ${outcome.replayed}` });
+      await load();
+    } catch (e) {
+      setReplayResult({ error: e instanceof Error ? e.message : t.panel.tryAgain });
     } finally {
       setBusy(false);
     }
@@ -94,6 +111,19 @@ export function MailSettings({ locale }: { locale: Locale }) {
         <button type="button" className={`${PRIMARY} mt-5`} disabled={busy} onClick={sendTest}>{busy ? m.sending : m.send}</button>
         <Feedback error={result?.error} ok={result?.ok} />
       </Card>
+      {status && (status.failed > 0 || status.skipped > 0 || replayResult) && (
+        <Card title={m.replayTitle} id="mail-replay-title">
+          <p className="text-sm text-ink-2">{m.replayIntro}</p>
+          {status.skipped > 0 && (
+            <label className="mt-4 flex min-h-11 items-center gap-3 text-sm text-ink">
+              <input type="checkbox" checked={includeSkipped} onChange={(e) => setIncludeSkipped(e.target.checked)} />
+              {m.replaySkipped}
+            </label>
+          )}
+          <button type="button" className={`${PRIMARY} mt-5`} disabled={busy} onClick={replay}>{m.replay}</button>
+          <Feedback error={replayResult?.error} ok={replayResult?.ok} />
+        </Card>
+      )}
     </div>
   );
 }

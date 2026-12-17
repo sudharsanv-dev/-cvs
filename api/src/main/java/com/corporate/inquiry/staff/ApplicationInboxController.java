@@ -32,11 +32,14 @@ public class ApplicationInboxController {
     private final JdbcTemplate jdbc;
     private final TransactionTemplate tx;
     private final StaffDirectory directory;
+    private final com.corporate.inquiry.admin.AdminAuditLog audit;
 
-    public ApplicationInboxController(JdbcTemplate jdbc, TransactionTemplate tx, StaffDirectory directory) {
+    public ApplicationInboxController(JdbcTemplate jdbc, TransactionTemplate tx, StaffDirectory directory,
+                                      com.corporate.inquiry.admin.AdminAuditLog audit) {
         this.jdbc = jdbc;
         this.tx = tx;
         this.directory = directory;
+        this.audit = audit;
     }
 
     @GetMapping
@@ -57,6 +60,9 @@ public class ApplicationInboxController {
 
     @PostMapping("/{reference}/status")
     public ResponseEntity<Void> update(Authentication auth, @PathVariable UUID reference, @Valid @RequestBody Change change) {
+        if (change.expected() == change.status()) {
+            throw new ApiFailure(HttpStatus.UNPROCESSABLE_ENTITY, "The application already has this status.");
+        }
         Staff me = StaffDirectory.current(auth);
         directory.upsert(me);
         tx.executeWithoutResult(status -> {
@@ -90,11 +96,14 @@ public class ApplicationInboxController {
     }
 
     @GetMapping("/{reference}/resume")
-    public ResponseEntity<byte[]> resume(@PathVariable UUID reference) {
+    public ResponseEntity<byte[]> resume(Authentication auth, @PathVariable UUID reference) {
+        Staff me = StaffDirectory.current(auth);
         return jdbc.query("""
-            SELECT resume_filename, resume_content_type, resume_data FROM job_application WHERE public_id = UUID_TO_BIN(?)
+            SELECT resume_filename, resume_content_type, resume_data, id FROM job_application WHERE public_id = UUID_TO_BIN(?)
             """, rs -> {
                 if (!rs.next()) throw new ApiFailure(HttpStatus.NOT_FOUND, "Application not found.");
+                // CVs are personal data: every download is recorded (who, which application, when).
+                audit.record(me.subject(), "APPLICATION_CV_DOWNLOADED", "job_application", rs.getLong(4), null);
                 var attachment = ContentDisposition.attachment().filename(rs.getString(1), StandardCharsets.UTF_8).build();
                 return ResponseEntity.ok().cacheControl(CacheControl.noStore())
                     .header(HttpHeaders.CONTENT_DISPOSITION, attachment.toString())

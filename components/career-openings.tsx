@@ -90,7 +90,7 @@ export function CareerOpenings({ jobs, search, all, empty, results, resultsFor, 
     <ul id="car-role-list" className="car-roles">{visible.map(job => {
       const [main, detail] = splitTitle(job.title);
       return <li key={job.slug} className="car-role" data-tilt="card">
-        <span className="car-role-shine" aria-hidden="true" />
+        <span className="car-role-shine sig-card-shine" aria-hidden="true" />
         <div className="car-role-head">
           <h3>{main}{detail && <> <span>{detail}</span></>}</h3>
           <SigIcon name={icons[job.slug] ?? "briefcase"} className="car-role-icon" />

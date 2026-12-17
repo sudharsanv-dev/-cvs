@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { dur } from "@/components/motion/motion-tokens";
 
 /**
  * Homepage scroll reveal for every section BELOW the hero (the hero is never selected).
@@ -28,9 +29,9 @@ const TARGETS = [
   ".discovery-form",
 ].join(",");
 
-/** Siblings that enter together are staggered by this much (capped). */
-const STEP_MS = 45;
-const MAX_STEPS = 4;
+/** Siblings that enter together are staggered using shared tokens (capped at staggerCapMs). */
+const STEP_MS = dur.staggerMs;
+const MAX_STEPS = Math.floor(dur.staggerCapMs / dur.staggerMs);
 
 export function HomeReveal() {
   useEffect(() => {

@@ -1,3 +1,4 @@
+import { apiOrigin } from "@/lib/api-origin";
 import type { Locale } from "@/lib/i18n";
 
 export type Opening = { slug: string; title: string; location: string; type: string; category: string };
@@ -15,13 +16,6 @@ export type OpeningsState =
   | { status: "empty" }
   | { status: "unavailable" };
 
-const DEFAULT_API_ORIGIN = "http://localhost:8080";
-
-function resolveApiOrigin(): { origin: string; configured: boolean } {
-  const raw = process.env.INQUIRY_API_URL?.trim();
-  const origin = (raw || DEFAULT_API_ORIGIN).replace(/\/api\/v1\/?$/, "").replace(/\/$/, "");
-  return { origin, configured: Boolean(raw) };
-}
 
 function sanitizeErrorReason(err: unknown): string {
   if (!(err instanceof Error)) return "fetch_failed";
@@ -47,8 +41,10 @@ export function classifyOpenings(data: unknown): OpeningsState {
  * Openings managed in the admin panel (public GET /api/v1/careers/openings), read per request so an
  * edit shows on the careers page right away.
  */
-export async function loadOpenings(locale: Locale, timeoutMs = 2500): Promise<OpeningsState> {
-  const { origin, configured } = resolveApiOrigin();
+// 1.5 s: the API sits next to the web tier, so a slower answer means it is struggling, and the page
+// should render the "unavailable" state rather than hold the visitor.
+export async function loadOpenings(locale: Locale, timeoutMs = 1500): Promise<OpeningsState> {
+  const { origin, configured } = apiOrigin();
   try {
     const res = await fetch(`${origin}/api/v1/careers/openings?locale=${locale}`, { cache: "no-store", signal: AbortSignal.timeout(timeoutMs) });
     if (!res.ok) {

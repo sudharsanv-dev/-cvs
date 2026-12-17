@@ -62,7 +62,8 @@ public class StaffSecurityConfiguration {
     @Order(1)
     public SecurityFilterChain staffInbox(HttpSecurity http, StaffSso sso, StaffDirectory directory, AdminAccounts accounts,
                                           StaffSessions sessions, ObjectMapper json,
-                                          @Value("${server.servlet.session.cookie.secure:true}") boolean secureCookies) throws Exception {
+                                          @Value("${server.servlet.session.cookie.secure:true}") boolean secureCookies,
+                                          @Value("${staff.oidc.max-session-minutes:120}") long maxSsoSessionMinutes) throws Exception {
         http.securityMatcher(ADMIN + "/**", AUTH + "/**")
             .csrf(csrf -> csrf.spa().csrfTokenRepository(csrfCookies(secureCookies)))
             .cors(cors -> cors.disable())
@@ -85,7 +86,7 @@ public class StaffSecurityConfiguration {
                 .requestMatchers(ADMIN + "/content", ADMIN + "/content/**", ADMIN + "/media", ADMIN + "/media/**", ADMIN + "/audit").hasRole("ADMIN")
                 .requestMatchers(ADMIN + "/**").hasRole("STAFF")
                 .anyRequest().denyAll())
-            .addFilterBefore(new AdminSessionGuard(accounts, sessions, json), AuthorizationFilter.class)
+            .addFilterBefore(new AdminSessionGuard(accounts, sessions, json, java.time.Duration.ofMinutes(maxSsoSessionMinutes)), AuthorizationFilter.class)
             .exceptionHandling(e -> e
                 .authenticationEntryPoint((req, res, ex) -> problem(json, req, res, HttpStatus.UNAUTHORIZED, "Sign in to continue."))
                 .accessDeniedHandler((req, res, ex) -> problem(json, req, res, HttpStatus.FORBIDDEN, "You do not have permission for this action.")))
@@ -149,6 +150,10 @@ public class StaffSecurityConfiguration {
             AdminRole role = sso.roleFor(user.getClaims().get(sso.rolesClaim), user.getEmail());
             if (role == null) {
                 throw new OAuth2AuthenticationException(new OAuth2Error("access_denied", "Not a member of the staff inbox groups.", null));
+            }
+            // Entra ID and others often omit email_verified; only an explicit "false" is refused.
+            if (Boolean.FALSE.equals(user.getEmailVerified())) {
+                throw new OAuth2AuthenticationException(new OAuth2Error("access_denied", "The identity provider has not verified this email address.", null));
             }
             if (accounts.ssoDeactivated(user.getSubject())) {
                 throw new OAuth2AuthenticationException(new OAuth2Error("access_denied", "This account has been deactivated.", null));

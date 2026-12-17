@@ -175,7 +175,7 @@ export function InsightsBoard({ posts, featured, topics, labels }: {
                     <h3>{p.href ? <Link href={p.href} className="ins-card-link">{p.title}</Link> : p.title}</h3>
                     <Meta post={p} labels={labels} />
                   </div>
-                  <span className="ins-card-shine" aria-hidden="true" />
+                  <span className="ins-card-shine sig-card-shine" aria-hidden="true" />
                 </li>
               );
             })}

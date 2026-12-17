@@ -83,6 +83,7 @@ All sensitive values must be injected securely via AWS Secrets Manager or AWS Sy
 | `PORT` | Yes | Runtime | HTTP listening port for standalone server (default `3050`). |
 | `HOSTNAME` | Yes | Runtime | Listening bind address (must be `0.0.0.0` inside containers). |
 | `EMPLOYEE_PORTAL_URL` | No | Runtime | HTTPS destination for Employee Corner → Internal Login. Defaults to https://example.com/ until the company supplies the URL. |
+| `ASSISTANT_RATE_PER_MINUTE` / `ASSISTANT_RATE_PER_HOUR` / `ASSISTANT_RATE_GLOBAL_PER_MINUTE` | No | Runtime | Limits for `/api/assistant/chat` (defaults 30 / 600 per client, 600 per minute site-wide; `lib/assistant/rate-limit.ts`). In-memory per server process (per isolate on Workers). The Playwright config loosens the per-client limit because the whole suite runs from one address. |
 
 ### Backend API (`cvs-api`)
 
@@ -109,6 +110,10 @@ All sensitive values must be injected securely via AWS Secrets Manager or AWS Sy
 | `SMTP_STARTTLS_REQUIRED` | Yes (prod) | Runtime | Default `false` (local sinks have no TLS). **Must be `true` in production:** with the `production` profile and a mail host configured, the API now refuses to start otherwise (SES on 587). |
 | `RETENTION_ENABLED` | No | Runtime | Default `false`. When `true`, a daily job (03:15) **permanently deletes** data older than `RETENTION_INQUIRY_DAYS` (730), `RETENTION_APPLICATION_DAYS` (183, CVs included) and `RETENTION_AUDIT_DAYS` (730). Enable only after legal confirms the periods and the privacy notice states them (audit R-10). |
 | `CLAMAV_HOST` / `CLAMAV_PORT` | No | Runtime | Empty = CV malware scanning off. Set to a clamd sidecar (`clamav/clamav`, port 3310) to scan every CV before it is stored or emailed; fails closed (audit R-20). |
+| `CAREERS_CLAMAV_REQUIRED` | No | Runtime | `true` = the API refuses to start without `CLAMAV_HOST`, so unscanned CVs can never be accepted. Default `false`; under the `production` profile a missing scanner, `INQUIRY_TRUSTED_PROXIES_HOPS=0` or an unset CAPTCHA are logged as `PRODUCTION_WARNING` lines at startup. |
+| `STAFF_OIDC_MAX_SESSION_MINUTES` | No | Runtime | Default `120`. An SSO session ends this many minutes after sign-in (ID token issue time), so a role or group removed at the identity provider stops working within that time. `0` = no limit. SSO sign-in also refuses an ID token whose `email_verified` claim is explicitly `false` (a missing claim, as with Entra ID, is accepted). |
+| `INQUIRY_TRUSTED_PROXIES_DIRECT_CLIENTS` | No | Runtime | Default `false`. Set `true` only when visitors reach the API directly (no proxy), so the peer address is the client. Together with a configured hop count it decides whether an address identifies one client (used by the admin lockout's "known network" exception). |
+| `SPRING_PROFILES_ACTIVE` | Yes | Runtime | `production` (or its alias `prod`, which activates `production`): secure cookies, bootstrap rules, mail TLS and the `PRODUCTION_WARNING` startup checks, which also flag a non-local `DB_URL` with `useSSL=false` / `sslMode=DISABLED` (use `sslMode=REQUIRED` or `VERIFY_IDENTITY` for RDS). |
 | `CAREERS_MAIL_TO` | No | Runtime | Recruiting inbox for career applications; empty = `INQUIRY_MAIL_TO`. |
 | `ADMIN_BOOTSTRAP_EMAIL` / `ADMIN_BOOTSTRAP_PASSWORD` | First deploy | Runtime | Creates the first admin when none exists; remove after first sign-in. See §10. |
 | `CONTENT_EDITING_ENABLED` | No | Runtime | Phase 2 content draft API; default `false`. See §12. |
@@ -218,6 +223,9 @@ UPDATE cvs_inquiry.outbox_event
 SET status = 'PENDING', next_attempt_at = UTC_TIMESTAMP(3), attempts = 0, last_error = NULL, created_at = UTC_TIMESTAMP(3)
 WHERE id = <event_id> AND status = 'FAILED';
 ```
+Administrators can do the same from the admin panel (Email delivery → Undelivered notifications) or with
+`POST /api/v1/admin/mail/replay` (CSRF; `?includeSkipped=true` also re-queues events from the last 7 days created while mail
+sending was switched off). Audited as `MAIL_REPLAY`.
 
 ---
 
@@ -293,6 +301,11 @@ Therefore:
    - In staging, verify IP attribution via temporary DEBUG-level logging in `IntakeFilter` or by observing rate limiter `Retry-After` behavior across the two test clients, then restore `logging.level.com.corporate.inquiry=INFO` before production cutover.
 
 ### B. Rate Limiting Scope & Rolling Restarts
+
+**Staff sessions, sign-in lockout memory and the site navigator limit are in memory per process.** With more
+than one API task, enable sticky sessions (ALB stickiness on the staff cookie) or staff are signed out when
+a request lands on another task; a restart signs everyone out. Spring Session JDBC would remove this limit
+and is the recommended next step before scaling the API beyond one task.
 - **Per-JVM Scope:** The `RateLimiter` runs in-memory per Spring Boot container instance (sliding window: 5 req/min, 20 req/hr per IP).
 - **Fleet Impact:** With $N$ active container tasks behind ALB, an IP can submit up to $N \times \text{limit}$ if requests are round-robined across all instances.
 - **Restart Impact:** Rolling container deployments reset the in-memory window. This is an intentional lightweight architecture to avoid a shared external Redis single-point-of-failure.
@@ -461,6 +474,19 @@ All writes need the CSRF header.
 - Lockout: after `ADMIN_LOGIN_MAX_FAILURES` (default 5) wrong passwords the account is locked for
   `ADMIN_LOGIN_LOCKOUT_MINUTES` (default 15). Unknown emails are tracked the same way in memory, so
   `423 locked` is not an account oracle either. An administrator can unlock by re-activating the user.
+  A lock cannot keep the real user out: while locked, the correct password is still accepted from a
+  client IP the account signed in from before (remembered in memory since startup); wrong passwords
+  from that IP are still refused. This exception only applies when the address really identifies one
+  client: `INQUIRY_TRUSTED_PROXIES_HOPS` > 0 (or `INQUIRY_TRUSTED_PROXIES_DIRECT_CLIENTS=true`), and the
+  address is not loopback or a trusted proxy. With hops=0 behind a load balancer the lock always holds.
+- Last administrator: demoting or deactivating an administrator locks the active administrators' rows,
+  so two administrators acting at the same moment cannot leave none.
+- CV downloads are recorded in the audit log (`APPLICATION_CV_DOWNLOADED`, who and which application).
+- Temporary passwords: an account with `must_change_password` (new users, the bootstrap admin) can
+  only use `/api/v1/admin/me`, `/api/v1/admin/profile/**` and sign-out until the password is changed
+  (`403 code=password_change_required`); the panel opens Profile & settings.
+- Password change: signs out every other session of that account on its next request
+  (`401 code=signed_out`); the session that changed it stays signed in.
 - Rate limit: `ADMIN_LOGIN_RATE_PER_MINUTE` / `ADMIN_LOGIN_RATE_PER_HOUR` (default 10 / 60) per client
   IP, using the same trusted-proxy rules as the contact form but a separate bucket.
 - CSRF: the sign-in POST is CSRF-protected with the same double-submit cookie as every staff write.
@@ -513,9 +539,10 @@ AUTH, and STARTTLS is only used when the server offers it.
 
 - **Reply-To**: inquiry emails reply to the visitor (application emails already replied to the candidate).
 - **Opted-in admins**: active admin users who switched on "New contact inquiries" / "New career
-  applications" in Profile & settings receive the email as **Bcc**, in addition to the company inbox
-  (`To`). Application emails (CVs) only go to opted-in managers and administrators. If the opt-in
-  lookup fails, the company inbox is still notified.
+  applications" in Profile & settings receive their own copy, sent after the company inbox message.
+  Only the company inbox message decides the outbox result: a rejected or bouncing staff address is
+  logged (category only) and never blocks or repeats the company email. Application emails (CVs) only
+  go to opted-in managers and administrators. If the opt-in lookup fails, the company inbox is still notified.
 - **Honest status**: `outbox_event.status` gains `SKIPPED` (`V7__outbox_skipped_status.sql`) for
   "mail disabled". It is never reported as `SENT`.
 - **Error categories** stored in `outbox_event.last_error` (never raw server text): `TLS_REQUIRED`
@@ -527,6 +554,7 @@ AUTH, and STARTTLS is only used when the server offers it.
 | Method | Path | Notes |
 |---|---|---|
 | `GET` | `/api/v1/admin/mail/status` | enabled, configured, host:port, STARTTLS / required, whether AUTH is used, From, company inboxes, queue counts (pending / failed / skipped), last success, last failure category. No username or password. |
+| `POST` | `/api/v1/admin/mail/replay` | CSRF; re-queues FAILED notifications (`?includeSkipped=true` also SKIPPED ones); refused while mail is disabled; returns `{replayed}`. 3 per minute per admin; audited as `MAIL_REPLAY`. |
 | `POST` | `/api/v1/admin/mail/test` | CSRF; sends one test email to the signed-in admin's own address; returns `{sent, category}`. 3 per minute per admin; audited as `MAIL_TEST`. |
 
 Last success / failure come from the outbox (all API tasks) plus this task's most recent test email.

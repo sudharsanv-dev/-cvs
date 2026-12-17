@@ -23,10 +23,12 @@ import org.springframework.stereotype.Component;
 /**
  * Sends the notification emails queued in the outbox, and the admin panel's SMTP test email.
  *
- * Recipients: the company inbox (INQUIRY_MAIL_TO, or CAREERS_MAIL_TO for applications) is always
- * the To address; active admin users who opted in (admin_user.notify_inquiries /
- * notify_applications) are added as Bcc. Career applications (CVs) only go to opted-in managers
- * and administrators. If the opt-in lookup fails, the company inbox still receives the email.
+ * Recipients: the company inbox (INQUIRY_MAIL_TO, or CAREERS_MAIL_TO for applications) gets its own
+ * message, and its delivery decides the outbox result (a failure is retried). Active admin users who
+ * opted in (admin_user.notify_inquiries / notify_applications) then get separate best-effort copies:
+ * a rejected or bouncing staff address is logged and never blocks or repeats the company email.
+ * Career applications (CVs) only go to opted-in managers and administrators. If the opt-in lookup
+ * fails, the company inbox still receives the email.
  */
 @Component
 public class SmtpConsumer {
@@ -144,12 +146,15 @@ public class SmtpConsumer {
                 return notification;
             }, inquiryId);
 
-        if (message != null) {
-            var bcc = optedIn(false, to);
-            if (!bcc.isEmpty()) message.setBcc(bcc.toArray(String[]::new));
-        }
         mail.send(message);
         log.info("Outbox inquiry {} delivered via SMTP.", inquiryId);
+        long copiesUntil = System.nanoTime() + COPY_BUDGET_NANOS;
+        for (String staff : optedIn(false, to)) {
+            if (copyBudgetSpent(copiesUntil, "inquiry", inquiryId)) break;
+            var copy = new SimpleMailMessage(message);
+            copy.setTo(staff);
+            sendCopy(() -> mail.send(copy), "inquiry", inquiryId);
+        }
         return Delivery.SENT;
     }
 
@@ -170,7 +175,20 @@ public class SmtpConsumer {
         if (mail == null) {
             throw new IllegalStateException("Cannot deliver job application " + applicationId + ": JavaMailSender is unavailable");
         }
-        var bcc = optedIn(true, recipient);
+        var message = applicationMessage(mail, applicationId, recipient);
+        mail.send(message);
+        log.info("Outbox job application {} delivered via SMTP.", applicationId);
+        long copiesUntil = System.nanoTime() + COPY_BUDGET_NANOS;
+        for (String staff : optedIn(true, recipient)) {
+            if (copyBudgetSpent(copiesUntil, "job application", applicationId)) break;
+            // A copy of the built message: the CV is read from the database once, not once per recipient.
+            sendCopy(() -> mail.send(copyTo(message, staff)), "job application", applicationId);
+        }
+        return Delivery.SENT;
+    }
+
+    /** The application email (with the CV attached) addressed to one recipient. */
+    private jakarta.mail.internet.MimeMessage applicationMessage(JavaMailSender mail, long applicationId, String recipient) {
         var message = mail.createMimeMessage();
         jdbc.query("""
             SELECT BIN_TO_UUID(public_id), job_title, candidate_name, email, phone, linkedin_url, cover_notes,
@@ -182,7 +200,6 @@ public class SmtpConsumer {
                     var helper = new MimeMessageHelper(message, true, "UTF-8");
                     helper.setFrom(new jakarta.mail.internet.InternetAddress(from, brand, "UTF-8"));
                     helper.setTo(recipient);
-                    if (!bcc.isEmpty()) helper.setBcc(bcc.toArray(String[]::new));
                     helper.setReplyTo(rs.getString(4));
                     helper.setSubject(brand + " job application " + rs.getString(1) + ": " + rs.getString(2));
                     helper.setText(brand + " website job application\n\n" + "Position: %s\nName: %s\nEmail: %s\nPhone: %s\nLinkedIn: %s\nReference: %s\n\n%s"
@@ -194,9 +211,40 @@ public class SmtpConsumer {
                 }
                 return null;
             }, applicationId);
-        mail.send(message);
-        log.info("Outbox job application {} delivered via SMTP.", applicationId);
-        return Delivery.SENT;
+        return message;
+    }
+
+    /**
+     * Staff copies share one time budget per event, well inside the outbox lease (5 minutes): a hanging
+     * mail server can never keep the event claimed long enough for another dispatcher to re-send the
+     * company email. Copies left when the budget is spent are skipped and logged.
+     */
+    static final long COPY_BUDGET_NANOS = java.util.concurrent.TimeUnit.SECONDS.toNanos(120);
+
+    private static boolean copyBudgetSpent(long until, String kind, long id) {
+        if (System.nanoTime() - until < 0) return false;
+        log.warn("Staff copies of {} {} skipped: the 120 s copy budget is spent (mail server slow).", kind, id);
+        return true;
+    }
+
+    private static jakarta.mail.internet.MimeMessage copyTo(jakarta.mail.internet.MimeMessage original, String recipient) {
+        try {
+            var copy = new jakarta.mail.internet.MimeMessage(original);
+            copy.setRecipients(jakarta.mail.Message.RecipientType.TO, jakarta.mail.internet.InternetAddress.parse(recipient));
+            return copy;
+        } catch (jakarta.mail.MessagingException failure) {
+            throw new IllegalStateException(failure);
+        }
+    }
+
+    /** A staff copy is best effort: its failure is logged (category only, no address) and never fails the event. */
+    private static void sendCopy(Runnable send, String kind, long id) {
+        try {
+            send.run();
+        } catch (RuntimeException failure) {
+            log.warn("Staff copy of {} {} not delivered: category={}", kind, id,
+                com.corporate.inquiry.outbox.OutboxDispatcher.classifyError(failure));
+        }
     }
 
     /** One short test message to {@code recipient} (admin panel "Send test email"). Never throws. */

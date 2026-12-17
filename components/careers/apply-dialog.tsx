@@ -8,6 +8,10 @@ import { generateIdempotencyKey } from "@/lib/inquiry";
 type Strings = SiteContent["careers"]["apply"];
 
 const MAX_CV = 5 * 1024 * 1024;
+// Idempotency keys of uploads still in flight, per role. If the dialog is closed and reopened while an
+// upload is running, the next attempt reuses the key, so the API replays or refuses instead of storing
+// a second application.
+const inFlightKeys = new Map<string, string>();
 const LINKEDIN = /^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/\S*$/i;
 
 /**
@@ -79,7 +83,8 @@ export function ApplyDialog({
     data.set("sourcePath", location.pathname);
     setError(null);
     setSending(true);
-    keyRef.current ??= generateIdempotencyKey();
+    keyRef.current ??= inFlightKeys.get(job.slug) ?? generateIdempotencyKey();
+    inFlightKeys.set(job.slug, keyRef.current);
     try {
       const res = await fetch("/api/v1/careers/apply", { method: "POST", headers: { "Idempotency-Key": keyRef.current }, body: data });
       if (res.status === 201) {
@@ -107,6 +112,7 @@ export function ApplyDialog({
       // No response at all (offline, DNS, connection reset): the form and the key are kept for a retry.
       setError(t.errors.network);
     } finally {
+      inFlightKeys.delete(job.slug);
       setSending(false);
     }
   };
@@ -119,6 +125,8 @@ export function ApplyDialog({
       ref={dialogRef}
       aria-labelledby={`${id}-title`}
       onClose={onClose}
+      // Escape must not close the dialog while the CV is uploading (the receipt would be lost).
+      onCancel={(e) => { if (sending) e.preventDefault(); }}
       className="glass glass-static apply-dialog m-auto w-[min(36rem,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-card p-0 text-ink backdrop:bg-[#061834]/70 backdrop:backdrop-blur-md"
     >
       <div className="flex items-start justify-between gap-4 border-b border-hairline p-5">
@@ -129,6 +137,7 @@ export function ApplyDialog({
         <button
           type="button"
           onClick={() => dialogRef.current?.close()}
+          disabled={sending}
           aria-label={t.close}
           className="flex size-11 shrink-0 items-center justify-center rounded-full text-ink-3 hover:bg-chrome hover:text-ink"
         >
@@ -230,7 +239,7 @@ export function ApplyDialog({
             <button type="submit" disabled={sending} className="min-h-11 rounded-full bg-action px-6 font-semibold text-white shadow-action hover:bg-action-hover disabled:opacity-60">
               {sending ? t.sending : t.submit}
             </button>
-            <button type="button" onClick={() => dialogRef.current?.close()} className="min-h-11 rounded-full border border-hairline px-5 hover:bg-white/5">
+            <button type="button" onClick={() => dialogRef.current?.close()} disabled={sending} className="min-h-11 rounded-full border border-hairline px-5 hover:bg-white/5 disabled:opacity-60">
               {t.cancel}
             </button>
           </div>

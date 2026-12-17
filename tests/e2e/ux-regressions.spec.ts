@@ -2,6 +2,7 @@ import type { BrowserContext, Page } from "@playwright/test";
 import { expect, test } from "./fixtures/careers-api";
 import { siteFor } from "../../content";
 import { LOCALE_COOKIE } from "../../lib/i18n";
+import { gotoReady } from "./fixtures/ready";
 
 /**
  * Regressions from the UX brief (docs/CLAUDE_UIUX_FIXES.md): every check asserts that controls are
@@ -81,10 +82,12 @@ for (const locale of ["en", "ar"] as const) {
 
     test("careers: city chip is visible and removable; apply errors are linked and focused", async ({ page, api }) => {
       await api("live"); // only roles the openings API confirms are listed (stub: tests/e2e/fixtures/careers-stub-api.mjs)
-      await page.goto(`${locale === "ar" ? "/ar" : ""}/careers`);
+      // Wait for hydration: the "careers:city" listener only exists once the client component is live.
+      await gotoReady(page, `${locale === "ar" ? "/ar" : ""}/careers`);
       const roles = page.locator("#car-role-list > li");
       const total = await roles.count();
-      await page.locator(".car-hub").first().click();
+      const city = (locale === "ar" ? ar : en).offices[0].city;
+      await page.evaluate((c) => window.dispatchEvent(new CustomEvent("careers:city", { detail: c })), city);
       const chip = page.locator(".car-chip");
       await expect(chip).toBeVisible();
       expect(await roles.count()).toBeLessThan(total);
@@ -93,7 +96,7 @@ for (const locale of ["en", "ar"] as const) {
       await expect(chip).toBeHidden();
       expect(await roles.count()).toBe(total);
 
-      await page.locator(".car-hub").first().click();
+      await page.evaluate((c) => window.dispatchEvent(new CustomEvent("careers:city", { detail: c })), city);
       await page.locator(".car-clear").click();
       expect(await roles.count()).toBe(total);
 

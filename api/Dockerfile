@@ -6,7 +6,7 @@
 # ------------------------------------------------------------------------------
 # Stage 1: Build & Package JAR
 # ------------------------------------------------------------------------------
-FROM eclipse-temurin:21-jdk-alpine AS builder
+FROM eclipse-temurin:21-jdk-alpine@sha256:c07bb82e004a166b5d3d63b84ad70e2e822f228505e2e0c0b8dfdc2890d22f13 AS builder
 WORKDIR /app
 
 # Copy wrapper and build scripts first to leverage Docker layer caching
@@ -26,7 +26,7 @@ RUN ./gradlew bootJar --no-daemon -x test
 # ------------------------------------------------------------------------------
 # Stage 2: Minimal Production JRE Runtime
 # ------------------------------------------------------------------------------
-FROM eclipse-temurin:21-jre-alpine AS runner
+FROM eclipse-temurin:21-jre-alpine@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70 AS runner
 WORKDIR /app
 
 # Non-root service account

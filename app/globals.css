@@ -204,18 +204,18 @@
     }
   }
   @keyframes reveal-rise {
-    from { opacity: 0; translate: 0 var(--reveal-y, 32px); }
+    from { opacity: 0; translate: 0 var(--reveal-y, 10px); }
     to { opacity: 1; translate: 0 0; }
   }
   @keyframes reveal-clip {
-    from { opacity: 0; clip-path: inset(100% 0 0 0 round var(--radius-card)); translate: 0 var(--reveal-y, 24px); }
+    from { opacity: 0; clip-path: inset(100% 0 0 0 round var(--radius-card)); translate: 0 var(--reveal-y, 10px); }
     to { opacity: 1; clip-path: inset(0 0 0 0 round var(--radius-card)); translate: 0 0; }
   }
 
   /* Card hover (components/motion/tilt-card.tsx): lift + pointer spotlight, no 3D tilt
      (3D transforms on backdrop-filter panels flicker in Chromium). */
   .hover-card {
-    transition: translate var(--dur-base) var(--ease-out);
+    transition: translate var(--dur-hover) var(--sig-ease);
   }
   .hover-card::after {
     content: "";
@@ -226,7 +226,7 @@
     pointer-events: none;
     opacity: 0;
     background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), color-mix(in oklch, var(--color-accent-line) 13%, transparent), transparent 70%);
-    transition: opacity var(--dur-base) var(--ease-out);
+    transition: opacity var(--dur-hover) var(--sig-ease);
   }
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .hover-card:hover { translate: 0 -4px; }
@@ -313,15 +313,21 @@
     to { opacity: 1; transform: translateY(0); }
   }
 
-  /* Global motion pause state (footer "Pause animations", WCAG 2.2.2). Same effect as the
-     reduced-motion rule below: looping animations stop, and one-shot entrance animations jump
-     to their end state. (play-state: paused would freeze entrances at 0% and hide content.)
-     Layered !important beats the unlayered page CSS (homepage.css, assistant.css). */
+  /* Global motion pause state (footer "Pause animations", WCAG 2.2.2) & reduced motion. */
   [data-motion-paused="true"] *,
   [data-motion-paused="true"] *::before,
   [data-motion-paused="true"] *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Infinite loops pause while their element is off screen or tab is hidden (offscreen-animations.ts). */
+  [data-offscreen-paused],
+  [data-offscreen-paused]::before,
+  [data-offscreen-paused]::after {
+    animation-play-state: paused !important;
   }
 }
 
@@ -332,6 +338,8 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  [data-tilt="card"].is-tilting { transform: none !important; }
+  .sig-page::before, .reference-home::before { display: none !important; }
 }
 
 /* ------------------------------------------------------------------------------------------
@@ -379,7 +387,7 @@
    Anchor targets: offset in-page jumps for the fixed header.
    ------------------------------------------------------------------------------------------ */
 main [id] { scroll-margin-top: 6rem; }
-main [id]:focus { outline: none; }
+main [id]:focus:not(:focus-visible) { outline: none; }
 
 /* ------------------------------------------------------------------------------------------
    Arabic (Qatar): IBM Plex Sans Arabic, no letter-spacing (it breaks cursive joining) and
@@ -458,11 +466,12 @@ main [id]:focus { outline: none; }
   -webkit-backdrop-filter: blur(20px) saturate(160%);
   backdrop-filter: blur(20px) saturate(160%);
   box-shadow: var(--sig-card-shadow);
-  transition: border-color .28s var(--sig-ease), box-shadow .28s var(--sig-ease), translate .28s var(--sig-ease);
+  transition: border-color var(--dur-hover) var(--sig-ease), box-shadow var(--dur-hover) var(--sig-ease), translate var(--dur-hover) var(--sig-ease);
 }
 .office-stack > div:hover { border-color: var(--sig-card-border-hover); box-shadow: var(--sig-card-shadow-hover); translate: 0 -2px; }
 .office-hours { margin-block: .85rem; }
 .office-time { color: #93c5fd; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 500; }
+@media (max-width: 480px) { .office-time { white-space: normal; } }
 .office-links { display:flex; flex-wrap:wrap; gap:.2rem 1rem; font-style:normal; color:var(--color-link); overflow-wrap:anywhere; }
 .office-links a { display:inline-flex;align-items:center;min-height:44px; }
 .discovery-form {
@@ -478,7 +487,7 @@ main [id]:focus { outline: none; }
   background: rgb(6 24 52 / .78);
   border: 1px solid rgb(147 197 253 / .2);
   border-radius: 10px;
-  transition: border-color .2s var(--sig-ease), box-shadow .2s var(--sig-ease), background-color .2s var(--sig-ease);
+  transition: border-color var(--dur-hover) var(--sig-ease), box-shadow var(--dur-hover) var(--sig-ease), background-color var(--dur-hover) var(--sig-ease);
 }
 .discovery-form :is(input:not([type=checkbox],[type=radio]),select,textarea):focus-visible {
   border-color: rgb(96 165 250 / .72);
@@ -488,8 +497,8 @@ main [id]:focus { outline: none; }
 .service-chips legend { margin-block-end:.4rem; font-size:.9rem; font-weight:600; }
 .service-chips label { display:inline-flex; position:relative; margin-inline-end:.3rem; margin-block-end:.4rem; cursor:pointer; }
 .service-chips input { position:absolute; width:1px; height:1px; opacity:0; }
-.service-chips span { display:inline-flex; align-items:center; min-height:44px; padding:.35rem .65rem; border:1px solid #466074; border-radius:99px; font-size:.82rem; }
-.service-chips input:checked + span { border-color:#83dbe4; background:#183640; color:#b7ecf4; }
+.service-chips span { display:inline-flex; align-items:center; min-height:44px; padding:.35rem .8rem; border:1px solid var(--sig-pill-border); border-radius:99px; font-size:.82rem; background: var(--sig-pill-bg); color: #dbeafe; transition: border-color var(--dur-hover) var(--sig-ease), background-color var(--dur-hover) var(--sig-ease), box-shadow var(--dur-hover) var(--sig-ease), color var(--dur-hover) var(--sig-ease); }
+.service-chips input:checked + span { border-color: var(--sig-gold-border); background: rgb(14 48 92 / .78); color: var(--sig-gold-ink); box-shadow: inset 0 0 0 1px var(--sig-gold-border-soft), var(--sig-gold-glow); }
 .service-chips input:focus-visible + span { outline:2px solid var(--color-focus); outline-offset:2px; }
 [dir=rtl] .practice-heading > :is(h1,h2,.practice-display) { letter-spacing:normal; line-height:1.25; }
 [dir=rtl] .practice-label { font-family: var(--font-sans); font-size: .85rem; letter-spacing: normal; text-transform: none; }
@@ -526,7 +535,7 @@ main [id]:focus { outline: none; }
   border: 1px solid var(--sig-cta-border);
   box-shadow: var(--sig-cta-shadow);
   color: #FFFFFF;
-  transition: transform var(--dur-quick) var(--ease-out), box-shadow var(--dur-quick) var(--ease-out), filter var(--dur-quick) var(--ease-out);
+  transition: transform var(--dur-hover) var(--sig-ease), box-shadow var(--dur-hover) var(--sig-ease), filter var(--dur-hover) var(--sig-ease);
 }
 .sig-cta-pill:hover {
   transform: translateY(-1px);
@@ -553,9 +562,9 @@ main [id]:focus { outline: none; }
     inset 0 1px 0 rgb(255 255 255 / 0.11),
     0 18px 44px -26px rgb(0 0 0 / 0.88);
   transition:
-    transform var(--dur-base) var(--ease-out),
-    border-color var(--dur-base) var(--ease-out),
-    box-shadow var(--dur-base) var(--ease-out);
+    border-color var(--dur-hover) var(--sig-ease),
+    box-shadow var(--dur-hover) var(--sig-ease),
+    transform var(--dur-tilt) var(--sig-ease);
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .sig-glass-card:hover {
@@ -637,11 +646,11 @@ main [id]:focus { outline: none; }
 .sig-eyebrow { display: inline-flex; align-items: center; gap: 0.75rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: rgb(234 242 255 / 0.9); }
 .sig-eyebrow::before { content: ""; width: 1.75rem; height: 1.5px; background: #56B8FF; }
 [dir="rtl"] .sig-eyebrow { letter-spacing: 0; }
-.sig-ghost-pill { color: #F1F5F9; border: 1px solid rgb(191 219 254 / 0.24); background: rgb(12 40 84 / 0.44); -webkit-backdrop-filter: blur(22px) saturate(175%); backdrop-filter: blur(22px) saturate(175%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 10px 24px -12px rgb(2 10 26 / 0.72); transition: border-color var(--dur-quick) var(--ease-out), background-color var(--dur-quick) var(--ease-out), transform var(--dur-quick) var(--ease-out); }
+.sig-ghost-pill { color: #F1F5F9; border: 1px solid rgb(191 219 254 / 0.24); background: rgb(12 40 84 / 0.44); -webkit-backdrop-filter: blur(22px) saturate(175%); backdrop-filter: blur(22px) saturate(175%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 10px 24px -12px rgb(2 10 26 / 0.72); transition: border-color var(--dur-hover) var(--sig-ease), background-color var(--dur-hover) var(--sig-ease), transform var(--dur-hover) var(--sig-ease); }
 .sig-ghost-pill:hover { border-color: rgb(147 197 253 / 0.48); background: rgb(20 58 118 / 0.56); }
 .sig-ghost-pill:active { transform: scale(0.985); }
 .sig-ghost-pill:focus-visible, .sig-round-btn:focus-visible, .sig-social:focus-visible { outline: 2px solid var(--sig-focus); outline-offset: 3px; }
-.sig-round-btn { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 999px; border: 1px solid rgb(191 219 254 / 0.22); background: rgb(14 44 92 / 0.42); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: #F1F5F9; transition: border-color var(--dur-quick) var(--ease-out); }
+.sig-round-btn { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 999px; border: 1px solid rgb(191 219 254 / 0.22); background: rgb(14 44 92 / 0.42); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: #F1F5F9; transition: border-color var(--dur-hover) var(--sig-ease); }
 .sig-round-btn:hover { border-color: #60A5FA; }
 .discovery-band { border: 1px solid var(--color-glass-border); border-radius: 20px; background: linear-gradient(180deg, #0D1B30 0%, #091526 100%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06); padding-block: clamp(1.5rem, 4vw, 3rem); margin-block: clamp(2.5rem, 5vw, 4rem); }
 .contact-icon-list { display: grid; gap: 1rem; margin-top: 1.75rem; font-size: 0.95rem; color: rgb(226 232 240 / 0.86); }
@@ -670,9 +679,31 @@ main [id]:focus { outline: none; }
   --sig-pill-active-bg: linear-gradient(180deg, #217BF4 0%, #1158C2 100%);
   --sig-pill-active-border: rgb(147 197 253 / .72);
   --sig-pill-active-shadow: inset 0 1px 0 rgb(255 255 255 / .36), 0 8px 22px -8px rgb(30 116 232 / .65);
+  --sig-gold-border: rgb(245 158 11 / .82);
+  --sig-gold-border-soft: rgb(245 158 11 / .45);
+  --sig-gold-glow: 0 0 22px -10px rgb(245 158 11 / .5);
+  --sig-gold-ink: #FCD34D;
+  --sig-gold-bar: linear-gradient(180deg, #FCE3B4 0%, #D99B43 100%);
+  --sig-gutter: 20px;
+  --sig-wrap: min(calc(100% - 2 * var(--sig-gutter)), var(--container-site, 1280px));
+  --sig-hero-top: clamp(1.75rem, 3.2vw, 2.75rem);
+  --sig-section-gap: clamp(2rem, 3.5vw, 3.5rem);
+  --dur-hover: 160ms;
+  --dur-tilt: 320ms;
+  --dur-tab: 240ms;
+  --dur-reveal: 380ms;
+  --dur-shimmer: 800ms;
+  --dur-ambient-sweep: 8s;
+  --reveal-y: 10px;
   --sig-ease: cubic-bezier(.22, 1, .36, 1);
   --sig-radius-card: 16px;
   --sig-radius-sm: 14px;
+}
+@media (min-width: 768px) {
+  :root { --sig-gutter: 32px; }
+}
+@media (min-width: 1024px) {
+  :root { --sig-gutter: 64px; }
 }
 
 /* Calm matte navy canvas (#081321) with identical floating pill navbar across every page. */
@@ -723,12 +754,12 @@ body > header .sig-cta-pill {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   box-shadow: var(--sig-card-shadow);
-  transition: border-color .28s var(--sig-ease), box-shadow .28s var(--sig-ease), translate .28s var(--sig-ease), background-color .28s var(--sig-ease);
+  transition: border-color var(--dur-hover) var(--sig-ease), box-shadow var(--dur-hover) var(--sig-ease), translate var(--dur-hover) var(--sig-ease), background-color var(--dur-hover) var(--sig-ease);
 }
 .hover-card {
   position: relative;
   border-radius: var(--sig-radius-card);
-  transition: translate .3s var(--sig-ease);
+  transition: translate var(--dur-hover) var(--sig-ease);
 }
 .hover-card::after {
   content: "";
@@ -738,7 +769,7 @@ body > header .sig-cta-pill {
   pointer-events: none;
   opacity: 0;
   background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 15%), rgb(147 197 253 / .14), transparent 72%);
-  transition: opacity .28s var(--sig-ease);
+  transition: opacity var(--dur-hover) var(--sig-ease);
 }
 .hover-card:hover { translate: 0 -2px; }
 .hover-card:hover::after { opacity: 1; }
@@ -775,44 +806,116 @@ body > header .sig-cta-pill {
   box-shadow: 0 0 8px #60A5FA;
 }
 
-/* Service interest pills on /contact & Home discovery. */
-.service-chips button, .service-chips label {
+/* Service interest pills on /contact & Home discovery: inner pill owns border/selection. */
+.service-chips button {
   border-radius: 999px;
   border: 1px solid var(--sig-pill-border);
   background: var(--sig-pill-bg);
   -webkit-backdrop-filter: blur(14px) saturate(150%);
   backdrop-filter: blur(14px) saturate(150%);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .1);
-  transition: border-color .22s var(--sig-ease), background-color .22s var(--sig-ease), box-shadow .22s var(--sig-ease), translate .22s var(--sig-ease);
+  transition: border-color var(--dur-hover) var(--sig-ease), background-color var(--dur-hover) var(--sig-ease), box-shadow var(--dur-hover) var(--sig-ease), translate var(--dur-hover) var(--sig-ease);
 }
-.service-chips button:hover, .service-chips label:hover {
+.service-chips button:hover, .service-chips label:hover span {
   border-color: var(--sig-card-border-hover);
   translate: 0 -1px;
 }
 
-/* Spatial 3D Liquid Glass cursor specular reflection for every [data-tilt="card"] across all pages. */
-@media (prefers-reduced-motion: no-preference) {
-  [data-tilt="card"] {
-    transform-style: preserve-3d;
-    transition: transform .34s var(--sig-ease), border-color .28s var(--sig-ease), box-shadow .28s var(--sig-ease), translate .28s var(--sig-ease), background .28s var(--sig-ease);
-  }
-  [data-tilt="card"].is-tilting {
-    transform: perspective(920px) rotateX(calc(var(--ty, 0) * -4.2deg)) rotateY(calc(var(--tx, 0) * 5deg));
+/* Shared ambient cursor spotlight behind decorated inner pages & lower home bands (excludes homepage hero & legal prose). */
+.sig-page, .reference-home {
+  position: relative;
+  isolation: isolate;
+}
+.sig-page::before, .reference-home::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(620px circle at var(--amb-x, 50%) var(--amb-y, 24%), rgb(56 189 248 / .075), rgb(33 123 244 / .04) 42%, transparent 72%);
+  transition: opacity var(--dur-tab) var(--sig-ease);
+}
+.reference-home::before {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, transparent 740px, #000 920px);
+  mask-image: linear-gradient(180deg, transparent 0, transparent 740px, #000 920px);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion-paused="true"]) :is(.sig-page, .reference-home)::before {
+    opacity: calc(var(--amb-on, 0) * .95);
   }
 }
-:is(.home-service-shine, .ins-card-shine, .car-role-shine, .leader-card-shine) {
+
+/* Shared Liquid Glass card cursor glow, restrained tilt (<= 2.5deg on spacious cards only), & single-pass hover/focus shimmer. */
+[data-tilt="card"] {
+  transition: border-color var(--dur-hover) var(--sig-ease), box-shadow var(--dur-hover) var(--sig-ease), translate var(--dur-hover) var(--sig-ease), background var(--dur-hover) var(--sig-ease), transform var(--dur-tilt) var(--sig-ease);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion-paused="true"]) [data-tilt="card"]:not([data-tilt-flat]) {
+    transform-style: preserve-3d;
+  }
+  html:not([data-motion-paused="true"]) [data-tilt="card"]:not([data-tilt-flat]).is-tilting {
+    transform: perspective(980px) rotateX(calc(var(--ty, 0) * calc(-1 * var(--sig-tilt-x, 2.2deg)))) rotateY(calc(var(--tx, 0) * var(--sig-tilt-y, 2.5deg)));
+  }
+}
+:is(.sig-card-shine, .home-service-shine, .delivery-card-shine, .ins-card-shine, .car-role-shine) {
   position: absolute;
   inset: 0;
+  z-index: 2;
   border-radius: inherit;
   pointer-events: none;
   opacity: 0;
+  overflow: clip;
   background: radial-gradient(280px circle at calc(50% + var(--tx, 0) * 100%) calc(50% + var(--ty, 0) * 100%), rgb(147 197 253 / .14), rgb(255 255 255 / .04) 38%, transparent 72%);
-  transition: opacity .28s var(--sig-ease);
+  transition: opacity var(--dur-hover) var(--sig-ease);
 }
-[data-tilt="card"]:hover :is(.home-service-shine, .ins-card-shine, .car-role-shine, .leader-card-shine),
-[data-tilt="card"].is-tilting :is(.home-service-shine, .ins-card-shine, .car-role-shine, .leader-card-shine) {
-  opacity: 1;
+:is(.sig-card-shine, .home-service-shine, .delivery-card-shine, .ins-card-shine, .car-role-shine, .abt-cap-shine)::after {
+  content: "";
+  position: absolute;
+  inset-block: -20%;
+  inset-inline-start: -45%;
+  width: 42%;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(108deg, transparent 22%, rgb(255 255 255 / .12) 48%, rgb(147 197 253 / .2) 54%, transparent 78%);
+  transform: translateX(0) skewX(-16deg);
 }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion-paused="true"]) :is([data-tilt="card"]:hover, [data-tilt="card"].is-tilting, .tab-btn:hover, .tab-btn:focus-visible, .sig-hover-card:hover) :is(.sig-card-shine, .home-service-shine, .delivery-card-shine, .ins-card-shine, .car-role-shine) {
+    opacity: 1;
+  }
+  html:not([data-motion-paused="true"]) :is([data-tilt="card"]:hover, [data-tilt="card"]:focus-within, .abt-cap:hover, .abt-cap:focus-within, .delivery-card:hover, .delivery-card:focus-within, .tab-btn:hover, .tab-btn:focus-visible, .sig-hover-card:hover, .sig-hover-card:focus-within) :is(.sig-card-shine, .home-service-shine, .delivery-card-shine, .ins-card-shine, .car-role-shine, .abt-cap-shine)::after {
+    animation: sig-shimmer-pass var(--dur-shimmer) var(--sig-ease) 1;
+  }
+  html[dir="rtl"]:not([data-motion-paused="true"]) :is([data-tilt="card"]:hover, [data-tilt="card"]:focus-within, .abt-cap:hover, .abt-cap:focus-within, .delivery-card:hover, .delivery-card:focus-within, .tab-btn:hover, .tab-btn:focus-visible, .sig-hover-card:hover, .sig-hover-card:focus-within) :is(.sig-card-shine, .home-service-shine, .delivery-card-shine, .ins-card-shine, .car-role-shine, .abt-cap-shine)::after {
+    animation-name: sig-shimmer-pass-rtl;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion-paused="true"]) :is([data-tilt="card"], .abt-cap, .delivery-card, .sig-hover-card):has(:focus-visible) :is(.sig-card-shine, .home-service-shine, .delivery-card-shine, .ins-card-shine, .car-role-shine, .abt-cap-shine),
+  html:not([data-motion-paused="true"]) .tab-btn:focus-visible .sig-card-shine {
+    opacity: 1;
+  }
+}
+@keyframes sig-shimmer-pass {
+  0% { opacity: 0; transform: translateX(0) skewX(-16deg); }
+  20% { opacity: .95; }
+  100% { opacity: 0; transform: translateX(360%) skewX(-16deg); }
+}
+@keyframes sig-shimmer-pass-rtl {
+  0% { opacity: 0; transform: translateX(0) skewX(16deg); }
+  20% { opacity: .95; }
+  100% { opacity: 0; transform: translateX(-360%) skewX(16deg); }
+}
+@keyframes sig-ambient-sweep {
+  0%, 58% { transform: translateX(-130%) skewX(-14deg); }
+  94%, 100% { transform: translateX(480%) skewX(-14deg); }
+}
+@keyframes sig-band-sweep {
+  0%, 68% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+/* Note: keyboard focus ring stays distinct from cursor glow and gold selection. */
 
 /* Calm matte navy footer surface across the site. */
 .sig-footer {
@@ -828,7 +931,7 @@ body > header .sig-cta-pill {
   -webkit-backdrop-filter: blur(12px) saturate(150%);
   backdrop-filter: blur(12px) saturate(150%);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .14);
-  transition: border-color .24s var(--sig-ease), background .24s var(--sig-ease), translate .24s var(--sig-ease), box-shadow .24s var(--sig-ease);
+  transition: border-color var(--dur-hover) var(--sig-ease), background var(--dur-hover) var(--sig-ease), translate var(--dur-hover) var(--sig-ease), box-shadow var(--dur-hover) var(--sig-ease);
 }
 .sig-social:hover {
   border-color: var(--sig-card-border-hover);
@@ -836,14 +939,9 @@ body > header .sig-cta-pill {
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .24), 0 8px 20px -10px rgb(37 99 235 / .5);
 }
 
-/* Global motion pause toggle safeguard. */
-:root[data-motion="paused"] *,
-:root[data-motion="paused"] *::before,
-:root[data-motion="paused"] *::after {
-  animation-duration: 0.001ms !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 0.001ms !important;
-}
+/* Calm matte navy footer surface across the site. */
+html[data-motion-paused="true"] [data-tilt="card"].is-tilting { transform: none !important; }
+html[data-motion-paused="true"] :is(.sig-page, .reference-home)::before { opacity: 0 !important; }
 
 /* Gradient headline text: a text-shadow shows through the transparent glyph fill and dims it. */
 .sig-page h1 .sig-h1-accent, .sig-page h2 .sig-h1-accent { text-shadow: none; }

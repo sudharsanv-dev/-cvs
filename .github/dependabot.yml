@@ -1,0 +1,13 @@
+# Keeps the SHA-pinned GitHub Actions and digest-pinned Docker base images current (weekly PRs).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directories:
+      - /
+      - /api
+    schedule:
+      interval: weekly

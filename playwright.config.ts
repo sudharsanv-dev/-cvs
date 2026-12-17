@@ -8,7 +8,9 @@ import { defineConfig } from "@playwright/test";
  */
 // QA_PORT / QA_DIST_DIR let two local runs coexist (each builds into its own folder). CI uses the defaults.
 const qaPort = Number(process.env.QA_PORT ?? 3100);
-const qaEnv = { NEXT_DIST_DIR: process.env.QA_DIST_DIR ?? ".next-qa" };
+// The whole suite chats with the assistant from one client address, so the per-client limiter
+// (lib/assistant/rate-limit.ts, default 30/min) is loosened here; its logic is tested in audit-fixes.spec.ts.
+const qaEnv = { NEXT_DIST_DIR: process.env.QA_DIST_DIR ?? ".next-qa", ASSISTANT_RATE_PER_MINUTE: "600" };
 
 export default defineConfig({
   testDir: "tests/e2e",

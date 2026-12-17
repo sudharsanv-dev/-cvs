@@ -137,7 +137,6 @@ for (const [locale, site] of locales) {
       await expect(roles).toHaveCount(site.careers.openings.length);
       await expect(page.locator(".car-apply")).toHaveCount(site.careers.openings.length);
       await expect(page.locator("#car-openings-state")).toHaveCount(0);
-      await expect(page.locator(".car-hub").first()).toContainText(page$.hubAction.replace("{city}", site.offices[0].city));
     });
 
     test("LIVE EMPTY: says there are no open roles and offers no Apply button", async ({ page, context, baseURL, api }) => {
@@ -151,8 +150,6 @@ for (const [locale, site] of locales) {
       await expect(notice.getByRole("link", { name: page$.availability.cta })).toHaveAttribute("href", /^mailto:/);
       await expect(page.locator(".car-apply, #car-role-list")).toHaveCount(0);
       await expect(page.getByRole("button", { name: new RegExp(`^${site.careers.applyCta}`) })).toHaveCount(0);
-      // Hub buttons no longer promise open positions in a city.
-      await expect(page.locator(".car-hub").first()).toContainText(page$.availability.hubAction.replace("{city}", site.offices[0].city));
     });
 
     for (const mode of ["unavailable", "invalid"] as const) {
@@ -169,7 +166,6 @@ for (const [locale, site] of locales) {
         // No role from content/site.ts is presented as open, and nothing can open the apply dialog.
         await expect(page.locator(".car-apply, #car-role-list, dialog")).toHaveCount(0);
         for (const role of site.careers.openings) await expect(page.getByText(role.title, { exact: true })).toHaveCount(0);
-        await expect(page.locator(".car-hub").first()).toContainText(page$.availability.hubAction.replace("{city}", site.offices[0].city));
       });
     }
 
@@ -194,7 +190,6 @@ for (const [locale, site] of locales) {
       await expect(page.locator("#car-role-list > li")).toHaveCount(site.careers.openings.length);
       await expect(page.locator(".car-apply")).toHaveCount(site.careers.openings.length);
       await expect(page.locator("#car-openings-state")).toHaveCount(0);
-      await expect(page.locator(".car-hub").first()).toContainText(page$.hubAction.replace("{city}", site.offices[0].city));
       expect(await page.evaluate(() => (window as unknown as { __noReload: number }).__noReload)).toBe(1);
     });
 

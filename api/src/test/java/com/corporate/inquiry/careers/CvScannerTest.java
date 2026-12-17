@@ -39,6 +39,14 @@ class CvScannerTest {
     }
 
     @Test
+    void requiredScanningRefusesToStartWithoutAHost() {
+        assertThatThrownBy(() -> new CvScanner("", 3310, 1000, true))
+            .isInstanceOf(IllegalStateException.class)
+            .hasMessageContaining("careers.clamav.required");
+        assertThatCode(() -> new CvScanner("127.0.0.1", 3310, 1000, true)).doesNotThrowAnyException();
+    }
+
+    @Test
     void cleanFileIsAcceptedAndStreamedCompletely() throws Exception {
         var received = new AtomicInteger();
         byte[] cv = new byte[150_000]; // spans several 64 KiB chunks

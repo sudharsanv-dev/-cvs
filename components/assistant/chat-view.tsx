@@ -36,7 +36,8 @@ function withLinks(text: string): ReactNode[] {
     if (match.index > last) parts.push(text.slice(last, match.index));
     const [, label, url] = match;
     const cls = "font-semibold text-link underline underline-offset-2 transition-colors hover:text-ink";
-    if (url.startsWith("/") && !url.startsWith("//")) {
+    // Same-site paths only: "//host" and "/\host" are protocol-relative links to another site in browsers.
+    if (/^\/(?![/\\])/.test(url)) {
       parts.push(<Link key={`${url}-${match.index}`} href={url} className={cls}>{label}</Link>);
     } else if (/^https:\/\//.test(url)) {
       parts.push(<a key={`${url}-${match.index}`} href={url} target="_blank" rel="noopener noreferrer" className={cls}>{label}</a>);
@@ -263,7 +264,9 @@ function LeadForm({
   const id = useId();
   const [state, setState] = useState<"idle" | "sending" | "error" | "invalid">("idle");
   const [errors, setErrors] = useState<Partial<Record<LeadField, string>>>({});
-  const keyRef = useRef<string | null>(null);
+  // One Idempotency-Key per payload: a retry of the same lead reuses it (no duplicate emails), while an
+  // edited lead (or a longer transcript) gets a new key instead of a 422 "different payload" conflict.
+  const attemptRef = useRef<{ key: string; payload: string } | null>(null);
   const firstRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -288,23 +291,22 @@ function LeadForm({
       return;
     }
     setState("sending");
-    keyRef.current ??= generateIdempotencyKey(); // retries reuse the key: no duplicate emails
+    const lead = {
+      inquiryType: LEAD_INQUIRY_TYPE,
+      fullName,
+      email,
+      phone: String(data.get("phone") ?? "").trim() || undefined,
+      company: String(data.get("company") ?? "").trim() || undefined,
+      message: message(),
+      privacyAccepted: true,
+      privacyNoticeVersion,
+      website: String(data.get("website") ?? ""), // honeypot
+      sourcePath: location.pathname,
+    };
+    const payload = JSON.stringify(lead);
+    if (attemptRef.current?.payload !== payload) attemptRef.current = { key: generateIdempotencyKey(), payload };
     try {
-      const receipt = await submitInquiry(
-        {
-          inquiryType: LEAD_INQUIRY_TYPE,
-          fullName,
-          email,
-          phone: String(data.get("phone") ?? "").trim() || undefined,
-          company: String(data.get("company") ?? "").trim() || undefined,
-          message: message(),
-          privacyAccepted: true,
-          privacyNoticeVersion,
-          website: String(data.get("website") ?? ""), // honeypot
-          sourcePath: location.pathname,
-        },
-        keyRef.current,
-      );
+      const receipt = await submitInquiry(lead, attemptRef.current.key);
       onSent(receipt.referenceId);
     } catch {
       setState("error");

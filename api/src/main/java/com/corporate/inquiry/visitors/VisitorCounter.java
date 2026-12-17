@@ -54,20 +54,29 @@ public class VisitorCounter {
     }
 
     /** Records one visit (unless {@code count} is false) and returns the current counts. */
-    public synchronized Counts ping(String ip, String userAgent, boolean count) {
-        Instant now = clock.instant();
-        rollDayIfNeeded(now);
-        if (count) {
-            String key = key(ip, userAgent);
-            if (lastSeen.size() < MAX_TRACKED || lastSeen.containsKey(key)) lastSeen.put(key, now);
-            if (seenToday.size() < MAX_TRACKED && seenToday.add(key)) {
-                todayCount++;
-                jdbc.update("INSERT INTO visitor_daily (visit_day, visitors) VALUES (?, 1) ON DUPLICATE KEY UPDATE visitors = visitors + 1", day);
+    public Counts ping(String ip, String userAgent, boolean count) {
+        LocalDate newVisitorDay = null;
+        Counts counts;
+        synchronized (this) {
+            Instant now = clock.instant();
+            rollDayIfNeeded(now);
+            if (count) {
+                String key = key(ip, userAgent);
+                if (lastSeen.size() < MAX_TRACKED || lastSeen.containsKey(key)) lastSeen.put(key, now);
+                if (seenToday.size() < MAX_TRACKED && seenToday.add(key)) {
+                    todayCount++;
+                    newVisitorDay = day;
+                }
             }
+            Instant cutoff = now.minus(LIVE_WINDOW);
+            long live = lastSeen.values().stream().filter(t -> t.isAfter(cutoff)).count();
+            counts = new Counts(live, todayCount);
         }
-        Instant cutoff = now.minus(LIVE_WINDOW);
-        long live = lastSeen.values().stream().filter(t -> t.isAfter(cutoff)).count();
-        return new Counts(live, todayCount);
+        // The database write happens outside the lock, so a slow database never queues every visitor.
+        if (newVisitorDay != null) {
+            jdbc.update("INSERT INTO visitor_daily (visit_day, visitors) VALUES (?, 1) ON DUPLICATE KEY UPDATE visitors = visitors + 1", newVisitorDay);
+        }
+        return counts;
     }
 
     @Scheduled(fixedRate = 60_000, initialDelay = 60_000)
@@ -79,14 +88,15 @@ public class VisitorCounter {
     private void rollDayIfNeeded(Instant now) {
         LocalDate today = LocalDate.ofInstant(now, zone);
         if (today.equals(day)) return;
+        // After a restart the stored count is the starting point; visitors seen before the
+        // restart may be counted once more (acceptable for a footer indicator). Read first: if the
+        // database is down the roll is retried on the next ping instead of keeping a wrong count all day.
+        Long stored = jdbc.query("SELECT visitors FROM visitor_daily WHERE visit_day = ?", rs -> rs.next() ? rs.getLong(1) : 0L, today);
         day = today;
         salt = new byte[32];
         random.nextBytes(salt);
         seenToday.clear();
         lastSeen.clear();
-        // After a restart the stored count is the starting point; visitors seen before the
-        // restart may be counted once more (acceptable for a footer indicator).
-        Long stored = jdbc.query("SELECT visitors FROM visitor_daily WHERE visit_day = ?", rs -> rs.next() ? rs.getLong(1) : 0L, today);
         todayCount = stored == null ? 0 : stored;
     }
 
