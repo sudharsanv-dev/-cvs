@@ -686,7 +686,18 @@ main [id]:focus:not(:focus-visible) { outline: none; }
   --sig-gold-bar: linear-gradient(180deg, #FCE3B4 0%, #D99B43 100%);
   --sig-gutter: 20px;
   --sig-wrap: min(calc(100% - 2 * var(--sig-gutter)), var(--container-site, 1280px));
-  --sig-hero-top: clamp(1.75rem, 3.2vw, 2.75rem);
+  --sig-hero-top: clamp(1.5rem, 2.8vw, 2.5rem);
+  --sig-hero-bottom: clamp(1.25rem, 2.2vw, 2rem);
+  --sig-hero-min-h: clamp(17.5rem, 21vw, 22.5rem);
+  --sig-hero-copy-max: min(42rem, 54%);
+  --sig-hero-gap-eye: 0.7rem;
+  --sig-hero-gap-lead: 0.75rem;
+  --sig-hero-gap-actions: clamp(1rem, 1.5vw, 1.45rem);
+  --sig-hero-eyebrow-size: 0.75rem;
+  --sig-hero-h1-size: clamp(2rem, 2.75vw, 3.1rem);
+  --sig-hero-h1-lh: 1.08;
+  --sig-hero-lead-size: clamp(0.95rem, 1.05vw, 1.1rem);
+  --sig-hero-art-w: 40%;
   --sig-section-gap: clamp(2rem, 3.5vw, 3.5rem);
   --dur-hover: 160ms;
   --dur-tilt: 320ms;
@@ -698,6 +709,10 @@ main [id]:focus:not(:focus-visible) { outline: none; }
   --sig-ease: cubic-bezier(.22, 1, .36, 1);
   --sig-radius-card: 16px;
   --sig-radius-sm: 14px;
+}
+:root[dir="rtl"] {
+  --sig-hero-h1-lh: 1.26;
+  --sig-hero-eyebrow-size: 0.82rem;
 }
 @media (min-width: 768px) {
   :root { --sig-gutter: 32px; }

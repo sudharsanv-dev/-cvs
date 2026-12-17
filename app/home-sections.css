@@ -1357,6 +1357,9 @@ body:has(.reference-home) .sig-footer > div:last-child > div {
   .reference-home .delivery-art { max-width: 100%; }
 }
 @media (max-width: 760px) {
+  /* Match the hero copy edge (.skyline-copy is 90% wide here, homepage.css) so every section below the
+     hero starts on the same line as the headline, and on the 20px phone gutter used by inner pages. */
+  .reference-home { --home-width: 90%; }
   .reference-home .home-services { margin-block-start: 0; padding-block-start: 1.35rem; }
   .reference-home .home-service { padding: 0; }
   .reference-home .home-journey-layout,

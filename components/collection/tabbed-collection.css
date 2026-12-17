@@ -1,4 +1,4 @@
-/* Expertise & Industries pages: unified #070D17 obsidian surface & Apple/Google liquid smoked glass matching Homepage. */
+/* Expertise & Industries pages: unified #070D17 obsidian surface & shared inner-hero baseline. */
 .tab-page {
   --tab-ease: var(--sig-ease, cubic-bezier(.22, 1, .36, 1));
   position: relative;
@@ -13,80 +13,101 @@
   position: relative;
   z-index: 1;
 }
+.tab-page .practice-top {
+  padding-block: var(--sig-hero-top) 0;
+}
+.tab-page .practice-heading {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  margin-block-end: 0;
+}
+@media (min-width: 1100px) {
+  .tab-page .practice-heading {
+    min-height: clamp(14.5rem, 18vw, 19rem);
+  }
+}
+.tab-page .practice-label {
+  margin-block-end: 0;
+  font-family: var(--font-sans);
+  font-size: var(--sig-hero-eyebrow-size);
+  line-height: 1.2;
+}
+[dir="rtl"] .tab-page .practice-label {
+  font-size: var(--sig-hero-eyebrow-size);
+  letter-spacing: 0;
+}
+.tab-page .practice-heading > :is(h1, h2, .practice-display) {
+  margin-block: var(--sig-hero-gap-eye) var(--sig-hero-gap-lead);
+  max-width: 18ch;
+  font-size: var(--sig-hero-h1-size);
+  font-weight: 700;
+  line-height: var(--sig-hero-h1-lh);
+  letter-spacing: -.035em;
+}
+[dir="rtl"] .tab-page .practice-heading > :is(h1, h2, .practice-display) {
+  letter-spacing: 0;
+  line-height: var(--sig-hero-h1-lh);
+}
+.tab-page .practice-heading > .practice-lead {
+  max-width: var(--sig-hero-copy-max);
+  font-size: var(--sig-hero-lead-size);
+  line-height: 1.5;
+}
+@media (max-width: 1099px) {
+  .tab-page .practice-heading > .practice-lead {
+    max-width: 62ch;
+  }
+}
 .tab-hero-corner {
   display: none;
 }
-@media (min-width: 1200px) {
+@media (min-width: 1100px) {
   .tab-hero-corner {
     display: block;
     position: absolute;
-    inset-block-start: 0.25rem;
-    inset-inline-end: clamp(1rem, 2.5vw, 2.5rem);
-    width: clamp(30rem, 40vw, 37.5rem);
+    inset-block-start: var(--sig-hero-top);
+    inset-inline-end: max(var(--sig-gutter, 64px), calc((100% - var(--container-site, 1280px)) / 2));
+    width: min(35%, 31rem);
     aspect-ratio: 2 / 1;
     pointer-events: none;
     user-select: none;
     z-index: 0;
     -webkit-mask-image:
-      linear-gradient(to left, rgb(0 0 0 / 0.96) 52%, transparent 98%),
-      linear-gradient(to bottom, transparent 0%, #000 10%, #000 76%, transparent 99%);
+      linear-gradient(to left, transparent 0%, #000 10%, #000 72%, transparent 98%),
+      linear-gradient(to bottom, transparent 0%, #000 10%, #000 84%, transparent 100%);
     -webkit-mask-composite: source-in;
     mask-image:
-      linear-gradient(to left, rgb(0 0 0 / 0.96) 52%, transparent 98%),
-      linear-gradient(to bottom, transparent 0%, #000 10%, #000 76%, transparent 99%);
+      linear-gradient(to left, transparent 0%, #000 10%, #000 72%, transparent 98%),
+      linear-gradient(to bottom, transparent 0%, #000 10%, #000 84%, transparent 100%);
     mask-composite: intersect;
   }
   [dir="rtl"] .tab-hero-corner {
     -webkit-mask-image:
-      linear-gradient(to right, rgb(0 0 0 / 0.96) 52%, transparent 98%),
-      linear-gradient(to bottom, transparent 0%, #000 10%, #000 76%, transparent 99%);
+      linear-gradient(to right, transparent 0%, #000 10%, #000 72%, transparent 98%),
+      linear-gradient(to bottom, transparent 0%, #000 10%, #000 84%, transparent 100%);
     mask-image:
-      linear-gradient(to right, rgb(0 0 0 / 0.96) 52%, transparent 98%),
-      linear-gradient(to bottom, transparent 0%, #000 10%, #000 76%, transparent 99%);
+      linear-gradient(to right, transparent 0%, #000 10%, #000 72%, transparent 98%),
+      linear-gradient(to bottom, transparent 0%, #000 10%, #000 84%, transparent 100%);
   }
   .tab-hero-corner[data-page="services"] {
-    --hero-corner-w: clamp(30rem, 38.5vw, 36rem);
-    inset-block-start: 0.25rem;
-    inset-inline-end: 0;
-    width: var(--hero-corner-w);
-    opacity: 0.95;
-    -webkit-mask-image:
-      linear-gradient(to left, transparent 0%, #000 5%, #000 52%, transparent 98%),
-      linear-gradient(to bottom, transparent 0%, #000 8%, #000 80%, transparent 99%);
-    -webkit-mask-composite: source-in;
-    mask-image:
-      linear-gradient(to left, transparent 0%, #000 5%, #000 52%, transparent 98%),
-      linear-gradient(to bottom, transparent 0%, #000 8%, #000 80%, transparent 99%);
-    mask-composite: intersect;
-  }
-  [dir="rtl"] .tab-hero-corner[data-page="services"] {
-    inset-inline-end: calc(var(--hero-corner-w) * -0.45);
-    -webkit-mask-image:
-      linear-gradient(to right, transparent 40%, #000 52%, #000 94%, transparent 100%),
-      linear-gradient(to bottom, transparent 0%, #000 8%, #000 80%, transparent 99%);
-    -webkit-mask-composite: source-in;
-    mask-image:
-      linear-gradient(to right, transparent 40%, #000 52%, #000 94%, transparent 100%),
-      linear-gradient(to bottom, transparent 0%, #000 8%, #000 80%, transparent 99%);
-    mask-composite: intersect;
+    opacity: 0.96;
   }
   .tab-hero-corner-img {
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    object-position: right top;
+    object-fit: contain;
+    object-position: center;
   }
   [dir="rtl"] .tab-hero-corner-img {
-    transform: scaleX(-1);
-  }
-  [dir="rtl"] .tab-hero-corner[data-page="services"] .tab-hero-corner-img {
     transform: none;
   }
 }
 
 .tab-collection {
-  margin-block-start: clamp(1.5rem, 2.5vw, 2.5rem);
+  margin-block-start: var(--sig-hero-bottom);
 }
 
 /* ---------- Expertise (/services): Split vertical service list + sculptural right showcase (01 — EXPLORE) ---------- */
